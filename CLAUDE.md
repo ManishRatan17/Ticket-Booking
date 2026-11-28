@@ -6,14 +6,17 @@ every step, in the same commit.** Details live in `docs/` — read only the doc 
 
 ## Where we are (updated 2026-11-28)
 
-- **Doodle redesign (2026-11-28), agreed plan:** (A) Sketchbook theme DONE: default theme (lib/theme.js, key 'theme.v2'),
-  styles/themes.css block "0. Sketchbook", Caveat font self-hosted in client/src/assets/fonts (OFL); picker kept until the user
-  confirms, then remove the 8 old themes. (B) NEXT: splash with the app name on every full page load (portal, min ~1.2 s,
-  max ~4 s, while /auth/me runs; tap/Escape skips). (C) signed out → login for every page but the auth pages (return
-  to where they were going); signed in → home = grid of 4 boxes (Train · Bus · Movies · Flights); admins → admin area;
-  Events stay in the navbar; fix the "Coming soon" badge overlapping the icon on phones + make the checker see it.
+- **REDESIGN (2026-11-28) — the user APPROVED the "Premium travel" look: see design/README.md + design/premium-travel-preview.html.**
+  The 8 try-out themes and Sketchbook (doodle) were judged boring/basic. Agreed order (each its own step, tests, docs, commit):
+  (A) NEXT: Premium travel as THE site theme: tokens in styles/tokens.css (navy + one amber accent, Plus Jakarta Sans
+  self-hosted like Caveat, radii/shadows), restyle the shell (navbar, footer), buttons, forms, cards, tables, the
+  animation scenes; then propose removing the try-out themes + 🎨 picker (the user asked for ONE professional theme).
+  (B) splash with the app name on every full page load (portal, min ~1.2 s, max ~4 s, while /auth/me runs; tap/Escape skips).
+  (C) signed out → login for every page but the auth pages (return to where they were going); signed in → home = the
+  preview's home (hero + word ticker + search panel + the 4 category boxes + On sale now + trust row); admins → admin area.
   (D) Train/Bus pages list upcoming trips at once (from/to/date optional on GET /api/{bus,train}/trips: next 30 days,
   soonest first, ≤ 50); Movies/Flights stay Coming soon (no backend: never invent data).
+  Already done on the way: Sketchbook theme (595b291, still the default until A lands).
 - **Category animation (2026-11-28):** truly full screen (CategoryTransition + ComingSoon render into <body> via
   createPortal: the page's fade-in transform had boxed them into the 1080px column); 1.3 s min / 10 s max
   (TRANSITION_MIN_MS / MAX in lib/transitionRun.js). `npm run check:fullscreen` proves both (~1 min).
