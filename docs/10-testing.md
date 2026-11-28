@@ -112,6 +112,30 @@ Kept outside `test/` because Node runs every file inside `test/` as a test.
 | `lib/verifyDraw.test.js` | the browser's draw check (Web Crypto) computes exactly what the server computes (node:crypto); a swapped seed or another person's number fails |
 | `api/botCheck.test.js` | the "are you a person?" token goes in `X-Turnstile-Token` (register and queue join); no header without a token; the honeypot field is sent only when filled |
 
+## Responsive check ([e2e/responsive.mjs](../e2e/responsive.mjs))
+
+`npm run check:responsive` (Windows, PowerShell; Docker and Google Chrome needed; `-- quick` for a 3-width run) starts a **separate test stack** ([e2e/run-test-stack.ps1](../e2e/run-test-stack.ps1): API :5099 on the test database, Vite :5199; your own `npm run dev` is never touched). It creates its own accounts and sample data, opens **every page** (31: customer, booking, admin, logged out, both Coming soon), and deletes everything afterwards.
+
+| Widths | 320 small phone · 375 phone · 768 tablet (touch) · 1024 small laptop · 1280 laptop · 1920 desktop |
+|---|---|
+| Themes | Twilight and Comic Pop (thick borders, offset shadows: the theme that changes sizes most) at every width; the other six at 375 |
+| Measured on each page | the page scrolling sideways · content off screen · content cut off by a box that hides overflow (scroll boxes are fine) · text spilling out of its box · elements on top of each other (per line box, so wrapped text doesn't count) · on touch widths, tap targets under 44×44 px and inputs under 16 px (iPhones zoom in) · text under 12 px · stretched images · a floating button (🎨) covering a control even when scrolled to the end |
+| The phone menu | ☰ opens it, every link is on screen, and Escape, a tap outside, and choosing a link each close it |
+| Output (git-ignored) | `e2e/.out/responsive/report.md` (problems grouped by kind, with the pages and widths), `report.json`, `board.html` (screenshots: one row per page, one column per width) |
+
+Exit code 1 when a problem is found. Not counted: text deliberately shortened with "…" (listed for information), the honeypot field (hidden from people on purpose), anything decorative (`aria-hidden`, the animation scenes, loading placeholders), and the inside of a closed `<details>`. Those last two were false alarms in the first run, so the checker was taught to skip them.
+
+**The first full run (2026-11-28, before any fix): 558 page views, 221 problems, from six causes:**
+
+| Cause | Problems | Where |
+|---|---|---|
+| The admin area is ~1,000 px wide under 860 px: the sidebar becomes a row of tabs, and its grid column grows to fit the whole row | 102 off screen + sideways scroll | all 9 admin pages at 320, 375 and 768 (blank at 768) |
+| Tap targets under 44 px | 112 | ☰ 40×40, the brand link, footer links (22 px tall), "← back" and text-style buttons (21–25 px), bus seats 42×38, small buttons (36 px), selects (43 px) |
+| The phone menu does not close on Escape or a tap outside | 2 | every page |
+| The "confirmed" stamp on the ticket is cut off | 1 | bus ticket at 320 |
+| "Coming soon" badges at 10.9 px | 2 | home page, every width |
+| *(no problem)* inputs are already 16 px, and the customer pages never scroll sideways | | |
+
 ## Mutation testing
 
 A test only proves something once it has been seen to **fail for the right reason**. For each important protection, the code was deliberately broken, the tests run, and the code restored:

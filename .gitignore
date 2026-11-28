@@ -6,3 +6,6 @@ coverage/
 
 # Load-test data: real login tokens and run results (Phase 6)
 loadtest/.data/
+
+# Browser checks: reports, screenshots, logs (e2e/)
+e2e/.out/

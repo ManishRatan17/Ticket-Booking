@@ -17,7 +17,8 @@
     "set-role": "npm run set-role -w server --",
     "seed:demo": "npm run seed:demo -w server",
     "lint": "npm run lint -w client",
-    "worker": "npm run worker -w server"
+    "worker": "npm run worker -w server",
+    "check:responsive": "powershell -NoProfile -ExecutionPolicy Bypass -File e2e/run-test-stack.ps1 e2e/responsive.mjs"
   },
   "engines": {
     "node": ">=20.6"

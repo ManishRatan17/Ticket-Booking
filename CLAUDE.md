@@ -6,7 +6,13 @@ every step, in the same commit.** Details live in `docs/` — read only the doc 
 
 ## Where we are (updated 2026-11-28)
 
-- Last step: **8 themes to try** (styles/themes.css, `<html data-theme>`; 🎨 ThemePicker on every page; lib/theme.js,
+- **Responsive work (2026-11-28), agreed plan C (mobile-first where the layout lives + automatic checks):**
+  (1) checker DONE: `npm run check:responsive` (e2e/responsive.mjs, 31 pages × 6 widths, report in
+  e2e/.out/responsive/report.md; baseline 221 problems, six causes, in docs/10 "Responsive check");
+  (2) NEXT: shell + touch basics (breakpoints sm 480 / md 768 / lg 1024 / xl 1280, admin grid `minmax(0,1fr)`,
+  menu closes on Escape / tap outside, `pointer: coarse` 44 px targets, `hover: hover`, 100dvh, safe areas, 🎨 placement);
+  (3) page-by-page fixes until the checker reports 0, plus a mutation test.
+- Before that: **8 themes to try** (styles/themes.css, `<html data-theme>`; 🎨 ThemePicker on every page; lib/theme.js,
   saved in localStorage 'theme', applied in main.jsx before render). Twilight Indigo is the default.
   **Waiting for the user to choose a theme**, then: make it the default, and remove the others OR keep the picker (their call).
   Next after that: deploy (needs the user's accounts: Railway, Cloudflare Turnstile, Resend).
@@ -57,6 +63,8 @@ npm run dev                   # API :5000 (PORT in server/.env) + worker + websi
 npm test                      # server (node:test, real DB) then client (Vitest)
 npm run lint ; npm run build  # client lint + production build
 npm run set-role -- you@example.com admin   # make an admin (then log out and in)
+npm run check:responsive      # every page at 6 widths on a separate test stack (:5099/:5199), ~15 min; -- "quick" for 3 widths
+                              # options: -- "sizes=320,375;themes=twilight;pages=home,event"
 ```
 
 The user usually runs the app in a window titled "TicketBooking - npm run dev". Don't kill their processes.
@@ -93,6 +101,8 @@ The user usually runs the app in a window titled "TicketBooking - npm run dev". 
 - `server/src/jobs/` — BullMQ queue, processors, housekeeping. `server/src/lib/` — audit, mailer, rate limits, shortCache.
 - `server/migrations/001–018` · `server/test/` (one file per feature) · `server/test-support/` (fakes, helpers).
 - `client/src/` — pages, api, components, hooks, lib (error texts, statuses). React 19 + Vite.
+- `e2e/` — browser checks in headless Chrome (lib/browser.mjs = a tiny DevTools-protocol driver; run-test-stack.ps1
+  starts/stops the :5099/:5199 test stack; responsive.mjs). Output in e2e/.out/ (git-ignored).
 - `loadtest/` — k6 in Docker. `.github/workflows/test.yml` — CI. `server/Dockerfile` — deploy image.
 
 ## Map of the docs (`docs/`)

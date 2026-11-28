@@ -274,6 +274,16 @@ Every significant choice, the alternatives considered, and why. Newest at the bo
 | Category accent colours kept, but only on the icon tile, top bar and badge | one colour for everything | a quick recognition aid; the rest of the look is identical |
 | Building blocks as CSS classes; React components only where they remove repetition | a component for every button and card | lightweight; the existing pages already use these classes |
 
+## Responsive design (2026-11-28)
+
+| Decision | Rejected | Why |
+|---|---|---|
+| Measure first: an automatic checker for every page at 6 widths, before changing CSS | fix what looks wrong in a few screenshots | a person misses a 2 px overflow or a 38 px tap target; the checker finds them on all 31 pages and proves a fix worked |
+| Our own small DevTools-protocol driver (Node's built-in WebSocket) | Playwright / Puppeteer | no new dependency or browser download; the same approach as the earlier page tours |
+| Checker kept in the repo (`e2e/`), output git-ignored | scripts in a temporary folder | later sessions (and the user) can run it again |
+| Mobile-first where the layout lives (shell, navbar, admin sidebar, grids, booking pages, forms), with standard breakpoints | a full rewrite of App.css; or patching each problem | most of the benefit at a fraction of the risk to 31 working pages and 8 themes |
+| 44×44 px tap targets, 16 px inputs, only on touch screens (`pointer: coarse`) | the same sizes everywhere | fingers need them; mouse layouts stay compact |
+
 ## Themes (2026-11-28)
 
 | Decision | Rejected | Why |
