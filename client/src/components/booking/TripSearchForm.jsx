@@ -2,8 +2,10 @@
 // suggest the upcoming routes (GET /api/{bus|train}/routes); any text can still be typed.
 import { useState } from 'react'
 import { CLASS_NAMES, tomorrowInIndia } from '../../lib/booking.js'
+import { Icon } from '../Icon.jsx'
 
-export function TripSearchForm({ routes = [], initial = {}, withClass = false, busy = false, onSearch }) {
+// variant 'panel': the home page's floating search panel (no card of its own).
+export function TripSearchForm({ routes = [], initial = {}, withClass = false, busy = false, variant = 'card', onSearch }) {
   const [form, setForm] = useState({ from: '', to: '', date: tomorrowInIndia(), classCode: '', ...initial })
   const [error, setError] = useState(null)
   const fromCities = [...new Set(routes.map((r) => r.from))]
@@ -26,51 +28,64 @@ export function TripSearchForm({ routes = [], initial = {}, withClass = false, b
   }
 
   return (
-    <form className="trip-search" onSubmit={submit} noValidate>
-      <div className="trip-search__fields">
-        <div className="field">
-          <label htmlFor="from">From</label>
-          <input id="from" list="from-cities" value={form.from} onChange={set('from')} autoComplete="off" placeholder="City" />
+    <form className={`trip-search${variant === 'panel' ? ' trip-search--panel' : ''}`} onSubmit={submit} noValidate>
+      <div className={`trip-search__fields${withClass ? ' trip-search__fields--class' : ''}`}>
+        <div className="field field--boxed">
+          <Icon name="pin" />
+          <div className="field__body">
+            <label htmlFor="from">From</label>
+            <input id="from" list="from-cities" value={form.from} onChange={set('from')} autoComplete="off" placeholder="City" />
+          </div>
           <datalist id="from-cities">
             {fromCities.map((c) => (
               <option key={c} value={c} />
             ))}
           </datalist>
+          <button type="button" className="trip-search__swap" onClick={swap} aria-label="Swap from and to">
+            <Icon name="swap" />
+          </button>
         </div>
-        <button type="button" className="trip-search__swap" onClick={swap} aria-label="Swap from and to">
-          ⇄
-        </button>
-        <div className="field">
-          <label htmlFor="to">To</label>
-          <input id="to" list="to-cities" value={form.to} onChange={set('to')} autoComplete="off" placeholder="City" />
+        <div className="field field--boxed">
+          <Icon name="flag" />
+          <div className="field__body">
+            <label htmlFor="to">To</label>
+            <input id="to" list="to-cities" value={form.to} onChange={set('to')} autoComplete="off" placeholder="City" />
+          </div>
           <datalist id="to-cities">
             {toCities.map((c) => (
               <option key={c} value={c} />
             ))}
           </datalist>
         </div>
-        <div className="field">
-          <label htmlFor="date">Travel date</label>
-          <input id="date" type="date" value={form.date} onChange={set('date')} />
+        <div className="field field--boxed">
+          <Icon name="calendar" />
+          <div className="field__body">
+            <label htmlFor="date">Travel date</label>
+            <input id="date" type="date" value={form.date} onChange={set('date')} />
+          </div>
         </div>
         {withClass && (
-          <div className="field">
-            <label htmlFor="classCode">Class</label>
-            <select id="classCode" value={form.classCode} onChange={set('classCode')}>
-              <option value="">Any class</option>
-              {Object.entries(CLASS_NAMES).map(([code, name]) => (
-                <option key={code} value={code}>
-                  {code} · {name}
-                </option>
-              ))}
-            </select>
+          <div className="field field--boxed">
+            <Icon name="seat" />
+            <div className="field__body">
+              <label htmlFor="classCode">Class</label>
+              <select id="classCode" value={form.classCode} onChange={set('classCode')}>
+                <option value="">Any class</option>
+                {Object.entries(CLASS_NAMES).map(([code, name]) => (
+                  <option key={code} value={code}>
+                    {code} · {name}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
         )}
+        <button type="submit" className="button trip-search__submit" disabled={busy}>
+          <Icon name="search" />
+          {busy ? 'Searching…' : 'Search'}
+        </button>
       </div>
       {error && <p className="field-error">{error}</p>}
-      <button type="submit" className="button trip-search__submit" disabled={busy}>
-        {busy ? 'Searching…' : 'Search'}
-      </button>
       {routes.length > 0 && (
         <p className="muted trip-search__hint">
           Popular:{' '}

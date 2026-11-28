@@ -29,14 +29,22 @@ export async function openBrowser(profileDir, port = 9335) {
     if (msg.id && pending.has(msg.id)) {
       const p = pending.get(msg.id)
       pending.delete(msg.id)
+      clearTimeout(p.timer)
       if (msg.error) p.reject(new Error(msg.error.message))
       else p.resolve(msg.result)
     }
+    // a dialog (alert / confirm / prompt) would block the page, and every later call, forever
+    if (msg.method === 'Page.javascriptDialogOpening') ws.send(JSON.stringify({ id: ++id, method: 'Page.handleJavaScriptDialog', params: { accept: true } }))
   })
-  const send = (method, params = {}) =>
+  // Every call has a time limit: a page that stops answering fails that call instead of freezing the run.
+  const send = (method, params = {}, timeoutMs = 60_000) =>
     new Promise((resolve, reject) => {
       const i = ++id
-      pending.set(i, { resolve, reject })
+      const timer = setTimeout(() => {
+        pending.delete(i)
+        reject(new Error(`${method} got no answer in ${timeoutMs / 1000} s`))
+      }, timeoutMs)
+      pending.set(i, { resolve, reject, timer })
       ws.send(JSON.stringify({ id: i, method, params }))
     })
   const evaluate = async (expression) => {

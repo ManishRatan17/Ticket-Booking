@@ -5,16 +5,45 @@
    ============================================================================================ */
 :root {
   /* ---------- palette ---------- */
-  --brand-50: #eef2ff;
-  --brand-100: #e0e7ff;
-  --brand-200: #c7d2fe;
-  --brand-300: #a5b4fc;
-  --brand-500: #6366f1;
-  --brand-600: #4f46e5;
-  --brand-700: #4338ca;
-  --brand-800: #3730a3;
-  --brand-900: #1e1b4b;
-  --brand-950: #0b1026;
+  /* the brand: deep navy (design/README.md "Premium travel") */
+  --brand-50: #f2f5fc;
+  --brand-100: #e6ecf8;
+  --brand-200: #c9d5ee;
+  --brand-300: #9fb3e0;
+  --brand-500: #3558a8;
+  --brand-600: #24448a;
+  --brand-700: #1a3366;
+  --brand-800: #112449;
+  --brand-900: #0b1834;
+  --brand-950: #070f24;
+  /* the ONE accent: warm amber, for the main call to action */
+  --gold-100: #fff1d6;
+  --gold-500: #f5a524;
+  --gold-600: #e08e0b;
+  --gold-ink: #1b1203;
+  --orange-500: #f97316;
+  --ink: #0e1730;
+  --slate: #5b6478;
+  --canvas: #f6f7fb;
+  --line: #e5e8f0;
+  --line-strong: #cfd5e3;
+  --footer-text: #9aa6c2;
+  --wine-900: #4a0d1a;
+  --wine-700: #7f1d33;
+  --wine-500: #b23a54;
+  --blue-600: #2563eb;
+  --blue-50: #e8efff;
+  --cyan-600: #0891b2;
+  --cyan-50: #e0f6fb;
+  --pink-50: #fde7f1;
+  --amber-bg: #fff3dc;
+  --mint-400: #34d399;
+  --rust-900: #7c2d12;
+  /* the four event-card pictures (lib/home.js eventArt) */
+  --art-1: linear-gradient(135deg, var(--brand-700) 0%, var(--violet-700) 55%, var(--pink-600) 100%);
+  --art-2: linear-gradient(135deg, var(--brand-900) 0%, var(--cyan-600) 60%, var(--mint-400) 100%);
+  --art-3: linear-gradient(135deg, var(--rust-900) 0%, var(--gold-500) 60%, var(--gold-300) 100%);
+  --art-4: linear-gradient(135deg, var(--brand-800) 0%, var(--blue-600) 55%, var(--brand-300) 100%);
   --violet-400: #a78bfa;
   --violet-500: #8b5cf6;
   --violet-600: #7c3aed;
@@ -53,21 +82,31 @@
   --cream: #fefce8;
 
   /* ---------- roles (what pages use) ---------- */
-  --page: var(--gray-50);
+  --page: var(--canvas);
   --surface: var(--gray-0);
-  --surface-muted: var(--gray-100);
-  --text: var(--gray-800);
-  --muted: var(--gray-500);
-  --border: var(--gray-200);
-  --border-strong: var(--gray-300);
-  --primary: var(--brand-600);
-  --primary-hover: var(--brand-700);
+  --surface-muted: var(--brand-50);
+  --text: var(--ink);
+  --muted: var(--slate);
+  --border: var(--line);
+  --border-strong: var(--line-strong);
+  --primary: var(--brand-700); /* navy: links, prices, active states, secondary buttons */
+  --primary-hover: var(--brand-800);
   --on-primary: var(--gray-0);
+  /* the call to action (the main button on a page): amber with dark text */
+  --cta: linear-gradient(180deg, var(--gold-500), var(--gold-600));
+  --cta-hover: linear-gradient(180deg, var(--gold-600), var(--gold-600));
+  --on-cta: var(--gold-ink);
+  --cta-shadow: 0 10px 22px -10px color-mix(in srgb, var(--gold-600) 80%, transparent);
   --on-gradient: var(--gray-0); /* text on the brand gradient and on scenes: white in every theme */
   --link: var(--brand-600);
-  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--brand-500) 40%, transparent);
-  --brand-gradient: linear-gradient(135deg, var(--brand-800) 0%, var(--brand-600) 55%, var(--violet-600) 100%);
-  --brand-line: linear-gradient(90deg, var(--brand-600), var(--violet-600));
+  --focus-ring: 0 0 0 4px color-mix(in srgb, var(--brand-600) 18%, transparent);
+  /* the navy hero: an amber glow top right, a blue glow bottom left */
+  --brand-gradient:
+    radial-gradient(900px 420px at 85% -10%, color-mix(in srgb, var(--gold-500) 22%, transparent), transparent 60%),
+    radial-gradient(700px 500px at -10% 110%, color-mix(in srgb, var(--brand-600) 90%, transparent), transparent 60%),
+    linear-gradient(160deg, var(--brand-800) 0%, var(--brand-950) 70%);
+  --brand-line: linear-gradient(90deg, var(--gold-500), var(--orange-500));
+  --avatar-bg: linear-gradient(135deg, var(--gold-500), var(--orange-500));
 
   --success: var(--green-700);
   --success-bg: var(--green-50);
@@ -84,17 +123,17 @@
 
   /* Category accents: a small recognition aid only (card icon tile, top bar, badge). The platform's
      look stays the same for all four. */
-  --accent-train: var(--brand-600);
-  --accent-train-soft: var(--brand-100);
+  --accent-train: var(--blue-600);
+  --accent-train-soft: var(--blue-50);
   --accent-bus: var(--amber-600);
-  --accent-bus-soft: var(--amber-100);
+  --accent-bus-soft: var(--amber-bg);
   --accent-movie: var(--pink-600);
-  --accent-movie-soft: var(--pink-100);
-  --accent-flight: var(--sky-600);
-  --accent-flight-soft: var(--sky-100);
+  --accent-movie-soft: var(--pink-50);
+  --accent-flight: var(--cyan-600);
+  --accent-flight-soft: var(--cyan-50);
 
   /* ---------- typography ---------- */
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; /* styles/fonts.css */
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-base: 1rem;
@@ -113,14 +152,14 @@
   --space-5: 1.5rem;
   --space-6: 2rem;
   --space-7: 3rem;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
   --radius-pill: 999px;
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
-  --shadow-md: 0 10px 28px -14px rgba(15, 23, 42, 0.3);
-  --shadow-lg: 0 24px 60px -20px rgba(30, 27, 75, 0.55);
+  --shadow-sm: 0 1px 2px rgba(14, 23, 48, 0.06), 0 1px 1px rgba(14, 23, 48, 0.04);
+  --shadow-md: 0 10px 30px -12px rgba(14, 23, 48, 0.22);
+  --shadow-lg: 0 30px 60px -22px rgba(7, 15, 36, 0.45);
 
   /* ---------- touch ---------- */
   --tap-target: 2.75rem; /* 44px: the smallest comfortable finger target (used under pointer: coarse) */
@@ -145,9 +184,9 @@
      (components/transitions/SceneBackdrop). Only the moving objects differ between categories.
      ============================================================================================ */
   --scene-horizon: 30%; /* height of the ground */
-  --scene-sky: linear-gradient(180deg, var(--brand-950) 0%, var(--brand-900) 28%, var(--brand-700) 54%, var(--violet-600) 68%, var(--orchid-300) 82%);
-  --scene-glow: radial-gradient(circle, var(--cream) 0%, var(--orchid-200) 38%, transparent 70%);
-  --scene-hills-far: var(--violet-700);
+  --scene-sky: linear-gradient(180deg, var(--brand-950) 0%, var(--brand-900) 30%, var(--brand-700) 56%, var(--brand-500) 70%, var(--gold-500) 86%);
+  --scene-glow: radial-gradient(circle, var(--cream) 0%, var(--gold-300) 38%, transparent 70%);
+  --scene-hills-far: var(--brand-600);
   --scene-hills-near: var(--brand-900);
   --scene-ground: linear-gradient(180deg, var(--brand-900), var(--brand-950));
   --scene-star: var(--brand-100);
@@ -164,17 +203,17 @@
   --scene-dark: var(--gray-700);
   --scene-tyre: var(--gray-800);
   --scene-hub: var(--gray-400);
-  --scene-accent: var(--brand-600);
-  --scene-accent-2: var(--violet-600);
+  --scene-accent: var(--gold-500);
+  --scene-accent-2: var(--brand-600);
   --scene-light: var(--cream);
   --scene-signal: var(--red-700); /* tail lights */
   --scene-warm: var(--gold-400);
   --scene-warm-soft: var(--gold-300);
   --scene-cloud: var(--gray-0);
   --scene-cloud-shade: var(--brand-100);
-  --scene-velvet-dark: var(--violet-900);
-  --scene-velvet: var(--violet-700);
-  --scene-velvet-light: var(--violet-500);
+  --scene-velvet-dark: var(--wine-900);
+  --scene-velvet: var(--wine-700);
+  --scene-velvet-light: var(--wine-500);
   --scene-hazard: var(--gold-400);
   --scene-hazard-dark: var(--gray-900);
 }

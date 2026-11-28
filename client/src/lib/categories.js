@@ -4,10 +4,10 @@
 import { bookingApi } from '../api/bookings.js'
 
 export const CATEGORIES = [
-  { key: 'train', label: 'Train', emoji: '🚆', tagline: 'Intercity routes, sleeper berths and day trips', available: true, exitMs: 450 },
-  { key: 'bus', label: 'Bus', emoji: '🚌', tagline: 'City to city, door to door, day or night', available: true, exitMs: 950 },
-  { key: 'movie', label: 'Movie', emoji: '🎬', tagline: 'Premieres, blockbusters and the best seats', available: false, exitMs: 450 },
-  { key: 'flight', label: 'Flight', emoji: '✈️', tagline: 'Domestic and international, all fares', available: false, exitMs: 450 },
+  { key: 'train', label: 'Train', plural: 'Trains', icon: 'train', emoji: '🚆', tagline: 'Intercity routes, sleeper berths and day trips', available: true, exitMs: 450 },
+  { key: 'bus', label: 'Bus', plural: 'Buses', icon: 'bus', emoji: '🚌', tagline: 'City to city, door to door, day or night', available: true, exitMs: 950 },
+  { key: 'movie', label: 'Movie', plural: 'Movies', icon: 'movie', emoji: '🎬', tagline: 'Premieres, blockbusters and the best seats', available: false, exitMs: 450 },
+  { key: 'flight', label: 'Flight', plural: 'Flights', icon: 'plane', emoji: '✈️', tagline: 'Domestic and international, all fares', available: false, exitMs: 450 },
 ].map((c) => ({ ...c, path: `/book/${c.key}` }))
 
 export const findCategory = (key) => CATEGORIES.find((c) => c.key === key) ?? null

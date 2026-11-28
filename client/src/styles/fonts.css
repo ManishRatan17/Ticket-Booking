@@ -1,0 +1,10 @@
+/* Plus Jakarta Sans (the site's typeface: design/README.md), self-hosted: no request to Google,
+   no change to the production CSP. One variable file covers every weight (200–800).
+   SIL Open Font License: assets/fonts/PlusJakartaSans-OFL.txt */
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('../assets/fonts/plus-jakarta-sans-var.woff2') format('woff2');
+}

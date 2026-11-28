@@ -28,9 +28,9 @@ const SIZES = [
 ]
 // Every width in the two themes whose shapes differ most (Comic Pop: thick borders, offset shadows);
 // the other six themes at phone width, where space is tightest.
-const MAIN = 'sketchbook' // the default theme: screenshots, the quick run, the menu check
+const MAIN = 'premium' // the default theme: screenshots, the quick run, the menu check
 const FULL_THEMES = [MAIN, 'comic-pop']
-const PHONE_THEMES = ['twilight', 'midnight-neon', 'aurora-glass', 'sunset-coral', 'emerald-fresh', 'graphite-mono', 'anime-sakura']
+const PHONE_THEMES = ['sketchbook', 'twilight', 'midnight-neon', 'aurora-glass', 'sunset-coral', 'emerald-fresh', 'graphite-mono', 'anime-sakura']
 
 const args = Object.fromEntries((process.argv[2] ?? '').split(';').filter(Boolean).map((a) => (a.includes('=') ? a.split('=') : [a, 'yes'])))
 let runs = [] // [theme, size]
@@ -346,20 +346,26 @@ try {
       await go('/login')
     }
     for (const [theme, size] of runs) {
-      await evaluate(`localStorage.setItem('theme.v2', '${theme}')`)
+      await evaluate(`localStorage.setItem('theme.v3', '${theme}')`)
       await setSize(size)
       // the emulated device must report what a real one does, or the touch-only CSS is never checked
       const media = await evaluate("[matchMedia('(pointer: coarse)').matches, matchMedia('(hover: hover)').matches]")
       if (media[0] !== size.touch || media[1] === size.touch) notes.push(`emulation: at ${size.w}px pointer:coarse=${media[0]}, hover:hover=${media[1]}`)
       for (const [page, path, ready] of group.pages) {
         if (onlyPages && !onlyPages.includes(page)) continue
-        await go(path, ready)
-        record(await evaluate(`(${measure.toString()})(${size.touch})`), page, size, theme)
-        checked++
-        if (theme === MAIN || (theme === 'comic-pop' && size.w <= 768)) {
-          const file = `${page}--${size.w}${theme === MAIN ? '' : `--${theme}`}.jpg`
-          await shoot(file)
-          shots.push({ page, w: size.w, theme, file })
+        // one page that hangs or breaks is reported and the run goes on (it once froze a whole run)
+        try {
+          await go(path, ready)
+          record(await evaluate(`(${measure.toString()})(${size.touch})`), page, size, theme)
+          checked++
+          if (theme === MAIN || (theme === 'comic-pop' && size.w <= 768)) {
+            const file = `${page}--${size.w}${theme === MAIN ? '' : `--${theme}`}.jpg`
+            await shoot(file)
+            shots.push({ page, w: size.w, theme, file })
+          }
+        } catch (err) {
+          record([{ kind: 'page failed to load or measure', where: page, extra: err.message }], page, size, theme)
+          await send('Page.stopLoading', {}, 10_000).catch(() => {})
         }
       }
     }
@@ -368,7 +374,7 @@ try {
   // ---------- the phone menu: opens, shows every link on screen, closes on Escape / a tap outside / a link
   if (!onlyPages) {
     await login(ANN)
-    await evaluate(`localStorage.setItem('theme.v2', '${MAIN}')`)
+    await evaluate(`localStorage.setItem('theme.v3', '${MAIN}')`)
     await setSize(SIZES[1])
     await go('/')
     const toggle = "document.querySelector('.navbar__toggle')"

@@ -274,6 +274,16 @@ Every significant choice, the alternatives considered, and why. Newest at the bo
 | Category accent colours kept, but only on the icon tile, top bar and badge | one colour for everything | a quick recognition aid; the rest of the look is identical |
 | Building blocks as CSS classes; React components only where they remove repetition | a component for every button and card | lightweight; the existing pages already use these classes |
 
+## The "Premium travel" design (2026-11-28)
+
+| Decision | Rejected | Why |
+|---|---|---|
+| Show the user a one-page standalone preview first | restyle the site and iterate on it | the user had rejected nine themes; a throwaway page costs nothing to change and touches no code |
+| Navy + ONE amber accent; amber only for the main action (`--cta`) | amber for every button / navy buttons | one accent reads as premium and tells you where to click; amber *text* on white would be unreadable, so text accents stay navy |
+| The preview's layout rebuilt with the app's real components (search form, category transitions, event cards) | paste the preview's HTML | one search form and one event card for the whole site; the animations and the data keep working |
+| Real numbers instead of the preview's sample figures | keep "1,240 people booking", "4.9★ from 12k reviews" | the project never shows invented data; counts come from the API |
+| The home page drops the reading-column width (`.app.app--home`) | a 100vw hero | 100vw includes the scrollbar and scrolls sideways on desktop |
+
 ## Full-screen animation and its timing (2026-11-28)
 
 | Decision | Rejected | Why |

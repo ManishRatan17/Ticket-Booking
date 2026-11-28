@@ -8,6 +8,7 @@ import { useAuth } from '../auth/useAuth.js'
 import { Alert } from './Alert.jsx'
 import { ThemePicker } from './ThemePicker.jsx'
 import { useDismiss } from '../hooks/useDismiss.js'
+import { Icon } from './Icon.jsx'
 import { errorMessage } from '../lib/errorMessages.js'
 
 // Admin pages, in the sidebar (admins run the sale: they don't buy or ask for help; the server refuses it too).
@@ -52,9 +53,12 @@ function NavBar() {
       <div className="navbar__inner">
         <Link to="/" className="brand">
           <span className="brand__mark" aria-hidden="true">
-            🎫
+            <Icon name="ticket" />
           </span>
-          <span className="brand__name">Flash-Sale Tickets</span>
+          <span className="brand__name">
+            Flash-Sale Tickets
+            <small>Travel &amp; events</small>
+          </span>
         </Link>
         <button
           ref={toggle}
@@ -153,8 +157,10 @@ export function Layout() {
   const { user } = useAuth() // for the "account restricted" banner on every page (Phase 5e)
   const location = useLocation()
   const adminArea = user?.role === 'admin' && location.pathname.startsWith('/admin')
+  // the home page runs edge to edge (its navy hero); every other page sits in the reading column
+  const home = location.pathname === '/'
   const page = (
-    <main className={adminArea ? 'app app--admin' : 'app'} key={location.pathname}>
+    <main className={adminArea ? 'app app--admin' : home ? 'app app--home' : 'app'} key={location.pathname}>
       <GoogleResult />
       <RestrictionBanner restriction={user?.restriction} />
       <Outlet />
@@ -172,15 +178,56 @@ export function Layout() {
         page
       )}
       <footer className="footer">
-        <p>
-          <strong>Flash-Sale Tickets</strong> · Trains, buses, movies and flights · Fair, fast, bot-proof
-        </p>
-        <p className="footer__links">
-          <Link to="/events">Events</Link>
-          <Link to="/book/train">Trains</Link>
-          <Link to="/book/bus">Buses</Link>
-          <Link to="/support">Help</Link>
-        </p>
+        <div className="container">
+          <div className="footer__grid">
+            <div>
+              <Link to="/" className="brand footer__brand">
+                <span className="brand__mark" aria-hidden="true">
+                  <Icon name="ticket" />
+                </span>
+                <span className="brand__name">Flash-Sale Tickets</span>
+              </Link>
+              <p className="footer__blurb">Trains, buses, movies and flights. Fair, fast and bot-proof, even on the busiest day.</p>
+            </div>
+            <nav aria-label="Book">
+              <h4>Book</h4>
+              <ul className="footer__links">
+                <li>
+                  <Link to="/book/train">Trains</Link>
+                </li>
+                <li>
+                  <Link to="/book/bus">Buses</Link>
+                </li>
+                <li>
+                  <Link to="/events">Events</Link>
+                </li>
+              </ul>
+            </nav>
+            <nav aria-label="Account">
+              <h4>Account</h4>
+              <ul className="footer__links">
+                <li>
+                  <Link to="/orders">My bookings</Link>
+                </li>
+                <li>
+                  <Link to="/account">Account &amp; devices</Link>
+                </li>
+              </ul>
+            </nav>
+            <nav aria-label="Help">
+              <h4>Help</h4>
+              <ul className="footer__links">
+                <li>
+                  <Link to="/support">Help &amp; requests</Link>
+                </li>
+              </ul>
+            </nav>
+          </div>
+          <div className="footer__bottom">
+            <span>© 2026 Flash-Sale Tickets</span>
+            <span>Fair, fast, bot-proof</span>
+          </div>
+        </div>
       </footer>
       <ThemePicker />
     </div>

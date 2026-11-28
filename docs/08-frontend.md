@@ -113,6 +113,19 @@ Nine themes on the same pages: **Sketchbook** (the default) and the earlier eigh
 
 *Tested: [theme.test.js](../client/src/lib/theme.test.js): 8 unique themes with the default first; applying one sets the attribute and remembers it; an unknown value or blocked storage falls back to the default. Plus a screenshot tour of 6 pages × 8 themes (home, train animation, event, bus seats, admin, login), which found and fixed three problems: dark hero text on the dark themes, black skeleton stripes in Comic Pop (the shimmer used the border colour), and crude colour bands in Sakura's sky.*
 
+## The site's look: "Premium travel" (2026-11-28)
+
+The user's choice, approved from a one-page preview: [design/](../design/README.md) holds the preview, its screenshots and every design decision. It is the **base design tokens** (`styles/tokens.css`), so it is the default (`premium` in lib/theme.js; stored under `theme.v3`).
+
+- **Colours:** deep navy (the `--brand-*` scale) + **one amber accent** for the call to action (`--cta`: the main button of a page, amber with dark text); secondary buttons are soft navy. White surfaces on `--canvas`.
+- **Type:** Plus Jakarta Sans, self-hosted (`assets/fonts/`, SIL OFL, `styles/fonts.css`), tight heading letter-spacing.
+- **Logo:** a navy rounded square with an amber ticket icon, "Travel & events" under the name. **Icons:** [Icon.jsx](../client/src/components/Icon.jsx), line icons on a 24px grid.
+- **Home page** ([HomePage.jsx](../client/src/pages/HomePage.jsx)), as in the preview: a full-width navy hero (dotted routes with a flying plane, a live pill, the headline with a **word ticker** Trains → Buses → Movies → Flights, three facts; on laptops a floating e-ticket illustration), the **search panel** floating over it (category tabs; Movies and Flights marked Soon; From ⇅ To, date, class, amber Search → `/book/{train|bus}?from&to&date[&class]`), the **four category boxes** (each opens its full-screen animation), **On sale now**, a trust row.
+- **Real numbers only** ([lib/home.js](../client/src/lib/home.js)): the live pill counts sales that are on and not sold out ("2 sales live now", or "Fair queues, no bots"); each box shows the real upcoming trips from `GET /api/{train|bus}/routes`; event cards show the real % sold. The preview's sample figures (reviews, "people booking right now") were left out: never invent data.
+- **Event cards** ([EventCard.jsx](../client/src/components/EventCard.jsx), home and events page): a picture header (one of four, always the same for an event), the sale date and a status pill, the name, a "% sold" bar, the price and a button; the whole card is one link.
+- **Search form** ([TripSearchForm.jsx](../client/src/components/booking/TripSearchForm.jsx), home and both booking pages): boxed fields with an icon and the label inside; the input fills the box (one 44px+ tap target); the swap button sits between From and To.
+- **Footer:** navy, in four columns (brand · Book · Account · Help).
+
 ## Responsive layout (phones → wide screens)
 
 One design for every screen; the layout adapts, nothing is a separate phone version. Checked by `npm run check:responsive` (every page at 320 / 375 / 768 / 1024 / 1280 / 1920 px: [10-testing.md](10-testing.md#responsive-check-e2eresponsivemjs)).

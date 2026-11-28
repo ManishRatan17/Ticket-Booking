@@ -8,15 +8,17 @@ every step, in the same commit.** Details live in `docs/` — read only the doc 
 
 - **REDESIGN (2026-11-28) — the user APPROVED the "Premium travel" look: see design/README.md + design/premium-travel-preview.html.**
   The 8 try-out themes and Sketchbook (doodle) were judged boring/basic. Agreed order (each its own step, tests, docs, commit):
-  (A) NEXT: Premium travel as THE site theme: tokens in styles/tokens.css (navy + one amber accent, Plus Jakarta Sans
-  self-hosted like Caveat, radii/shadows), restyle the shell (navbar, footer), buttons, forms, cards, tables, the
-  animation scenes; then propose removing the try-out themes + 🎨 picker (the user asked for ONE professional theme).
+  (A) DONE: Premium travel is the site's look (base tokens in styles/tokens.css: navy --brand-*, amber --cta for the main
+  button, Plus Jakarta Sans in styles/fonts.css; key 'premium', storage 'theme.v3'); the HOME PAGE already matches the
+  preview (HomePage.jsx: hero + ticker + e-ticket, search panel = TripSearchForm variant="panel", 4 boxes with real trip
+  counts, EventCard redesigned, trust row, column footer; lib/home.js = real numbers only). Next: propose removing the
+  try-out themes + 🎨 picker (the user asked for ONE professional theme).
   (B) splash with the app name on every full page load (portal, min ~1.2 s, max ~4 s, while /auth/me runs; tap/Escape skips).
-  (C) signed out → login for every page but the auth pages (return to where they were going); signed in → home = the
-  preview's home (hero + word ticker + search panel + the 4 category boxes + On sale now + trust row); admins → admin area.
+  (C) signed out → login for every page but the auth pages (return to where they were going); signed in → the home page
+  (its design is done in A); admins → admin area.
   (D) Train/Bus pages list upcoming trips at once (from/to/date optional on GET /api/{bus,train}/trips: next 30 days,
   soonest first, ≤ 50); Movies/Flights stay Coming soon (no backend: never invent data).
-  Already done on the way: Sketchbook theme (595b291, still the default until A lands).
+  Already done on the way: Sketchbook theme (595b291; now just one of the try-out themes).
 - **Category animation (2026-11-28):** truly full screen (CategoryTransition + ComingSoon render into <body> via
   createPortal: the page's fade-in transform had boxed them into the 1080px column); 1.3 s min / 10 s max
   (TRANSITION_MIN_MS / MAX in lib/transitionRun.js). `npm run check:fullscreen` proves both (~1 min).
@@ -35,7 +37,7 @@ every step, in the same commit.** Details live in `docs/` — read only the doc 
   saved in localStorage 'theme', applied in main.jsx before render). Twilight Indigo is the default.
   **Waiting for the user to choose a theme**, then: make it the default, and remove the others OR keep the picker (their call).
   Next after that: deploy (needs the user's accounts: Railway, Cloudflare Turnstile, Resend).
-- Tests: **419 server + 64 client** + an end-to-end page run (14 checks; see docs/10), all passing, 0 skipped. Migrations up to **018** (dev DB migrated).
+- Tests: **419 server + 69 client** + an end-to-end page run (14 checks; see docs/10), all passing, 0 skipped. Migrations up to **018** (dev DB migrated).
 - **Backend features are complete.** Done, in order: auth (+Google), holds (Redis Lua), orders +
   payments (fake + Razorpay test mode), background jobs (BullMQ), waiting room, protection (rate
   limits, cap, Turnstile, honeypot), lucky draw, support inbox, bot strikes, admin side, load test
