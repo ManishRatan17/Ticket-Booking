@@ -5,7 +5,7 @@ docker compose up -d     # the server tests use the real PostgreSQL and Redis
 npm test                 # server (node:test) then client (Vitest)
 ```
 
-Today: **419 server tests + 69 client tests**, plus an end-to-end run through the real pages (14 checks, below), all passing, none skipped.
+Today: **419 server tests + 74 client tests**, plus an end-to-end run through the real pages (14 checks, below), all passing, none skipped.
 
 ## Their own database, and CI
 
@@ -112,6 +112,7 @@ Kept outside `test/` because Node runs every file inside `test/` as a test.
 | `lib/verifyDraw.test.js` | the browser's draw check (Web Crypto) computes exactly what the server computes (node:crypto); a swapped seed or another person's number fails |
 | `lib/transitionRun.test.js` | (with the real timing) the animation plays at least 1.3 s even when the data is already there, plays as long as the data takes, and gives way to "Still loading…" at 10 s (the page still opens when the data arrives) |
 | `lib/home.test.js` | the home page shows real numbers only: live sales count only sales that are on, not cancelled, not sold out ("1 sale" / "2 sales"); no data or nothing on sale → a plain promise, never a number; upcoming trips add up the routes (unknown until loaded); % sold stays 0–100; an event always gets the same picture |
+| `lib/navigation.test.js` | who sees which shortcut: customers Home · Trains · Buses · Events · My bookings; admins Home · Events · Admin (no booking links); signed out browsing only; the account menu's items per role; the name before the @ |
 | `lib/dismiss.test.js` | the phone menu and the theme picker close on Escape (not on other keys) and on a tap outside (not inside), and stop listening once closed |
 | `api/botCheck.test.js` | the "are you a person?" token goes in `X-Turnstile-Token` (register and queue join); no header without a token; the honeypot field is sent only when filled |
 
@@ -123,7 +124,8 @@ Kept outside `test/` because Node runs every file inside `test/` as a test.
 |---|---|
 | Themes | Twilight and Comic Pop (thick borders, offset shadows: the theme that changes sizes most) at every width; the other six at 375 |
 | Measured on each page | the page scrolling sideways · content off screen · content cut off by a box that hides overflow (scroll boxes are fine) · text spilling out of its box · elements on top of each other (per line box, so wrapped text doesn't count) · on touch widths, tap targets under 44×44 px and inputs under 16 px (iPhones zoom in) · text under 12 px · stretched images · a floating button (🎨) covering a control even when scrolled to the end |
-| The phone menu | ☰ opens it, every link is on screen, and Escape, a tap outside, and choosing a link each close it |
+| The phone menu | ☰ opens it, every link is on screen, and Escape, a tap outside, and choosing a link each close it; its Account group has Account & devices, Help & requests and Log out |
+| The account menu (1280) | opens a panel that stays on screen, says who is signed in, has My bookings, Account & devices, Help & requests and Log out; Escape closes it and puts the focus back on the button; a tap outside closes it |
 | Output (git-ignored) | `e2e/.out/responsive/report.md` (problems grouped by kind, with the pages and widths), `report.json`, `board.html` (screenshots: one row per page, one column per width) |
 
 Exit code 1 when a problem is found. Not counted: text deliberately shortened with "…" (listed for information), the honeypot field (hidden from people on purpose), anything decorative (`aria-hidden`, the animation scenes, loading placeholders), and the inside of a closed `<details>`. Those last two were false alarms in the first run, so the checker was taught to skip them.
@@ -220,6 +222,7 @@ A test only proves something once it has been seen to **fail for the right reaso
 | the category animation rendered inside the page again (no portal) | `check:fullscreen`: 18 problems: at 1280 / 1920 it covered only the 1080px column (e.g. 420 → 1500 of 1920), and at every width the navbar was on top |
 | responsive: the admin trips grid back to `minmax(20rem, 1fr)` | the responsive check: the page 336 px wide at 320, naming both forms |
 | responsive: the touch size for bus seats removed | the responsive check: 32 seats at 42×38 px |
+| the account menu not wired to `useDismiss` | the responsive check: "Escape does not close the account menu" |
 | responsive: `Escape` misspelled in `listenForDismiss` | `dismiss.test.js` "closes on Escape" |
 | responsive: the phone menu not wired to `useDismiss` | the responsive check: "Escape does not close the menu", "a tap outside does not close the menu" |
 

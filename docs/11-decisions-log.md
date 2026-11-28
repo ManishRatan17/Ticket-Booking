@@ -274,6 +274,15 @@ Every significant choice, the alternatives considered, and why. Newest at the bo
 | Category accent colours kept, but only on the icon tile, top bar and badge | one colour for everything | a quick recognition aid; the rest of the look is identical |
 | Building blocks as CSS classes; React components only where they remove repetition | a component for every button and card | lightweight; the existing pages already use these classes |
 
+## Navigation and the account section (2026-11-29)
+
+| Decision | Rejected | Why |
+|---|---|---|
+| Shortcuts in the bar, everything personal in an account menu | every link in the bar (the old bar: links + the full email + a Log out button) | the user found the bar a mess; the places people go most stay one click away |
+| A disclosure button + panel (`aria-expanded`) | an ARIA `role="menu"` | a menu role promises arrow-key navigation; plain links in a panel are simpler and fully keyboard-usable |
+| The name before the @ on the button | the full email | short and recognisable; the panel shows the full email |
+| The rules as data (lib/navigation.js) | conditions inside the JSX | testable without a browser; one place to change who sees what |
+
 ## The "Premium travel" design (2026-11-28)
 
 | Decision | Rejected | Why |

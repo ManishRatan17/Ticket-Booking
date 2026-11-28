@@ -1,4 +1,4 @@
-// The frame around every page: the navigation bar (a ☰ menu on phones), the admin sidebar on /admin
+// The frame around every page: the navigation bar (shortcuts + the account menu; a ☰ menu on phones), the admin sidebar on /admin
 // pages, the Google sign-in result, the page itself, and the footer.
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
@@ -9,6 +9,8 @@ import { Alert } from './Alert.jsx'
 import { ThemePicker } from './ThemePicker.jsx'
 import { useDismiss } from '../hooks/useDismiss.js'
 import { Icon } from './Icon.jsx'
+import { AccountMenu } from './AccountMenu.jsx'
+import { accountLinksFor, displayName, shortcutsFor } from '../lib/navigation.js'
 import { errorMessage } from '../lib/errorMessages.js'
 
 // Admin pages, in the sidebar (admins run the sale: they don't buy or ask for help; the server refuses it too).
@@ -47,7 +49,10 @@ function NavBar() {
     navigate('/login')
   }
 
-  const initial = user?.email?.[0]?.toUpperCase() ?? '?'
+  const shortcuts = shortcutsFor(status, user?.role)
+  const signedIn = status === 'signed-in'
+  // the phone menu's Account group: the account links the shortcuts don't already show
+  const accountLinks = signedIn ? accountLinksFor(user.role).filter((l) => !shortcuts.some((s) => s.to === l.to)) : []
   return (
     <header className="navbar" ref={bar}>
       <div className="navbar__inner">
@@ -60,6 +65,50 @@ function NavBar() {
             <small>Travel &amp; events</small>
           </span>
         </Link>
+        <nav id="main-nav" aria-label="Main" className={open ? 'navbar__nav is-open' : 'navbar__nav'}>
+          {shortcuts.map((link) => (
+            <NavLink
+              key={link.to}
+              to={link.to}
+              end={link.end}
+              className={link.match ? () => (location.pathname.startsWith(link.match) ? 'active' : undefined) : undefined}
+            >
+              {link.label}
+            </NavLink>
+          ))}
+          {signedIn && (
+            <div className="navbar__account-group">
+              <p className="navbar__account-title">
+                <span className="user-chip__avatar" aria-hidden="true">
+                  {displayName(user.email)[0]?.toUpperCase()}
+                </span>
+                <span>
+                  <small>Signed in as</small>
+                  {user.email}
+                </span>
+              </p>
+              {accountLinks.map((link) => (
+                <NavLink key={link.to} to={link.to}>
+                  <Icon name={link.icon} />
+                  {link.label}
+                </NavLink>
+              ))}
+              <button type="button" className="navbar__logout" onClick={handleLogout}>
+                <Icon name="logout" />
+                Log out
+              </button>
+            </div>
+          )}
+          {status === 'signed-out' && (
+            <>
+              <NavLink to="/login">Log in</NavLink>
+              <Link to="/register" className="button button-small">
+                Register
+              </Link>
+            </>
+          )}
+        </nav>
+        {signedIn && <AccountMenu user={user} onLogout={handleLogout} />}
         <button
           ref={toggle}
           type="button"
@@ -71,42 +120,6 @@ function NavBar() {
         >
           {open ? '✕' : '☰'}
         </button>
-        <nav id="main-nav" className={open ? 'navbar__nav is-open' : 'navbar__nav'}>
-          <NavLink to="/" end>
-            Home
-          </NavLink>
-          <NavLink to="/events">Events</NavLink>
-          {status === 'signed-in' ? (
-            <>
-              {user.role === 'admin' ? (
-                <NavLink to="/admin/events" className={() => (location.pathname.startsWith('/admin') ? 'active' : undefined)}>
-                  Admin
-                </NavLink>
-              ) : (
-                <>
-                  <NavLink to="/orders">My bookings</NavLink>
-                  <NavLink to="/support">Help</NavLink>
-                </>
-              )}
-              <NavLink to="/account" className={({ isActive }) => `user-chip${isActive ? ' active' : ''}`} title="My account and devices">
-                <span className="user-chip__avatar" aria-hidden="true">
-                  {initial}
-                </span>
-                <span className="user-chip__email">{user.email}</span>
-              </NavLink>
-              <button type="button" className="button button-secondary button-small" onClick={handleLogout}>
-                Log out
-              </button>
-            </>
-          ) : status === 'signed-out' ? (
-            <>
-              <NavLink to="/login">Log in</NavLink>
-              <Link to="/register" className="button button-small">
-                Register
-              </Link>
-            </>
-          ) : null}
-        </nav>
       </div>
     </header>
   )

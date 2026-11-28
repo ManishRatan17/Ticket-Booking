@@ -126,6 +126,20 @@ The user's choice, approved from a one-page preview: [design/](../design/README.
 - **Search form** ([TripSearchForm.jsx](../client/src/components/booking/TripSearchForm.jsx), home and both booking pages): boxed fields with an icon and the label inside; the input fills the box (one 44px+ tap target); the swap button sits between From and To.
 - **Footer:** navy, in four columns (brand · Book · Account · Help).
 
+## Navigation and the account section (2026-11-29)
+
+The bar holds the **shortcuts**; everything about "me" is in the **account menu** ([lib/navigation.js](../client/src/lib/navigation.js), tested).
+
+| Who | Shortcuts in the bar | Account menu |
+|---|---|---|
+| customer | Home · Trains · Buses · Events · My bookings | signed in as (email, Customer, member since) · My bookings · Account & devices · Help & requests · **Log out** |
+| admin | Home · Events · Admin | Admin console · Account & devices · **Log out** |
+| signed out | Home · Trains · Buses · Events + Log in · Register | (none) |
+
+- **Laptops** ([AccountMenu.jsx](../client/src/components/AccountMenu.jsx)): the avatar and name (the part of the email before the @) with ▾ open a panel; it closes on Escape (focus back on the button), a tap outside, or a new page. **Phones:** the ☰ panel shows the shortcuts, then an "Account" group with the same pages and Log out.
+- **Account page** (`/account`): a profile header (avatar, name, email, Customer/Admin, member since), shortcut cards (My bookings, Help & requests; for admins the console), and **Devices & security** (every signed-in device with Sign out, then Sign out everywhere).
+- *Checked in the browser on every responsive run: the phone menu's Account group, and the account menu opens on screen with the right items and closes on Escape (focus returns) and on a tap outside.*
+
 ## Responsive layout (phones → wide screens)
 
 One design for every screen; the layout adapts, nothing is a separate phone version. Checked by `npm run check:responsive` (every page at 320 / 375 / 768 / 1024 / 1280 / 1920 px: [10-testing.md](10-testing.md#responsive-check-e2eresponsivemjs)).

@@ -400,6 +400,37 @@ try {
       await evaluate("[...document.querySelectorAll('#main-nav a')].find((a) => a.textContent.trim() === 'Events').click()")
       await sleep(600)
       if (await evaluate(isOpen)) menu('choosing a link does not close the menu')
+      // the phone menu's Account group: the account pages and Log out
+      const group = await evaluate(`${toggle}.click(), new Promise((r) => setTimeout(() => r([...document.querySelectorAll('.navbar__account-group a, .navbar__account-group button')].map((a) => a.textContent.trim())), 300))`)
+      for (const want of ['Account & devices', 'Help & requests', 'Log out']) if (!group.includes(want)) menu(`the phone menu has no "${want}" (it has: ${group.join(', ')})`)
+    }
+
+    // ---------- the account menu (laptops): opens, shows the account pages and Log out, closes on Escape / a tap outside
+    await setSize(SIZES[4])
+    await go('/')
+    const accountMenu = (msg) => problems.set(`account|${msg}`, { kind: 'account menu', where: msg, extra: '', hits: new Set(['home @ 1280']) })
+    const btn = "document.querySelector('.account-menu__button')"
+    const expanded = `${btn}?.getAttribute('aria-expanded') === 'true'`
+    if (!(await evaluate(`!!${btn} && ${btn}.checkVisibility()`))) accountMenu('no account menu button at 1280px')
+    else {
+      await evaluate(`${btn}.click()`)
+      await sleep(300)
+      const panel = await evaluate("(() => { const p = document.querySelector('.account-menu__panel'); if (!p) return null; const r = p.getBoundingClientRect(); return { inside: r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, items: [...p.querySelectorAll('a, button')].map((a) => a.textContent.trim()), email: p.textContent.includes('@') } })()")
+      if (!panel) accountMenu('the account button does not open a panel')
+      else {
+        if (!panel.inside) accountMenu('the account panel goes off the screen')
+        if (!panel.email) accountMenu('the account panel does not say who is signed in')
+        for (const want of ['My bookings', 'Account & devices', 'Help & requests', 'Log out']) if (!panel.items.includes(want)) accountMenu(`the account panel has no "${want}"`)
+      }
+      await evaluate("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))")
+      await sleep(250)
+      if (await evaluate(expanded)) accountMenu('Escape does not close the account menu')
+      else if (!(await evaluate(`document.activeElement === ${btn}`))) accountMenu('after Escape the keyboard focus is not back on the account button')
+      await evaluate(`${btn}.click()`)
+      await sleep(250)
+      await evaluate("document.querySelector('main').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))")
+      await sleep(250)
+      if (await evaluate(expanded)) accountMenu('a tap outside does not close the account menu')
     }
     await send('Emulation.clearDeviceMetricsOverride')
   }

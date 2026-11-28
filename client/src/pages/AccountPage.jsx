@@ -1,11 +1,13 @@
-// "My account": who I am, and every device where I'm signed in (backend step A5).
+// "My account": who I am, shortcuts to my bookings and help, and every device where I'm signed in (step A5).
 import { useCallback, useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { listSessions, revokeSession } from '../api/auth.js'
 import { useAuth } from '../auth/useAuth.js'
 import { Alert } from '../components/Alert.jsx'
 import { errorMessage } from '../lib/errorMessages.js'
 import { describeDevice, formatDate, timeAgo } from '../lib/format.js'
+import { displayName } from '../lib/navigation.js'
+import { Icon } from '../components/Icon.jsx'
 
 export function AccountPage() {
   const { user, logoutAll } = useAuth()
@@ -61,60 +63,90 @@ export function AccountPage() {
     }
   }
 
-  return (
-    <section>
-      <h1>My account</h1>
+  const name = displayName(user.email)
+  const shortcuts = user.role === 'admin'
+    ? [{ to: '/admin/events', icon: 'shield', title: 'Admin console', text: 'Events, trips, refunds, users and the system.' }]
+    : [
+        { to: '/orders', icon: 'ticket', title: 'My bookings', text: 'Tickets, trips and refunds, all in one place.' },
+        { to: '/support', icon: 'help', title: 'Help & requests', text: 'Ask a question or follow up on one.' },
+      ]
 
-      <div className="panel">
-        <dl className="details">
-          <dt>Email</dt>
-          <dd>{user.email}</dd>
-          <dt>Role</dt>
-          <dd>{user.role}</dd>
-          <dt>Member since</dt>
-          <dd>{formatDate(user.createdAt)}</dd>
-        </dl>
+  return (
+    <section className="account-page">
+      <header className="account-hero">
+        <span className="account-hero__avatar" aria-hidden="true">
+          {name[0]?.toUpperCase()}
+        </span>
+        <div className="account-hero__who">
+          <h1>{name}</h1>
+          <p>{user.email}</p>
+          <p className="account-hero__meta">
+            <span className="chip chip--soon">{user.role === 'admin' ? 'Admin' : 'Customer'}</span>
+            {user.createdAt && <span>Member since {formatDate(user.createdAt)}</span>}
+          </p>
+        </div>
+      </header>
+
+      <div className="account-shortcuts">
+        {shortcuts.map((s) => (
+          <Link key={s.to} to={s.to} className="account-shortcut">
+            <span className="trust__icon">
+              <Icon name={s.icon} />
+            </span>
+            <span>
+              <strong>{s.title}</strong>
+              <span className="muted">{s.text}</span>
+            </span>
+            <Icon name="arrow" className="icon account-shortcut__go" />
+          </Link>
+        ))}
       </div>
 
-      <h2>Where you're signed in</h2>
-      <Alert>{error}</Alert>
+      <section className="account-section" aria-labelledby="devices-title">
+        <div className="account-section__head">
+          <div>
+            <h2 id="devices-title">Devices &amp; security</h2>
+            <p className="muted">Every device where you're signed in. Sign out one you don't recognise.</p>
+          </div>
+        </div>
+        <Alert>{error}</Alert>
 
-      {sessions === null && !error ? (
-        <p className="muted">Loading…</p>
-      ) : (
-        <ul className="session-list">
-          {sessions?.map((session) => (
-            <li key={session.id} className="panel session">
-              <div>
-                <strong>{describeDevice(session.userAgent)}</strong>
-                {session.current && <span className="badge">This device</span>}
-                <p className="muted">
-                  Last active {timeAgo(session.lastUsedAt)} · signed in {formatDate(session.createdAt)}
-                  {session.ip && ` · ${session.ip}`}
-                </p>
-              </div>
-              {!session.current && (
-                <button
-                  type="button"
-                  className="button button-secondary button-small"
-                  disabled={busyId !== null}
-                  onClick={() => handleRevoke(session.id)}
-                >
-                  {busyId === session.id ? 'Signing out…' : 'Sign out'}
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
+        {sessions === null && !error ? (
+          <p className="muted">Loading…</p>
+        ) : (
+          <ul className="session-list">
+            {sessions?.map((session) => (
+              <li key={session.id} className="panel session">
+                <div>
+                  <strong>{describeDevice(session.userAgent)}</strong>
+                  {session.current && <span className="badge">This device</span>}
+                  <p className="muted">
+                    Last active {timeAgo(session.lastUsedAt)} · signed in {formatDate(session.createdAt)}
+                    {session.ip && ` · ${session.ip}`}
+                  </p>
+                </div>
+                {!session.current && (
+                  <button type="button" className="button button-secondary button-small" disabled={busyId !== null} onClick={() => handleRevoke(session.id)}>
+                    {busyId === session.id ? 'Signing out…' : 'Sign out'}
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
 
-      <button type="button" className="button button-danger" disabled={busyId !== null} onClick={handleLogoutAll}>
-        {busyId === 'all' ? 'Signing out…' : 'Sign out everywhere'}
-      </button>
-      <p className="muted">
-        Do this if you lost a device or think someone else is using your account. To change your password, use{' '}
-        <em>Forgot password</em> on the login page.
-      </p>
+        <div className="account-danger">
+          <div>
+            <strong>Sign out everywhere</strong>
+            <p className="muted">
+              Do this if you lost a device or think someone else is using your account. To change your password, use <em>Forgot password</em> on the login page.
+            </p>
+          </div>
+          <button type="button" className="button button-danger" disabled={busyId !== null} onClick={handleLogoutAll}>
+            {busyId === 'all' ? 'Signing out…' : 'Sign out everywhere'}
+          </button>
+        </div>
+      </section>
     </section>
   )
 }
