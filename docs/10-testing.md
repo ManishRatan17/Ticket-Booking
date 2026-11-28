@@ -140,6 +140,8 @@ Exit code 1 when a problem is found. Not counted: text deliberately shortened wi
 
 **After step 2 (the shell and touch basics, docs/08 "Responsive layout"): 221 → 39 problems.** All of the admin overflow, the menu and the general tap-target problems are gone. Left, all page-specific (step 3): the bus seats (42×38) and the swap button (41×42); the admin trips form 16 px too wide at 320; the ticket's "confirmed" stamp cut off at 320; a very long city name spilling out of the seat page's title at 320; the "Coming soon" badges (10.9 px); "Log in" 43 px wide in Comic Pop.
 
+**After step 3 (the page leftovers): 39 → 0 problems** on all 31 pages × 6 widths (+ the six other themes at 375). The last one was hidden: the admin trips page was 336 px wide at 320 because its two forms sat in a grid whose columns were *at least 20rem (320 px)*: `minmax(min(20rem, 100%), 1fr)` fixes it. To find it, the checker now names the widest boxes whenever a page scrolls sideways (skipping anything inside a box that scrolls by itself).
+
 **Full-screen check** (`npm run check:fullscreen`, [e2e/fullscreen.mjs](../e2e/fullscreen.mjs), ~1 min, no accounts): the category animation (Train, opened from the home page) and the Coming soon page at 375 / 768 / 1280 / 1920 px must cover the whole screen and be the top element at the four corners and over the navbar; the page must not open before 1.3 s.
 
 ## Mutation testing
@@ -215,6 +217,8 @@ A test only proves something once it has been seen to **fail for the right reaso
 | honeypot check disabled | the honeypot test |
 | responsive: the admin grid column back to `1fr` (from `minmax(0, 1fr)`) | the responsive check: sideways scroll + 4 elements off screen on a 375px phone |
 | the category animation rendered inside the page again (no portal) | `check:fullscreen`: 18 problems: at 1280 / 1920 it covered only the 1080px column (e.g. 420 → 1500 of 1920), and at every width the navbar was on top |
+| responsive: the admin trips grid back to `minmax(20rem, 1fr)` | the responsive check: the page 336 px wide at 320, naming both forms |
+| responsive: the touch size for bus seats removed | the responsive check: 32 seats at 42×38 px |
 | responsive: `Escape` misspelled in `listenForDismiss` | `dismiss.test.js` "closes on Escape" |
 | responsive: the phone menu not wired to `useDismiss` | the responsive check: "Escape does not close the menu", "a tap outside does not close the menu" |
 

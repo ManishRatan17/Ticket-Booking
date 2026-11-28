@@ -16,9 +16,10 @@ every step, in the same commit.** Details live in `docs/` — read only the doc 
   lg 1024 / xl 1280 in tokens.css; admin grid `minmax(0,1fr)` + `align-content: start`; useDismiss (Escape / tap
   outside) for menu + picker; `pointer: coarse` block at the END of App.css (44 px `--tap-target`); every :hover rule
   inside `@media (hover: hover)`; 100dvh; viewport-fit=cover + safe areas). See docs/08 "Responsive layout".
-  Checker: 221 → 39 problems.
-  (3) NEXT: page-by-page leftovers until the checker reports 0: bus seats 42×38, trip-search swap 41×42, admin trips
-  class-picker 16 px too wide at 320, ticket "confirmed" stamp cut off at 320, "Coming soon" badge 10.9 px.
+  Checker: 221 → 39 → 0 problems.
+  (3) page leftovers DONE: 0 problems on all 31 pages × 6 widths (admin-trips grid minmax(min(20rem,100%),1fr),
+  fieldset min-inline-size 0, form-grid 1 col → 2 from 480, seats/swap 44 px on touch, ticket stamp wraps, badge 12 px).
+  Responsive work COMPLETE. Rule for new CSS: mobile-first (min-width), tokens only, run check:responsive before committing.
 - Before that: **8 themes to try** (styles/themes.css, `<html data-theme>`; 🎨 ThemePicker on every page; lib/theme.js,
   saved in localStorage 'theme', applied in main.jsx before render). Twilight Indigo is the default.
   **Waiting for the user to choose a theme**, then: make it the default, and remove the others OR keep the picker (their call).

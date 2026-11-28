@@ -122,6 +122,7 @@ One design for every screen; the layout adapts, nothing is a separate phone vers
 | **Admin area** | below lg: the admin pages are a row of tabs that scrolls sideways; from lg a sidebar. The grid column is `minmax(0, 1fr)`: with a plain `1fr` the column grew to the tab row's width and the whole admin area was ~1,000px wide on a phone |
 | **Touch screens** (`pointer: coarse`) | every control at least 44×44px (`--tap-target`): buttons, inputs, selects, `summary`, text-style buttons, links on their own line, checkbox labels, footer links, menu rows. Inputs are 16px (iPhones zoom into smaller ones). Mouse layouts stay compact |
 | **Hover** | hover effects only where a mouse can hover (`@media (hover: hover)`): on a touch screen they stick after a tap |
+| **Page details** | headings wrap very long words (`overflow-wrap: break-word`); grids of cards use `minmax(min(20rem, 100%), 1fr)` so a column is never wider than a phone; a `<fieldset>` gets `min-inline-size: 0` (by default it won't shrink below its content); forms are one column on phones, two from sm; the ticket's status stamp moves under the route on a narrow phone; bus seats and the swap button are 44 px on touch screens; no text under 12 px |
 | **Phone edges** | `viewport-fit=cover` + `env(safe-area-inset-*)`: the bar, page, footer, the 🎨 button, the animation captions and Coming soon's button keep clear of notches and the home bar; the shell uses `100dvh` (the visible height, without the browser's bars) |
 
 ## The app shell and page styles

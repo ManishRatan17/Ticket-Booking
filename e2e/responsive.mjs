@@ -88,7 +88,16 @@ function measure(touch) {
 
   // 1. the whole page scrolls sideways
   const sw = document.documentElement.scrollWidth
-  if (sw > vw + 1) add('sideways scroll', null, `page is ${sw}px wide on a ${vw}px screen`)
+  if (sw > vw + 1) {
+    // name the culprits: the outermost boxes (with or without text) that reach past the screen's edge
+    const beyond = (el) => el.getBoundingClientRect().right > vw + 1
+    const inScroller = (el) => {
+      for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) if (/auto|scroll|hidden|clip/.test(style(p).overflowX)) return true
+      return false
+    }
+    const culprits = all.filter((el) => beyond(el) && !decorative(el) && style(el).position !== 'fixed' && !inScroller(el) && !(el.parentElement && el.parentElement !== document.body && beyond(el.parentElement)))
+    add('sideways scroll', null, `page is ${sw}px wide on a ${vw}px screen; widest: ${culprits.slice(0, 3).map((el) => `${describe(el)} (${Math.round(el.getBoundingClientRect().right)}px)`).join(', ') || 'unknown'}`)
+  }
 
   // 2. content outside the screen, or cut off by a box that hides overflow (scroll boxes are fine)
   for (const el of content) {
