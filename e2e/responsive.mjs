@@ -432,6 +432,26 @@ try {
       await sleep(250)
       if (await evaluate(expanded)) accountMenu('a tap outside does not close the account menu')
     }
+
+    // ---------- back links: opened directly (like a shared link or a refresh, so no browser history), each
+    // inner page's back link must lead to the search results for that trip's route and day
+    const backLink = (msg, page) => problems.set(`back|${msg}`, { kind: 'back link', where: msg, extra: '', hits: new Set([`${page} @ 1280`]) })
+    const wantResults = (kind) => `/book/${kind}?${new URLSearchParams({ from: FROM, to: TO, date })}`
+    for (const [page, path, kind] of [
+      ['bus-seats', `/book/bus/trips/${t1.body.trip.id}`, 'bus'],
+      ['bus-passengers', `/book/bus/bookings/${busHeld.body.booking.id}`, 'bus'],
+      ['train-passengers', `/book/train/bookings/${trainHeld.body.booking.id}`, 'train'],
+    ]) {
+      await go(path)
+      const href = await evaluate("document.querySelector('.back-link a')?.getAttribute('href') ?? null")
+      if (href === null) backLink('no back link at the top', page)
+      else if (href !== wantResults(kind)) backLink(`goes to ${href}, not the results for this trip (${wantResults(kind)})`, page)
+      else {
+        await evaluate("document.querySelector('.back-link a').click()")
+        const shown = await waitFor("document.querySelector('.trip-card')", 15000)
+        if (!shown) backLink('following it does not show the trip in the results', page)
+      }
+    }
     await send('Emulation.clearDeviceMetricsOverride')
   }
 

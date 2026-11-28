@@ -274,6 +274,14 @@ Every significant choice, the alternatives considered, and why. Newest at the bo
 | Category accent colours kept, but only on the icon tile, top bar and badge | one colour for everything | a quick recognition aid; the rest of the look is identical |
 | Building blocks as CSS classes; React components only where they remove repetition | a component for every button and card | lightweight; the existing pages already use these classes |
 
+## Back links and the trip cards (2026-11-29)
+
+| Decision | Rejected | Why |
+|---|---|---|
+| Back links to a real address (the results for the trip's route and day) | `navigate(-1)` | the browser history is empty after a shared link or a refresh: "back" did nothing or left the site |
+| One BackLink component at the top of inner pages | a different link at the top or the bottom of each page | the same place and look everywhere; easy to test |
+| Classes as aligned grid rows, two lines on phones | a table | a table can't fold into two lines on a phone without losing its columns |
+
 ## Future dates only (2026-11-29)
 
 | Decision | Rejected | Why |

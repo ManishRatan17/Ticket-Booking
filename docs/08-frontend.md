@@ -126,6 +126,14 @@ The user's choice, approved from a one-page preview: [design/](../design/README.
 - **Search form** ([TripSearchForm.jsx](../client/src/components/booking/TripSearchForm.jsx), home and both booking pages): boxed fields with an icon and the label inside; the input fills the box (one 44px+ tap target); the swap button sits between From and To.
 - **Footer:** navy, in four columns (brand · Book · Account · Help).
 
+## The train and bus pages, organised; real back links (2026-11-29)
+
+- **Category page:** "← Home", then a header with the category's icon, its name and one line; the search panel; the results.
+- **Trip cards** ([TripSearch.jsx](../client/src/components/booking/TripSearch.jsx)): a header with the train number (or bus number) as a small badge and the name (or operator), and the times: departure and arrival with their stations under them and the journey length on the dotted line between. **Trains** then list their classes as aligned rows: class · fare · a "N left" chip · travellers + Book (on phones each row is two lines: class and fare, then seats and the buttons). **Buses** put who · times · price and seats left · Choose seats on one line from 768px.
+- **Back links** ([BackLink.jsx](../client/src/components/BackLink.jsx)): one style, at the top of every inner page, and always a **real address**, never the browser's history (empty after a shared link or a refresh, where "back" used to do nothing or leave the site). Category → Home; the bus seat page → the results for that trip's route and day; the booking page → those results while booking, My bookings once it's done. `resultsLink()` ([lib/booking.js](../client/src/lib/booking.js), tested) builds the results address from the trip (a day that has passed → the category page).
+- **Booking page:** the trip summary stays in view beside the form on laptops (sticky); trains say "Release berths".
+- *Checked on every responsive run: the seat page and both booking pages, opened directly, have a back link to exactly that trip's results, and following it shows the trip.*
+
 ## Future dates only (2026-11-29)
 
 You can't book a journey in the past. **In the browser:** the travel-date box starts at today in India (`min`); a typed past date stops the search with "That date has passed. Choose today or a later date."; a link or bookmark with a past date shows that message instead of searching. **On the server:** both searches refuse a date before today in India (`400`, field `query.date`), so it can't be bypassed; a trip that has departed can't be held or cancelled (`409`, as before); an admin can't create a trip that departs in the past (`400`, as before), and the admin form's date-and-time boxes start at now. "Today" is always a calendar day in India ([server/src/lib/indiaDate.js](../server/src/lib/indiaDate.js), [lib/booking.js](../client/src/lib/booking.js)), whatever time zone the server or the device is in.

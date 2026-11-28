@@ -82,6 +82,7 @@ const PATHS = {
   ),
   logout: <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11" />,
   chevron: <path d="m6 9 6 6 6-6" />,
+  back: <path d="M19 12H5M11 6l-6 6 6 6" />,
 }
 
 export function Icon({ name, className = 'icon' }) {

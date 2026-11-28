@@ -1,6 +1,6 @@
 // Helpers of the bus and train booking pages.
 import { test, expect } from 'vitest'
-import { duration, passengerErrors, seatRows, tomorrowInIndia, isPastTravelDate, nowForDateTimeInput, todayInIndia } from './booking.js'
+import { duration, passengerErrors, seatRows, tomorrowInIndia, isPastTravelDate, nowForDateTimeInput, resultsLink, todayInIndia } from './booking.js'
 
 test('seatRows: rows in order, the aisle in the middle (2 + 2), numbers sorted as numbers', () => {
   const labels = ['10A', '10B', '10C', '10D', '1A', '1B', '1C', '1D', '2A', '2B', '2C', '2D']
@@ -44,4 +44,13 @@ test('a travel date before today (India) is in the past; today and later are fin
 
 test('the earliest value for a date-and-time box: now, as YYYY-MM-DDTHH:mm', () => {
   expect(nowForDateTimeInput(new Date(2026, 10, 9, 7, 5))).toBe('2026-11-09T07:05')
+})
+
+test('back to results: the search for the trip’s own route and day (in India); a past day → the category', () => {
+  const now = Date.parse('2026-11-29T06:00:00Z')
+  const trip = { from: 'Pune', to: 'Goa', departsAt: '2026-12-01T19:30:00Z' } // 2 Dec, 01:00 in India
+  expect(resultsLink('bus', trip, now)).toBe('/book/bus?from=Pune&to=Goa&date=2026-12-02')
+  expect(resultsLink('train', { from: 'Navi Mumbai', to: 'Pune', departsAt: '2026-11-30T04:00:00Z' }, now)).toBe('/book/train?from=Navi+Mumbai&to=Pune&date=2026-11-30')
+  expect(resultsLink('bus', { from: 'Pune', to: 'Goa', departsAt: '2026-11-20T04:00:00Z' }, now)).toBe('/book/bus')
+  expect(resultsLink('train', undefined, now)).toBe('/book/train')
 })

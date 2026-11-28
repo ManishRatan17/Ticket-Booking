@@ -5,7 +5,7 @@ docker compose up -d     # the server tests use the real PostgreSQL and Redis
 npm test                 # server (node:test) then client (Vitest)
 ```
 
-Today: **421 server tests + 77 client tests**, plus an end-to-end run through the real pages (14 checks, below), all passing, none skipped.
+Today: **421 server tests + 78 client tests**, plus an end-to-end run through the real pages (14 checks, below), all passing, none skipped.
 
 ## Their own database, and CI
 
@@ -126,6 +126,7 @@ Kept outside `test/` because Node runs every file inside `test/` as a test.
 | Themes | Twilight and Comic Pop (thick borders, offset shadows: the theme that changes sizes most) at every width; the other six at 375 |
 | Measured on each page | the page scrolling sideways · content off screen · content cut off by a box that hides overflow (scroll boxes are fine) · text spilling out of its box · elements on top of each other (per line box, so wrapped text doesn't count) · on touch widths, tap targets under 44×44 px and inputs under 16 px (iPhones zoom in) · text under 12 px · stretched images · a floating button (🎨) covering a control even when scrolled to the end |
 | The phone menu | ☰ opens it, every link is on screen, and Escape, a tap outside, and choosing a link each close it; its Account group has Account & devices, Help & requests and Log out |
+| Back links (1280) | the bus seat page, the bus and the train booking page, opened directly (no browser history): the back link goes to exactly that trip's results address, and following it shows the trip |
 | The account menu (1280) | opens a panel that stays on screen, says who is signed in, has My bookings, Account & devices, Help & requests and Log out; Escape closes it and puts the focus back on the button; a tap outside closes it |
 | Output (git-ignored) | `e2e/.out/responsive/report.md` (problems grouped by kind, with the pages and widths), `report.json`, `board.html` (screenshots: one row per page, one column per width) |
 
@@ -223,6 +224,7 @@ A test only proves something once it has been seen to **fail for the right reaso
 | the category animation rendered inside the page again (no portal) | `check:fullscreen`: 18 problems: at 1280 / 1920 it covered only the 1080px column (e.g. 420 → 1500 of 1920), and at every width the navbar was on top |
 | responsive: the admin trips grid back to `minmax(20rem, 1fr)` | the responsive check: the page 336 px wide at 320, naming both forms |
 | responsive: the touch size for bus seats removed | the responsive check: 32 seats at 42×38 px |
+| the bus seat page's back link pointed at `/book/bus` | the responsive check: "goes to /book/bus, not the results for this trip (…)" |
 | the account menu not wired to `useDismiss` | the responsive check: "Escape does not close the account menu" |
 | the past-date check removed from the bus search schema | bus.test.js "search": yesterday answered 200 instead of 400 |
 | responsive: `Escape` misspelled in `listenForDismiss` | `dismiss.test.js` "closes on Escape" |

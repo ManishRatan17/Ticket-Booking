@@ -1,5 +1,6 @@
 // /book/bus/trips/:id: the bus's seat map. Choose up to 6 free seats, then hold them (10 minutes) and
 // go on to the passenger details and payment.
+import { BackLink } from '../components/BackLink.jsx'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { bookingApi } from '../api/bookings.js'
@@ -8,7 +9,7 @@ import { Alert } from '../components/Alert.jsx'
 import { BookingSteps } from '../components/booking/BookingSteps.jsx'
 import { errorMessage } from '../lib/errorMessages.js'
 import { formatDate, formatMoney } from '../lib/format.js'
-import { duration, seatRows } from '../lib/booking.js'
+import { duration, seatRows, resultsLink } from '../lib/booking.js'
 
 const MAX_SEATS = 6
 const api = bookingApi('bus')
@@ -89,11 +90,7 @@ export function BusSeatsPage() {
 
   return (
     <section className="booking-page category--bus">
-      <p>
-        <button type="button" className="button-link" onClick={() => navigate(-1)}>
-          ← Back to results
-        </button>
-      </p>
+      <BackLink to={resultsLink('bus', trip)}>Back to results</BackLink>
       <BookingSteps current="seats" kind="bus" />
       <header className="booking-page__header">
         <p className="ticket__kicker">

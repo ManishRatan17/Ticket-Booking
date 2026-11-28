@@ -2,8 +2,10 @@
 // trips found, leading to seats / class, passenger details and payment. Categories not built yet
 // (Movie, Flight) show the full-screen "Coming soon". Opened from the landing page, the route
 // suggestions arrive with the navigation (loaded during the animation); opened directly, they load here.
+import { BackLink } from '../components/BackLink.jsx'
+import { Icon } from '../components/Icon.jsx'
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import { ComingSoon } from '../components/ComingSoon.jsx'
 import { TripSearch } from '../components/booking/TripSearch.jsx'
 import { findCategory, loadCategory } from '../lib/categories.js'
@@ -33,18 +35,16 @@ export function CategoryPage() {
 
   return (
     <section className={`category-page category--${category.key}`}>
-      <p>
-        <Link to="/">← All categories</Link>
-      </p>
-      <div className="category-page__header">
+      <BackLink to="/">Home</BackLink>
+      <header className="category-page__header">
         <span className="category-card__icon" aria-hidden="true">
-          {category.emoji}
+          <Icon name={category.icon} />
         </span>
         <div>
-          <h1>{category.label}</h1>
+          <h1>{category.plural}</h1>
           <p className="muted">{category.tagline}</p>
         </div>
-      </div>
+      </header>
       <TripSearch kind={category.key} routes={data?.routes ?? []} />
     </section>
   )

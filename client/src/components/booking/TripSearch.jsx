@@ -75,26 +75,32 @@ export function TripSearch({ kind, routes }) {
 function TripTimes({ trip }) {
   return (
     <div className="trip-card__times">
-      <strong>{timeInIndia(trip.departsAt)}</strong>
-      <span className="trip-card__line" aria-hidden="true">
-        {duration(trip.departsAt, trip.arrivesAt)}
+      <span className="trip-card__time">
+        <strong>{timeInIndia(trip.departsAt)}</strong>
+        <small>{trip.from}</small>
       </span>
-      <strong>{timeInIndia(trip.arrivesAt)}</strong>
+      <span className="trip-card__line">
+        <small>{duration(trip.departsAt, trip.arrivesAt)}</small>
+      </span>
+      <span className="trip-card__time trip-card__time--end">
+        <strong>{timeInIndia(trip.arrivesAt)}</strong>
+        <small>{trip.to}</small>
+      </span>
     </div>
   )
 }
 
 function BusTripCard({ trip }) {
   return (
-    <li className="trip-card">
+    <li className="trip-card trip-card--bus">
       <div className="trip-card__who">
+        <span className="trip-card__badge">{trip.busNumber}</span>
         <strong>{trip.operator}</strong>
-        <span className="muted">{trip.busNumber}</span>
       </div>
       <TripTimes trip={trip} />
       <div className="trip-card__price">
         <strong>{formatMoney(trip.farePaise)}</strong>
-        <span className={trip.seatsLeft > 0 ? 'muted' : 'trip-card__full'}>{trip.seatsLeft > 0 ? `${trip.seatsLeft} seats left` : 'Full'}</span>
+        <span className={`chip${trip.seatsLeft > 0 ? '' : ' chip--full'}`}>{trip.seatsLeft > 0 ? `${trip.seatsLeft} seats left` : 'Full'}</span>
       </div>
       {trip.seatsLeft > 0 ? (
         <Link className="button button-small trip-card__action" to={`/book/bus/trips/${trip.id}`}>
@@ -136,23 +142,23 @@ function TrainTripCard({ trip, api }) {
 
   return (
     <li className="trip-card trip-card--train">
-      <div className="trip-card__who">
-        <strong>
-          {trip.trainNumber} · {trip.trainName}
-        </strong>
-        <span className="muted">
-          {trip.from} → {trip.to}
-        </span>
+      <div className="trip-card__head">
+        <div className="trip-card__who">
+          <span className="trip-card__badge">{trip.trainNumber}</span>
+          <strong>{trip.trainName}</strong>
+        </div>
+        <TripTimes trip={trip} />
       </div>
-      <TripTimes trip={trip} />
-      <ul className="class-list">
+      <ul className="class-list" aria-label={`Classes on ${trip.trainName}`}>
         {trip.classes.map((cls) => (
           <li key={cls.code} className="class-row">
             <span className="class-row__name">
               <strong>{cls.code}</strong> <span className="muted">{CLASS_NAMES[cls.code]}</span>
             </span>
             <span className="class-row__fare">{formatMoney(cls.farePaise)}</span>
-            <span className={cls.available > 0 ? 'class-row__left' : 'trip-card__full'}>{cls.available > 0 ? `${cls.available} left` : 'Full'}</span>
+            <span className="class-row__left">
+              <span className={`chip${cls.available > 0 ? '' : ' chip--full'}`}>{cls.available > 0 ? `${cls.available} left` : 'Full'}</span>
+            </span>
             {cls.available > 0 &&
               (status === 'signed-in' ? (
                 <span className="class-row__book">

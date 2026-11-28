@@ -87,3 +87,13 @@ export const CLASS_NAMES = {
 
 // "14:05" in India.
 export const timeInIndia = (when) => new Date(when).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' })
+
+// Where a back link goes: the search results for this trip's route and day (the search lives in the URL,
+// so this works from a shared link or after a refresh too). A day that has passed → the category page.
+export function resultsLink(kind, trip, now = Date.now()) {
+  const when = new Date(trip?.departsAt).getTime()
+  if (!trip?.from || !trip?.to || Number.isNaN(when)) return `/book/${kind}`
+  const date = todayInIndia(when)
+  if (isPastTravelDate(date, now)) return `/book/${kind}`
+  return `/book/${kind}?${new URLSearchParams({ from: trip.from, to: trip.to, date })}`
+}

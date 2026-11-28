@@ -1,5 +1,7 @@
 // /book/bus/bookings/:id and /book/train/bookings/:id: one page for both. While the booking is held:
 // the countdown, the passenger details, then payment. Afterwards: the ticket (and Cancel).
+import { resultsLink } from '../lib/booking.js'
+import { BackLink } from '../components/BackLink.jsx'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { bookingApi } from '../api/bookings.js'
@@ -102,6 +104,7 @@ function Booking({ kind, id }) {
 
   return (
     <section className={`booking-page category--${kind}`}>
+      {held ? <BackLink to={resultsLink(kind, booking.trip)}>Back to results</BackLink> : <BackLink to="/orders">My bookings</BackLink>}
       <BookingSteps current={step} kind={kind} />
       <Alert>{error}</Alert>
       <Alert kind="success">{notice}</Alert>
@@ -169,7 +172,7 @@ function Booking({ kind, id }) {
           <>
             {' · '}
             <button type="button" className="button-link button-link--danger" disabled={busy} onClick={cancel}>
-              {held ? 'Release seats' : 'Cancel booking'}
+              {held ? (kind === 'bus' ? 'Release seats' : 'Release berths') : 'Cancel booking'}
             </button>
           </>
         )}
