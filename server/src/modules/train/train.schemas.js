@@ -1,5 +1,6 @@
 // Validation for the train module.
 import { z } from 'zod';
+import { isPastTravelDate } from '../../lib/indiaDate.js';
 
 export const CLASS_CODES = ['1A', '2A', '3A', 'SL', 'CC', '2S'];
 export const MAX_TRAVELLERS = 6; // per booking, as on Indian Railways
@@ -10,7 +11,8 @@ export const idParamsSchema = z.object({ id: z.coerce.number().int().positive() 
 
 export const searchQuerySchema = z
   .object({ from: city, to: city, date: z.iso.date('Use YYYY-MM-DD'), classCode: classCode.optional() })
-  .refine((q) => q.from.toLowerCase() !== q.to.toLowerCase(), { message: 'From and to must differ', path: ['to'] });
+  .refine((q) => q.from.toLowerCase() !== q.to.toLowerCase(), { message: 'From and to must differ', path: ['to'] })
+  .refine((q) => !isPastTravelDate(q.date), { message: 'Choose today or a later date', path: ['date'] }); // no journeys in the past
 
 // The server allocates the berths: you choose the class and how many travellers.
 export const holdBodySchema = z.object({

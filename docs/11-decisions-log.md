@@ -274,6 +274,15 @@ Every significant choice, the alternatives considered, and why. Newest at the bo
 | Category accent colours kept, but only on the icon tile, top bar and badge | one colour for everything | a quick recognition aid; the rest of the look is identical |
 | Building blocks as CSS classes; React components only where they remove repetition | a component for every button and card | lightweight; the existing pages already use these classes |
 
+## Future dates only (2026-11-29)
+
+| Decision | Rejected | Why |
+|---|---|---|
+| Refuse a past search date on the server (`400`, field `query.date`) as well as in the browser | the date box's `min` alone | `min` is a hint: a typed URL or another client skips it; the server is the rule |
+| "Today" = the calendar day in India | the server's or the device's time zone | trips are sold for Indian dates; just after midnight in India it is still yesterday in UTC |
+| Today is allowed | tomorrow onwards only | trips later today can still be booked; departed ones are refused at hold time (409) |
+| A past date in a link is explained, not searched | search and show the server's error | a clear sentence beats a validation error, and no request is wasted |
+
 ## Navigation and the account section (2026-11-29)
 
 | Decision | Rejected | Why |

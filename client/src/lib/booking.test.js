@@ -1,6 +1,6 @@
 // Helpers of the bus and train booking pages.
 import { test, expect } from 'vitest'
-import { duration, passengerErrors, seatRows, tomorrowInIndia } from './booking.js'
+import { duration, passengerErrors, seatRows, tomorrowInIndia, isPastTravelDate, nowForDateTimeInput, todayInIndia } from './booking.js'
 
 test('seatRows: rows in order, the aisle in the middle (2 + 2), numbers sorted as numbers', () => {
   const labels = ['10A', '10B', '10C', '10D', '1A', '1B', '1C', '1D', '2A', '2B', '2C', '2D']
@@ -28,4 +28,20 @@ test('duration and tomorrow (India)', () => {
   expect(duration('2026-12-01T10:00:00Z', '2026-12-01T10:40:00Z')).toBe('40m')
   // 20:00 UTC is already 01:30 the next day in India: "tomorrow" there is two UTC days later.
   expect(tomorrowInIndia(Date.parse('2026-11-30T20:00:00Z'))).toBe('2026-12-02')
+})
+
+test('today in India: just after midnight there, it is already the next day', () => {
+  expect(todayInIndia(Date.parse('2026-11-28T18:45:00Z'))).toBe('2026-11-29') // 00:15 on 29 Nov in India
+})
+
+test('a travel date before today (India) is in the past; today and later are fine; no date is not "past"', () => {
+  const now = Date.parse('2026-11-28T18:45:00Z') // 29 Nov in India
+  expect(isPastTravelDate('2026-11-28', now)).toBe(true)
+  expect(isPastTravelDate('2026-11-29', now)).toBe(false)
+  expect(isPastTravelDate('2027-01-05', now)).toBe(false)
+  expect(isPastTravelDate('', now)).toBe(false)
+})
+
+test('the earliest value for a date-and-time box: now, as YYYY-MM-DDTHH:mm', () => {
+  expect(nowForDateTimeInput(new Date(2026, 10, 9, 7, 5))).toBe('2026-11-09T07:05')
 })

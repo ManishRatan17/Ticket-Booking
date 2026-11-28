@@ -55,6 +55,19 @@ export function duration(from, to) {
 // Tomorrow as YYYY-MM-DD in India (the server's "travel date").
 export const tomorrowInIndia = (now = Date.now()) => new Date(now + 86_400_000).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })
 
+// Today as YYYY-MM-DD in India: the earliest travel date (the server refuses earlier ones too).
+export const todayInIndia = (now = Date.now()) => new Date(now).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })
+
+// A travel date before today in India: no journeys in the past.
+export const isPastTravelDate = (date, now = Date.now()) => Boolean(date) && date < todayInIndia(now)
+export const PAST_DATE_MESSAGE = "That date has passed. Choose today or a later date."
+
+// "Now" for a <input type="datetime-local"> (its value is in the browser's own time zone): YYYY-MM-DDTHH:mm.
+export function nowForDateTimeInput(now = new Date()) {
+  const pad = (n) => String(n).padStart(2, '0')
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`
+}
+
 // The words for a booking's state.
 export const BOOKING_STATUS_TEXT = {
   held: 'held, waiting for details and payment',

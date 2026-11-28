@@ -126,6 +126,10 @@ The user's choice, approved from a one-page preview: [design/](../design/README.
 - **Search form** ([TripSearchForm.jsx](../client/src/components/booking/TripSearchForm.jsx), home and both booking pages): boxed fields with an icon and the label inside; the input fills the box (one 44px+ tap target); the swap button sits between From and To.
 - **Footer:** navy, in four columns (brand · Book · Account · Help).
 
+## Future dates only (2026-11-29)
+
+You can't book a journey in the past. **In the browser:** the travel-date box starts at today in India (`min`); a typed past date stops the search with "That date has passed. Choose today or a later date."; a link or bookmark with a past date shows that message instead of searching. **On the server:** both searches refuse a date before today in India (`400`, field `query.date`), so it can't be bypassed; a trip that has departed can't be held or cancelled (`409`, as before); an admin can't create a trip that departs in the past (`400`, as before), and the admin form's date-and-time boxes start at now. "Today" is always a calendar day in India ([server/src/lib/indiaDate.js](../server/src/lib/indiaDate.js), [lib/booking.js](../client/src/lib/booking.js)), whatever time zone the server or the device is in.
+
 ## Navigation and the account section (2026-11-29)
 
 The bar holds the **shortcuts**; everything about "me" is in the **account menu** ([lib/navigation.js](../client/src/lib/navigation.js), tested).

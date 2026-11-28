@@ -8,8 +8,8 @@ every step, in the same commit.** Details live in `docs/` — read only the doc 
 
 - **User requests (2026-11-29), agreed plan:** (1) navigation + account section DONE (lib/navigation.js: shortcuts per
   role; components/AccountMenu.jsx; phone ☰ "Account" group; AccountPage = profile header + shortcut cards + Devices &
-  security). (2) NEXT: future dates only (date input min = today in India + message; server 400 for a past search
-  date, bus + train, tests + mutation; admin trip departure in the future). (3) train page organised (header with icon,
+  security). (2) future dates only DONE (server/src/lib/indiaDate.js + schema refine on both searches → 400 query.date;
+  client lib/booking.js todayInIndia/isPastTravelDate, date min, past links explained; admin datetime min = now). NEXT: (3) train page organised (header with icon,
   train cards with aligned class rows, travellers page) + (5) real back links (seats → results for that route/date,
   booking → results, results → category; no navigate(-1)). (4) city autocomplete showing train names (custom ARIA
   combobox filtering the routes list; GET /api/train/routes adds trains [{number,name}], bus adds operators).
@@ -44,7 +44,7 @@ every step, in the same commit.** Details live in `docs/` — read only the doc 
   saved in localStorage 'theme', applied in main.jsx before render). Twilight Indigo is the default.
   **Waiting for the user to choose a theme**, then: make it the default, and remove the others OR keep the picker (their call).
   Next after that: deploy (needs the user's accounts: Railway, Cloudflare Turnstile, Resend).
-- Tests: **419 server + 74 client** + an end-to-end page run (14 checks; see docs/10), all passing, 0 skipped. Migrations up to **018** (dev DB migrated).
+- Tests: **421 server + 77 client** + an end-to-end page run (14 checks; see docs/10), all passing, 0 skipped. Migrations up to **018** (dev DB migrated).
 - **Backend features are complete.** Done, in order: auth (+Google), holds (Redis Lua), orders +
   payments (fake + Razorpay test mode), background jobs (BullMQ), waiting room, protection (rate
   limits, cap, Turnstile, honeypot), lucky draw, support inbox, bot strikes, admin side, load test

@@ -1,5 +1,6 @@
 // Validation for the bus module: what every request must look like before it reaches the service.
 import { z } from 'zod';
+import { isPastTravelDate } from '../../lib/indiaDate.js';
 
 export const MAX_SEATS_PER_BOOKING = 6;
 const SEAT = /^[1-9][0-9]?[A-F]$/; // row 1–99 + column A–F, e.g. "7C"
@@ -13,7 +14,8 @@ export const searchQuerySchema = z
     to: city,
     date: z.iso.date('Use YYYY-MM-DD'),
   })
-  .refine((q) => q.from.toLowerCase() !== q.to.toLowerCase(), { message: 'From and to must differ', path: ['to'] });
+  .refine((q) => q.from.toLowerCase() !== q.to.toLowerCase(), { message: 'From and to must differ', path: ['to'] })
+  .refine((q) => !isPastTravelDate(q.date), { message: 'Choose today or a later date', path: ['date'] });
 
 export const holdBodySchema = z.object({
   seats: z

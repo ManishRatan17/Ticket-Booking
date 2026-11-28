@@ -1,7 +1,7 @@
 // From / to / date (and, for trains, a class): the search form of both booking pages. The city boxes
 // suggest the upcoming routes (GET /api/{bus|train}/routes); any text can still be typed.
 import { useState } from 'react'
-import { CLASS_NAMES, tomorrowInIndia } from '../../lib/booking.js'
+import { CLASS_NAMES, PAST_DATE_MESSAGE, isPastTravelDate, todayInIndia, tomorrowInIndia } from '../../lib/booking.js'
 import { Icon } from '../Icon.jsx'
 
 // variant 'panel': the home page's floating search panel (no card of its own).
@@ -19,6 +19,7 @@ export function TripSearchForm({ routes = [], initial = {}, withClass = false, b
     if (from.length < 2 || to.length < 2) return setError('Enter where you leave from and where you are going.')
     if (from.toLowerCase() === to.toLowerCase()) return setError('From and to must be different places.')
     if (!form.date) return setError('Choose a travel date.')
+    if (isPastTravelDate(form.date)) return setError(PAST_DATE_MESSAGE)
     setError(null)
     onSearch({ from, to, date: form.date, classCode: form.classCode || undefined })
   }
@@ -61,7 +62,7 @@ export function TripSearchForm({ routes = [], initial = {}, withClass = false, b
           <Icon name="calendar" />
           <div className="field__body">
             <label htmlFor="date">Travel date</label>
-            <input id="date" type="date" value={form.date} onChange={set('date')} />
+            <input id="date" type="date" min={todayInIndia()} value={form.date} onChange={set('date')} />
           </div>
         </div>
         {withClass && (

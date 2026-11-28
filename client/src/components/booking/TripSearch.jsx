@@ -6,7 +6,7 @@ import { bookingApi } from '../../api/bookings.js'
 import { useAuth } from '../../auth/useAuth.js'
 import { errorMessage } from '../../lib/errorMessages.js'
 import { formatMoney } from '../../lib/format.js'
-import { CLASS_NAMES, duration, timeInIndia } from '../../lib/booking.js'
+import { CLASS_NAMES, PAST_DATE_MESSAGE, duration, isPastTravelDate, timeInIndia } from '../../lib/booking.js'
 import { Alert } from '../Alert.jsx'
 import { TripSearchForm } from './TripSearchForm.jsx'
 
@@ -17,7 +17,9 @@ export function TripSearch({ kind, routes }) {
   const to = params.get('to') ?? ''
   const date = params.get('date') ?? ''
   const classCode = params.get('class') ?? ''
-  const searched = Boolean(from && to && date)
+  // an old link (or a typed URL) with a past date: explained, not searched (the server would refuse it)
+  const pastDate = isPastTravelDate(date)
+  const searched = Boolean(from && to && date) && !pastDate
   const key = [from, to, date, classCode].join('|')
   const [result, setResult] = useState(null) // { key, trips } | { key, error }
 
@@ -38,7 +40,8 @@ export function TripSearch({ kind, routes }) {
 
   return (
     <div className="trip-search-section">
-      <TripSearchForm key={key} routes={routes} initial={searched ? { from, to, date, classCode } : {}} withClass={kind === 'train'} busy={loading} onSearch={search} />
+      <TripSearchForm key={key} routes={routes} initial={searched || pastDate ? { from, to, ...(searched && { date }), classCode } : {}} withClass={kind === 'train'} busy={loading} onSearch={search} />
+      {pastDate && <Alert>{PAST_DATE_MESSAGE}</Alert>}
       {searched && (
         <section className="trip-results" aria-live="polite">
           {loading ? (

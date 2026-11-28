@@ -5,7 +5,7 @@ docker compose up -d     # the server tests use the real PostgreSQL and Redis
 npm test                 # server (node:test) then client (Vitest)
 ```
 
-Today: **419 server tests + 74 client tests**, plus an end-to-end run through the real pages (14 checks, below), all passing, none skipped.
+Today: **421 server tests + 77 client tests**, plus an end-to-end run through the real pages (14 checks, below), all passing, none skipped.
 
 ## Their own database, and CI
 
@@ -97,6 +97,7 @@ Kept outside `test/` because Node runs every file inside `test/` as a test.
 | `booking-payments.test.js` | paying for bus and train bookings (fake provider): pay → the signed webhook confirms → receipt; passengers required; not yours → 404; free trips need no payment; a failed attempt keeps the hold; the same delivery twice → duplicate; a second payment → refunded; a wrong amount → refunded, still payable; **late payment**: seats free → confirmed, seats taken → expired + refunded; cancel a paid booking → refunded + email (bus and train); a train gets its PNR on payment; bad signature / unknown kind / unknown booking; **10 deliveries + a second payment at once → confirmed once, exactly one refund** |
 | `train.test.js` | train booking: admins create trips with classes (bad input, audited); search by cities, date and class; berths allocated in order → confirm → a 10-digit PNR (twice: same PNR); not enough berths → how many left; class not offered; one hold per trip; key required; admins and guests refused; 10 identical retries → one booking; **30 people, 10 berths → exactly 10, all different**; **20 people, 2–3 each from 20 → no berth twice**; expiry; cancel; **the external provider → 503 / 501, never invented trains** |
 | `bus.test.js` | bus booking: admins create trips (seat map from rows × columns, bad input, audited); search by cities in any case and an Indian travel date; the seat map never shows who; hold → confirm with passengers → history; taken / unknown / repeated / too many seats; one hold per trip; key required; admins and guests refused; **10 identical retries at once → one booking**; **25 people, one seat → exactly one wins**; **30 people, overlapping pairs → no seat twice**; an expired hold frees its seats and can't be confirmed; cancel frees seats, twice → 409, after departure → 409 |
+| `india-date.test.js` | "today" is a day in India: just after midnight there it is already the next day (still yesterday in UTC); a date before it is past, today and later are fine |
 | `http-client.test.js` | the shared client for outside services against a local HTTP server: 2xx/4xx returned (a 404 never retried), a slow service → 504 at the timeout (never hangs), a GET failing with 5xx retried until it works, a POST never retried (it may have booked) unless marked idempotent, 429 → 503, nothing listening → 502, HTML instead of JSON → 502 |
 | `housekeeping.test.js` | the daily cleanup removes long-dead sessions (and their refresh tokens), stale reset links and old webhook records, and keeps living sessions, recently logged-out ones, fresh links and recent webhooks |
 | `holds-http.test.js` | the holds API: every status code, IDOR, CSRF, lazy release on read, **300 users × 100 tickets over HTTP** |
@@ -223,6 +224,7 @@ A test only proves something once it has been seen to **fail for the right reaso
 | responsive: the admin trips grid back to `minmax(20rem, 1fr)` | the responsive check: the page 336 px wide at 320, naming both forms |
 | responsive: the touch size for bus seats removed | the responsive check: 32 seats at 42×38 px |
 | the account menu not wired to `useDismiss` | the responsive check: "Escape does not close the account menu" |
+| the past-date check removed from the bus search schema | bus.test.js "search": yesterday answered 200 instead of 400 |
 | responsive: `Escape` misspelled in `listenForDismiss` | `dismiss.test.js` "closes on Escape" |
 | responsive: the phone menu not wired to `useDismiss` | the responsive check: "Escape does not close the menu", "a tap outside does not close the menu" |
 

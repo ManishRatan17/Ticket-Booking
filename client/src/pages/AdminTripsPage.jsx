@@ -6,7 +6,7 @@ import { Alert } from '../components/Alert.jsx'
 import { FormField } from '../components/FormField.jsx'
 import { errorMessage, fieldErrors } from '../lib/errorMessages.js'
 import { formatDate, formatMoney } from '../lib/format.js'
-import { CLASS_NAMES } from '../lib/booking.js'
+import { CLASS_NAMES, nowForDateTimeInput } from '../lib/booking.js'
 
 const busApi = adminTrips('bus')
 const trainApi = adminTrips('train')
@@ -165,8 +165,8 @@ function BusTripForm({ onCreated }) {
         <FormField id="bus-number" label="Bus number" value={form.busNumber} onChange={set('busNumber')} error={errors.busNumber} />
         <FormField id="bus-from" label="From" value={form.from} onChange={set('from')} error={errors.from} />
         <FormField id="bus-to" label="To" value={form.to} onChange={set('to')} error={errors.to} />
-        <FormField id="bus-departs" label="Departs" type="datetime-local" value={form.departsAt} onChange={set('departsAt')} error={errors.departsAt} />
-        <FormField id="bus-arrives" label="Arrives" type="datetime-local" value={form.arrivesAt} onChange={set('arrivesAt')} error={errors.arrivesAt} />
+        <FormField id="bus-departs" label="Departs" type="datetime-local" min={nowForDateTimeInput()} value={form.departsAt} onChange={set('departsAt')} error={errors.departsAt} />
+        <FormField id="bus-arrives" label="Arrives" type="datetime-local" min={form.departsAt || nowForDateTimeInput()} value={form.arrivesAt} onChange={set('arrivesAt')} error={errors.arrivesAt} />
         <FormField id="bus-fare" label="Fare per seat (₹)" type="number" min="0" step="0.01" value={form.fare} onChange={set('fare')} error={errors.farePaise} />
         <FormField id="bus-rows" label="Rows" type="number" min="1" max="15" value={form.rows} onChange={set('rows')} error={errors.rows} />
         <FormField id="bus-columns" label="Seat columns" hint="Letters A–F, e.g. ABCD = 2 + 2" value={form.seatColumns} onChange={set('seatColumns')} error={errors.seatColumns} />
@@ -230,8 +230,8 @@ function TrainTripForm({ onCreated }) {
         <FormField id="train-name" label="Train name" value={form.trainName} onChange={set('trainName')} error={errors.trainName} />
         <FormField id="train-from" label="From" value={form.from} onChange={set('from')} error={errors.from} />
         <FormField id="train-to" label="To" value={form.to} onChange={set('to')} error={errors.to} />
-        <FormField id="train-departs" label="Departs" type="datetime-local" value={form.departsAt} onChange={set('departsAt')} error={errors.departsAt} />
-        <FormField id="train-arrives" label="Arrives" type="datetime-local" value={form.arrivesAt} onChange={set('arrivesAt')} error={errors.arrivesAt} />
+        <FormField id="train-departs" label="Departs" type="datetime-local" min={nowForDateTimeInput()} value={form.departsAt} onChange={set('departsAt')} error={errors.departsAt} />
+        <FormField id="train-arrives" label="Arrives" type="datetime-local" min={form.departsAt || nowForDateTimeInput()} value={form.arrivesAt} onChange={set('arrivesAt')} error={errors.arrivesAt} />
       </div>
       <fieldset className="class-picker">
         <legend>Classes (fare ₹ · coaches · berths per coach)</legend>

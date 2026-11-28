@@ -107,6 +107,10 @@ test('search: cities in any case, Indian travel date, optional class filter, ava
   assert.deepEqual((await q('&classCode=1A')).body.trips, [], 'this train has no 1A');
   assert.equal((await q('&classCode=ZZ')).status, 400);
   assert.equal((await api('GET', `/api/train/trips?from=A1&to=B2&date=01-12-2026`)).status, 400);
+  // no journeys in the past: yesterday (in India) is refused, naming the field; today is a normal search
+  const pastSearch = await api('GET', `/api/train/trips?from=Pune&to=Goa&date=${istDate(Date.now() - 86_400_000)}`);
+  assert.deepEqual([pastSearch.status, pastSearch.body.error.details?.[0]?.field], [400, 'query.date']);
+  assert.equal((await api('GET', `/api/train/trips?from=Pune&to=Goa&date=${istDate(Date.now())}`)).status, 200);
   assert.equal((await api('GET', '/api/train/trips/999999999')).body.error.code, 'TRAIN_TRIP_NOT_FOUND');
 });
 

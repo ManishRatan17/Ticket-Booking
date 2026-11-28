@@ -229,7 +229,7 @@ Orders carry `refund`: `null`, or `{ "status": "pending" | "refunded", "amountPa
 
 ## Train booking — `/api/train`
 
-Search with classes, server-allocated berths, PNR, cancel, history, admin trips (`/api/admin/train/trips`), and the provider answers (`503 TRAIN_PROVIDER_NOT_CONFIGURED`): every endpoint is in [24 · Train booking](24-train-booking.md#endpoints).
+A search date before today (in India) → `400 VALIDATION_ERROR` with the field `query.date` ("Choose today or a later date"), for bus and train alike. Search with classes, server-allocated berths, PNR, cancel, history, admin trips (`/api/admin/train/trips`), and the provider answers (`503 TRAIN_PROVIDER_NOT_CONFIGURED`): every endpoint is in [24 · Train booking](24-train-booking.md#endpoints).
 
 ## Bus booking — `/api/bus`
 

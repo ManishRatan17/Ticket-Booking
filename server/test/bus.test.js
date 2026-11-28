@@ -106,6 +106,10 @@ test('search: from/to in any letter case, by travel date (India), with seats lef
   assert.deepEqual((await api('GET', `/api/bus/trips?from=${encodeURIComponent(t.from)}&to=${encodeURIComponent(t.to)}&date=${otherDay}`)).body.trips, []);
   assert.equal((await api('GET', `/api/bus/trips?from=Pune&to=Goa&date=27-11-2026`)).status, 400);
   assert.equal((await api('GET', `/api/bus/trips?from=Pune&to=pune&date=${t.date}`)).status, 400);
+  // no journeys in the past: yesterday (in India) is refused, naming the field; today is a normal search
+  const pastSearch = await api('GET', `/api/bus/trips?from=Pune&to=Goa&date=${istDate(Date.now() - 86_400_000)}`);
+  assert.deepEqual([pastSearch.status, pastSearch.body.error.details?.[0]?.field], [400, 'query.date']);
+  assert.equal((await api('GET', `/api/bus/trips?from=Pune&to=Goa&date=${istDate(Date.now())}`)).status, 200);
 
   const [ann] = await users(1);
   await hold(ann, t.id, ['1A', '1B']);
