@@ -4,12 +4,13 @@ Read this first. It is loaded automatically at the start of every Claude Code se
 session can continue without re-reading the whole project. **Update "Where we are" at the end of
 every step, in the same commit.** Details live in `docs/` — read only the doc you need.
 
-## Where we are (updated 2026-11-26)
+## Where we are (updated 2026-11-28)
 
-- Last step: modern styles on every page (app shell: sticky navbar + phone menu + admin sidebar + footer; event
-  cards/hero; auth split layout; tables/stats/lists/forms). Next: deploy (needs the user's accounts: Railway,
-  Cloudflare Turnstile, Resend). Optional later: a dark theme (the tokens make it easy).
-- Tests: **419 server + 54 client** + an end-to-end page run (14 checks; see docs/10), all passing, 0 skipped. Migrations up to **018** (dev DB migrated).
+- Last step: **8 themes to try** (styles/themes.css, `<html data-theme>`; 🎨 ThemePicker on every page; lib/theme.js,
+  saved in localStorage 'theme', applied in main.jsx before render). Twilight Indigo is the default.
+  **Waiting for the user to choose a theme**, then: make it the default, and remove the others OR keep the picker (their call).
+  Next after that: deploy (needs the user's accounts: Railway, Cloudflare Turnstile, Resend).
+- Tests: **419 server + 57 client** + an end-to-end page run (14 checks; see docs/10), all passing, 0 skipped. Migrations up to **018** (dev DB migrated).
 - **Backend features are complete.** Done, in order: auth (+Google), holds (Redis Lua), orders +
   payments (fake + Razorpay test mode), background jobs (BullMQ), waiting room, protection (rate
   limits, cap, Turnstile, honeypot), lucky draw, support inbox, bot strikes, admin side, load test
@@ -29,7 +30,8 @@ every step, in the same commit.** Details live in `docs/` — read only the doc 
   Committed. Browser checks: a CDP script driving headless Chrome (in the session scratchpad).
   The user designs the rest of the UI; only build the UI they ask for.
 - **Design system (2026-11-28):** ALL colours/spacing/radii/shadows/motion are tokens in client/src/styles/tokens.css
-  (no raw colour anywhere else: keep it that way). Animations + Coming soon share SceneBackdrop (one scene, one livery).
+  (+ theme overrides in styles/themes.css; no raw colour anywhere else: keep it that way). Text on gradients/scenes =
+  `--on-gradient`; button text = `--on-primary`. Animations + Coming soon share SceneBackdrop (one scene, one livery).
   New pages: reuse .button/.card/.panel/.badge/.alert/.field and the tokens. See docs/08 "Design system".
 - `project.txt` (repo root) is the user's own notes file: never commit or edit it.
 

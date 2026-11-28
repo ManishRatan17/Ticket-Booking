@@ -6,6 +6,7 @@ import { RestrictionBanner } from './RestrictionBanner.jsx'
 import { RestrictionsLink } from './RestrictionsLink.jsx'
 import { useAuth } from '../auth/useAuth.js'
 import { Alert } from './Alert.jsx'
+import { ThemePicker } from './ThemePicker.jsx'
 import { errorMessage } from '../lib/errorMessages.js'
 
 // Admin pages, in the sidebar (admins run the sale: they don't buy or ask for help; the server refuses it too).
@@ -172,6 +173,7 @@ export function Layout() {
           <Link to="/support">Help</Link>
         </p>
       </footer>
+      <ThemePicker />
     </div>
   )
 }

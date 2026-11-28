@@ -274,6 +274,16 @@ Every significant choice, the alternatives considered, and why. Newest at the bo
 | Category accent colours kept, but only on the icon tile, top bar and badge | one colour for everything | a quick recognition aid; the rest of the look is identical |
 | Building blocks as CSS classes; React components only where they remove repetition | a component for every button and card | lightweight; the existing pages already use these classes |
 
+## Themes (2026-11-28)
+
+| Decision | Rejected | Why |
+|---|---|---|
+| Themes as token overrides under `<html data-theme>` | a separate stylesheet per theme; CSS-in-JS | the pages already use only tokens, so one block per theme re-skins everything, the animations included |
+| 6 modern + 2 playful (Comic Pop, Anime Sakura) to try on the real pages | pick from mock-ups | a look is easier to choose on the real pages; playful styles suit browsing more than checkout, so the user decides with the real pages in front of them |
+| Apply the saved theme in `main.jsx` before the first render | an inline `<script>` in index.html | the production CSP forbids inline scripts; before-render still avoids a flash |
+| `--on-gradient` separate from `--on-primary` | one "text on brand" colour | dark themes need dark text on bright buttons but white text on the gradient hero |
+| Keep the picker until the user chooses | ship a single theme now | the choice is the user's; afterwards: make it the default, and remove the rest or keep the picker |
+
 ## Train booking
 
 | Decision | Rejected | Why |

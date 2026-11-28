@@ -63,6 +63,7 @@
   --primary: var(--brand-600);
   --primary-hover: var(--brand-700);
   --on-primary: var(--gray-0);
+  --on-gradient: var(--gray-0); /* text on the brand gradient and on scenes: white in every theme */
   --link: var(--brand-600);
   --focus-ring: 0 0 0 3px color-mix(in srgb, var(--brand-500) 40%, transparent);
   --brand-gradient: linear-gradient(135deg, var(--brand-800) 0%, var(--brand-600) 55%, var(--violet-600) 100%);

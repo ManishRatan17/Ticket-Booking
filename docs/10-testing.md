@@ -5,7 +5,7 @@ docker compose up -d     # the server tests use the real PostgreSQL and Redis
 npm test                 # server (node:test) then client (Vitest)
 ```
 
-Today: **419 server tests + 54 client tests**, plus an end-to-end run through the real pages (14 checks, below), all passing, none skipped.
+Today: **419 server tests + 57 client tests**, plus an end-to-end run through the real pages (14 checks, below), all passing, none skipped.
 
 ## Their own database, and CI
 

@@ -1,0 +1,438 @@
+/* ============================================================================================
+   THEMES: each one overrides the design tokens (tokens.css). Pick one with the 🎨 button
+   (ThemePicker); it's stored per browser and applied as <html data-theme="…">.
+   Like tokens.css, this file may hold raw colours; nothing else may.
+   Dark themes re-map the "tint" tokens: --brand-50/100/200 = tinted backgrounds, --brand-700/800 =
+   strong text on them (light text on dark tints).
+   Every block sets --page, --surface, --primary and --brand-gradient itself, so a small swatch with
+   data-theme="…" (the picker) shows that theme even inside another one.
+   ============================================================================================ */
+
+/* ---------- 1. Twilight Indigo (the default: the same values as tokens.css) ---------- */
+[data-theme='twilight'] {
+  --page: #f8fafc;
+  --border: #e2e8f0;
+  --surface: #ffffff;
+  --primary: #4f46e5;
+  --brand-gradient: linear-gradient(135deg, #3730a3 0%, #4f46e5 55%, #7c3aed 100%);
+}
+
+/* ---------- 2. Midnight Neon (dark): near-black, electric cyan and magenta glow ---------- */
+[data-theme='midnight-neon'] {
+  color-scheme: dark;
+  --page: #07070d;
+  --surface: #11111b;
+  --surface-muted: #1a1a29;
+  --text: #e8e8f5;
+  --muted: #9a9ab8;
+  --border: #26263a;
+  --border-strong: #3a3a55;
+  --primary: #22d3ee;
+  --primary-hover: #67e8f9;
+  --on-primary: #04121a;
+  --link: #67e8f9;
+  --brand-gradient: linear-gradient(135deg, #0e7490 0%, #7c3aed 55%, #db2777 100%);
+  --brand-line: linear-gradient(90deg, #22d3ee, #e879f9);
+  --brand-50: #0b2a33;
+  --brand-100: #0f3a46;
+  --brand-200: #155e75;
+  --brand-300: #67e8f9;
+  --brand-500: #22d3ee;
+  --brand-600: #22d3ee;
+  --brand-700: #67e8f9;
+  --brand-800: #a5f3fc;
+  --brand-900: #0b0b18;
+  --brand-950: #050509;
+  --violet-600: #9333ea;
+  --violet-700: #6b21a8;
+  --orchid-300: #f0abfc;
+  --gray-500: #3f3f5a;
+  --success: #4ade80;
+  --success-bg: #0f2a1b;
+  --warning: #facc15;
+  --warning-bg: #2a2410;
+  --danger: #f87171;
+  --danger-hover: #ef4444;
+  --danger-bg: #2d1215;
+  --accent-train: #22d3ee;
+  --accent-train-soft: #0b2a33;
+  --accent-bus: #fbbf24;
+  --accent-bus-soft: #2a2410;
+  --accent-movie: #f472b6;
+  --accent-movie-soft: #2d1226;
+  --accent-flight: #60a5fa;
+  --accent-flight-soft: #0f1f3a;
+  --focus-ring: 0 0 0 3px rgba(34, 211, 238, 0.45);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.6);
+  --shadow-md: 0 10px 30px -12px rgba(34, 211, 238, 0.28);
+  --shadow-lg: 0 24px 60px -20px rgba(217, 70, 239, 0.5);
+  --scene-sky: linear-gradient(180deg, #050509 0%, #0b0b18 32%, #1e1b4b 56%, #701a75 72%, #0891b2 88%);
+  --scene-glow: radial-gradient(circle, #cffafe 0%, #22d3ee 35%, transparent 70%);
+  --scene-hills-far: #581c87;
+  --scene-hills-near: #0b0b18;
+  --scene-ground: linear-gradient(180deg, #0b0b18, #050509);
+  --scene-star: #e0f2fe;
+  --scene-accent: #22d3ee;
+  --scene-accent-2: #e879f9;
+  --scene-velvet-dark: #2e1065;
+  --scene-velvet: #6b21a8;
+  --scene-velvet-light: #c026d3;
+}
+[data-theme='midnight-neon'] :is(.button:not(.button-secondary):not(.button-link), button:not([class]), .brand__mark) {
+  box-shadow: 0 0 22px -4px var(--primary);
+}
+[data-theme='midnight-neon'] .event-card:hover,
+[data-theme='midnight-neon'] .trip-card:hover,
+[data-theme='midnight-neon'] .category-card:hover:not(:disabled) {
+  box-shadow: 0 0 0 1px var(--primary), 0 18px 40px -16px rgba(34, 211, 238, 0.45);
+}
+
+/* ---------- 3. Aurora Glass (dark): deep navy, teal-to-violet aurora, frosted glass ---------- */
+[data-theme='aurora-glass'] {
+  color-scheme: dark;
+  --page: #0a0f1f;
+  --page-bg:
+    radial-gradient(ellipse at 12% 0%, rgba(20, 184, 166, 0.35) 0%, transparent 45%),
+    radial-gradient(ellipse at 92% 8%, rgba(124, 58, 237, 0.4) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 100%, rgba(30, 64, 175, 0.45) 0%, transparent 55%), #0a0f1f;
+  --surface: rgba(255, 255, 255, 0.07);
+  --surface-muted: rgba(255, 255, 255, 0.11);
+  --text: #e6f1ff;
+  --muted: #9fb1cf;
+  --border: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.22);
+  --primary: #2dd4bf;
+  --primary-hover: #5eead4;
+  --on-primary: #042f2e;
+  --link: #5eead4;
+  --brand-gradient: linear-gradient(135deg, #0d9488 0%, #6366f1 55%, #a855f7 100%);
+  --brand-line: linear-gradient(90deg, #2dd4bf, #a78bfa);
+  --brand-50: rgba(45, 212, 191, 0.12);
+  --brand-100: rgba(45, 212, 191, 0.2);
+  --brand-200: rgba(45, 212, 191, 0.4);
+  --brand-300: #99f6e4;
+  --brand-500: #2dd4bf;
+  --brand-600: #14b8a6;
+  --brand-700: #5eead4;
+  --brand-800: #99f6e4;
+  --brand-900: #0f1f3a;
+  --brand-950: #070b17;
+  --violet-600: #7c3aed;
+  --violet-700: #5b21b6;
+  --orchid-300: #c4b5fd;
+  --gray-500: rgba(255, 255, 255, 0.2);
+  --success: #5eead4;
+  --success-bg: rgba(45, 212, 191, 0.14);
+  --warning: #fcd34d;
+  --warning-bg: rgba(252, 211, 77, 0.12);
+  --danger: #fda4af;
+  --danger-hover: #fb7185;
+  --danger-bg: rgba(251, 113, 133, 0.14);
+  --accent-train: #2dd4bf;
+  --accent-train-soft: rgba(45, 212, 191, 0.16);
+  --accent-bus: #fcd34d;
+  --accent-bus-soft: rgba(252, 211, 77, 0.14);
+  --accent-movie: #f9a8d4;
+  --accent-movie-soft: rgba(249, 168, 212, 0.14);
+  --accent-flight: #93c5fd;
+  --accent-flight-soft: rgba(147, 197, 253, 0.14);
+  --focus-ring: 0 0 0 3px rgba(45, 212, 191, 0.45);
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 12px 36px -12px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 30px 70px -20px rgba(13, 148, 136, 0.45);
+  --scene-sky: linear-gradient(180deg, #070b17 0%, #0f1f3a 32%, #134e4a 55%, #5b21b6 72%, #2dd4bf 88%);
+  --scene-glow: radial-gradient(circle, #ccfbf1 0%, #5eead4 35%, transparent 70%);
+  --scene-hills-far: #312e81;
+  --scene-hills-near: #0a0f1f;
+  --scene-ground: linear-gradient(180deg, #0a0f1f, #070b17);
+  --scene-star: #ccfbf1;
+  --scene-accent: #14b8a6;
+  --scene-accent-2: #8b5cf6;
+  --scene-cloud-shade: #c4b5fd;
+  --scene-velvet-dark: #1e1b4b;
+  --scene-velvet: #4c1d95;
+  --scene-velvet-light: #7c3aed;
+}
+[data-theme='aurora-glass'] :is(.card, .panel, .event-card, .trip-card, .category-card, .ticket, .stat, .trip-search, .seatmap, .empty-state, .checkout-page, .table, .admin-table, .ct-status, .coming-soon__card, .navbar__nav) {
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  backdrop-filter: blur(16px) saturate(1.3);
+}
+[data-theme='aurora-glass'] :is(.footer) {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+/* ---------- 4. Sunset Coral (light): warm cream, coral to pink ---------- */
+[data-theme='sunset-coral'] {
+  --page: #fff8f3;
+  --surface: #ffffff;
+  --surface-muted: #fff1e8;
+  --text: #2b1d1a;
+  --muted: #8a6b62;
+  --border: #f3ddd2;
+  --border-strong: #e8c4b4;
+  --primary: #f43f5e;
+  --primary-hover: #e11d48;
+  --on-primary: #ffffff;
+  --link: #e11d48;
+  --brand-gradient: linear-gradient(135deg, #f97316 0%, #f43f5e 55%, #d946ef 100%);
+  --brand-line: linear-gradient(90deg, #f97316, #ec4899);
+  --brand-50: #fff1f2;
+  --brand-100: #ffe4e6;
+  --brand-200: #fecdd3;
+  --brand-300: #fda4af;
+  --brand-500: #fb7185;
+  --brand-600: #f43f5e;
+  --brand-700: #be123c;
+  --brand-800: #9f1239;
+  --brand-900: #4c0519;
+  --brand-950: #2a0410;
+  --violet-600: #f97316;
+  --violet-700: #c2410c;
+  --orchid-300: #fdba74;
+  --focus-ring: 0 0 0 3px rgba(244, 63, 94, 0.35);
+  --shadow-md: 0 12px 30px -14px rgba(244, 63, 94, 0.35);
+  --shadow-lg: 0 24px 60px -20px rgba(249, 115, 22, 0.5);
+  --scene-sky: linear-gradient(180deg, #3b0a2a 0%, #7c2d5b 26%, #e11d48 50%, #f97316 66%, #fde68a 82%);
+  --scene-glow: radial-gradient(circle, #fff7ed 0%, #fed7aa 38%, transparent 70%);
+  --scene-hills-far: #9d174d;
+  --scene-hills-near: #4c0519;
+  --scene-ground: linear-gradient(180deg, #4c0519, #2a0410);
+  --scene-star: #ffe4e6;
+  --scene-accent: #f43f5e;
+  --scene-accent-2: #f97316;
+  --scene-velvet-dark: #4c0519;
+  --scene-velvet: #be123c;
+  --scene-velvet-light: #fb7185;
+}
+
+/* ---------- 5. Emerald Fresh (light): crisp, emerald and teal ---------- */
+[data-theme='emerald-fresh'] {
+  --page: #f6fbf8;
+  --surface: #ffffff;
+  --surface-muted: #ecf7f1;
+  --text: #0f2a20;
+  --muted: #5b7a6c;
+  --border: #d6ebe0;
+  --border-strong: #b9dccb;
+  --primary: #059669;
+  --primary-hover: #047857;
+  --on-primary: #ffffff;
+  --link: #047857;
+  --brand-gradient: linear-gradient(135deg, #065f46 0%, #059669 50%, #0891b2 100%);
+  --brand-line: linear-gradient(90deg, #10b981, #06b6d4);
+  --brand-50: #ecfdf5;
+  --brand-100: #d1fae5;
+  --brand-200: #a7f3d0;
+  --brand-300: #6ee7b7;
+  --brand-500: #10b981;
+  --brand-600: #059669;
+  --brand-700: #047857;
+  --brand-800: #065f46;
+  --brand-900: #022c22;
+  --brand-950: #01140f;
+  --violet-600: #0891b2;
+  --violet-700: #0e7490;
+  --orchid-300: #a7f3d0;
+  --focus-ring: 0 0 0 3px rgba(16, 185, 129, 0.35);
+  --shadow-md: 0 12px 30px -14px rgba(5, 150, 105, 0.3);
+  --shadow-lg: 0 24px 60px -20px rgba(8, 145, 178, 0.45);
+  --scene-sky: linear-gradient(180deg, #01140f 0%, #022c22 30%, #065f46 55%, #0891b2 70%, #a7f3d0 86%);
+  --scene-glow: radial-gradient(circle, #f0fdf4 0%, #a7f3d0 38%, transparent 70%);
+  --scene-hills-far: #047857;
+  --scene-hills-near: #022c22;
+  --scene-ground: linear-gradient(180deg, #022c22, #01140f);
+  --scene-star: #d1fae5;
+  --scene-accent: #059669;
+  --scene-accent-2: #0891b2;
+  --scene-velvet-dark: #064e3b;
+  --scene-velvet: #047857;
+  --scene-velvet-light: #10b981;
+}
+
+/* ---------- 6. Graphite Mono (light): editorial black and white, one lime accent ---------- */
+[data-theme='graphite-mono'] {
+  --page: #f5f5f4;
+  --surface: #ffffff;
+  --surface-muted: #f0f0ef;
+  --text: #0a0a0a;
+  --muted: #6b6b6b;
+  --border: #e5e5e5;
+  --border-strong: #cfcfcf;
+  --primary: #0a0a0a;
+  --primary-hover: #2a2a2a;
+  --on-primary: #ffffff;
+  --link: #0a0a0a;
+  --brand-gradient: linear-gradient(135deg, #0a0a0a 0%, #262626 62%, #3f6212 100%);
+  --brand-line: linear-gradient(90deg, #0a0a0a, #65a30d);
+  --brand-50: #f4fce3;
+  --brand-100: #ecfccb;
+  --brand-200: #d9f99d;
+  --brand-300: #bef264;
+  --brand-500: #84cc16;
+  --brand-600: #0a0a0a;
+  --brand-700: #3f6212;
+  --brand-800: #365314;
+  --brand-900: #171717;
+  --brand-950: #0a0a0a;
+  --violet-600: #3f6212;
+  --violet-700: #262626;
+  --orchid-300: #bef264;
+  --accent-train: #0a0a0a;
+  --accent-train-soft: #ecfccb;
+  --focus-ring: 0 0 0 3px rgba(132, 204, 22, 0.55);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --shadow-sm: 0 1px 0 rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 8px 24px -14px rgba(0, 0, 0, 0.25);
+  --shadow-lg: 0 20px 50px -24px rgba(0, 0, 0, 0.45);
+  --scene-sky: linear-gradient(180deg, #0a0a0a 0%, #171717 40%, #262626 62%, #3f6212 78%, #a3e635 92%);
+  --scene-glow: radial-gradient(circle, #f7fee7 0%, #d9f99d 38%, transparent 70%);
+  --scene-hills-far: #404040;
+  --scene-hills-near: #171717;
+  --scene-ground: linear-gradient(180deg, #171717, #0a0a0a);
+  --scene-star: #fafafa;
+  --scene-accent: #84cc16;
+  --scene-accent-2: #a3e635;
+  --scene-velvet-dark: #0a0a0a;
+  --scene-velvet: #262626;
+  --scene-velvet-light: #525252;
+}
+[data-theme='graphite-mono'] :is(h1, h2, h3) {
+  letter-spacing: -0.03em;
+}
+
+/* ---------- 7. Comic Pop (playful): ink outlines, hard offset shadows, bright primaries ---------- */
+[data-theme='comic-pop'] {
+  --page: #fff7d6;
+  --page-bg: radial-gradient(rgba(17, 17, 17, 0.09) 1px, transparent 1.3px) 0 0 / 14px 14px, #fff7d6;
+  --surface: #ffffff;
+  --surface-muted: #fff1b8;
+  --text: #111111;
+  --muted: #4b4b4b;
+  --border: #111111;
+  --border-strong: #111111;
+  --primary: #ff3d6e;
+  --primary-hover: #e62e5c;
+  --on-primary: #ffffff;
+  --link: #2b59ff;
+  --brand-gradient: linear-gradient(135deg, #ff3d6e 0%, #ff8a1c 55%, #ffc300 100%);
+  --brand-line: linear-gradient(90deg, #ff3d6e, #2b59ff);
+  --brand-50: #ffe1ea;
+  --brand-100: #ffc2d4;
+  --brand-200: #ff9ab6;
+  --brand-300: #ff9ab6;
+  --brand-500: #ff3d6e;
+  --brand-600: #ff3d6e;
+  --brand-700: #c2003a;
+  --brand-800: #8a0029;
+  --brand-900: #1a1a2e;
+  --brand-950: #111111;
+  --violet-600: #2b59ff;
+  --violet-700: #1d3fd1;
+  --orchid-300: #ffc300;
+  --font-sans: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+  --focus-ring: 0 0 0 3px #2b59ff;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --shadow-sm: 3px 3px 0 #111111;
+  --shadow-md: 5px 5px 0 #111111;
+  --shadow-lg: 8px 8px 0 #111111;
+  --scene-sky: linear-gradient(180deg, #2b59ff 0%, #5b8cff 38%, #ffc300 74%, #ff8a1c 88%);
+  --scene-glow: radial-gradient(circle, #fffbe6 0%, #ffe680 38%, transparent 70%);
+  --scene-hills-far: #ff3d6e;
+  --scene-hills-near: #1a1a2e;
+  --scene-ground: linear-gradient(180deg, #1a1a2e, #111111);
+  --scene-star: #ffffff;
+  --scene-outline: #111111;
+  --scene-accent: #ff3d6e;
+  --scene-accent-2: #2b59ff;
+  --scene-velvet-dark: #8a0029;
+  --scene-velvet: #ff3d6e;
+  --scene-velvet-light: #ff7aa0;
+}
+[data-theme='comic-pop'] :is(.card, .panel, .event-card, .trip-card, .category-card, .ticket, .stat, .table, .admin-table, .trip-search, .seatmap, .empty-state, .checkout-page, .landing-hero, .event-hero, .coming-soon__card, .ct-status, .seat, .navbar, .footer, .ct-caption) {
+  border: 2.5px solid #111111;
+}
+[data-theme='comic-pop'] :is(.button, button:not([class]), .pill, .badge, .user-chip__avatar, .brand__mark) {
+  border: 2.5px solid #111111;
+  box-shadow: 3px 3px 0 #111111;
+}
+[data-theme='comic-pop'] :is(.button, button:not([class])):hover:not(:disabled) {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 #111111;
+}
+[data-theme='comic-pop'] :is(h1, h2, .brand__name, .category-card__label) {
+  font-weight: 900;
+  letter-spacing: 0.01em;
+}
+[data-theme='comic-pop'] .brand__name {
+  color: #111111;
+  background: none;
+}
+[data-theme='comic-pop'] .landing-hero h1,
+[data-theme='comic-pop'] .event-hero h1 {
+  text-shadow: 3px 3px 0 #111111;
+}
+
+/* ---------- 8. Anime Sakura (playful): soft pastels, cel-shaded skies, falling petals ---------- */
+[data-theme='anime-sakura'] {
+  --page: #fff7fa;
+  --page-bg:
+    radial-gradient(circle at 8% 0%, #ffe0ee 0%, transparent 38%),
+    radial-gradient(circle at 100% 25%, #e0f0ff 0%, transparent 42%), #fff7fa;
+  --surface: #ffffff;
+  --surface-muted: #fff0f6;
+  --text: #3a2440;
+  --muted: #8b6f93;
+  --border: #f7d6e4;
+  --border-strong: #efbcd3;
+  --primary: #ec4899;
+  --primary-hover: #db2777;
+  --on-primary: #ffffff;
+  --link: #db2777;
+  --brand-gradient: linear-gradient(135deg, #ec4899 0%, #a855f7 55%, #38bdf8 100%);
+  --brand-line: linear-gradient(90deg, #ec4899, #38bdf8);
+  --brand-50: #fdf2f8;
+  --brand-100: #fce7f3;
+  --brand-200: #fbcfe8;
+  --brand-300: #f9a8d4;
+  --brand-500: #f472b6;
+  --brand-600: #ec4899;
+  --brand-700: #be185d;
+  --brand-800: #9d174d;
+  --brand-900: #3b1a3d;
+  --brand-950: #1f0d24;
+  --violet-600: #a855f7;
+  --violet-700: #7e22ce;
+  --orchid-300: #fbcfe8;
+  --focus-ring: 0 0 0 3px rgba(236, 72, 153, 0.35);
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-xl: 30px;
+  --shadow-sm: 0 2px 8px rgba(236, 72, 153, 0.08);
+  --shadow-md: 0 12px 30px -12px rgba(236, 72, 153, 0.35);
+  --shadow-lg: 0 26px 60px -20px rgba(168, 85, 247, 0.45);
+  /* an anime sunset: deep violet to pink to a golden horizon */
+  --scene-sky: linear-gradient(180deg, #312e81 0%, #6d28d9 22%, #db2777 46%, #fb7185 60%, #fdba74 72%, #fde68a 82%);
+  --scene-glow: radial-gradient(circle, #fffbeb 0%, #fde68a 38%, transparent 70%);
+  --scene-hills-far: #9d174d;
+  --scene-hills-near: #3b1a3d;
+  --scene-ground: linear-gradient(180deg, #3b1a3d, #1f0d24);
+  --scene-star: #ffffff;
+  --scene-accent: #ec4899;
+  --scene-accent-2: #a855f7;
+  --scene-velvet-dark: #831843;
+  --scene-velvet: #db2777;
+  --scene-velvet-light: #f9a8d4;
+}
+/* sakura petals in every scene (hidden in the other themes) */
+[data-theme='anime-sakura'] .scene__petals {
+  display: block;
+}

@@ -1,7 +1,9 @@
 /* The whole site's look comes from styles/tokens.css (colours, type, spacing, radii, shadows, motion).
    No raw colours in this file: use a token. */
 body {
-  background: var(--page);
+  /* a theme may give the page a gradient (--page-bg); otherwise the plain page colour */
+  background: var(--page-bg, var(--page));
+  background-attachment: fixed;
   color: var(--text);
   font-family: var(--font-sans);
   line-height: var(--leading);
@@ -347,7 +349,7 @@ textarea {
   overflow: hidden;
   padding: clamp(1.5rem, 5vw, 2.75rem) clamp(1.25rem, 4vw, 2.25rem);
   border-radius: var(--radius-xl);
-  color: var(--on-primary);
+  color: var(--on-gradient);
   background:
     radial-gradient(circle at 12% 18%, color-mix(in srgb, var(--gray-0) 20%, transparent), transparent 42%),
     radial-gradient(circle at 92% 110%, color-mix(in srgb, var(--orchid-300) 45%, transparent), transparent 45%),
@@ -366,7 +368,7 @@ textarea {
   opacity: 0.92;
 }
 .landing-hero a {
-  color: var(--on-primary);
+  color: var(--on-gradient);
   font-weight: 600;
 }
 .landing-eyebrow {
@@ -902,7 +904,7 @@ textarea {
   gap: var(--space-3);
   padding: var(--space-4) var(--space-5);
   background: var(--brand-gradient);
-  color: var(--on-primary);
+  color: var(--on-gradient);
 }
 .ticket__kicker {
   margin: 0;
@@ -1154,7 +1156,7 @@ textarea {
   height: 1.8rem;
   border-radius: 50%;
   background: var(--brand-gradient);
-  color: var(--on-primary);
+  color: var(--on-gradient);
   font-size: var(--text-sm);
   font-weight: 700;
 }
@@ -1486,7 +1488,7 @@ h2 {
 
 .skeleton {
   border-radius: var(--radius-md);
-  background: linear-gradient(90deg, var(--surface-muted) 25%, var(--border) 50%, var(--surface-muted) 75%);
+  background: linear-gradient(90deg, var(--surface-muted) 25%, color-mix(in srgb, var(--text) 9%, var(--surface-muted)) 50%, var(--surface-muted) 75%);
   background-size: 200% 100%;
   animation: skeleton 1.2s ease-in-out infinite;
 }
@@ -1629,7 +1631,7 @@ button:not([class]):disabled {
     radial-gradient(circle at 90% 10%, color-mix(in srgb, var(--gray-0) 18%, transparent), transparent 45%),
     var(--brand-gradient);
   box-shadow: var(--shadow-lg);
-  color: var(--on-primary);
+  color: var(--on-gradient);
 }
 .event-hero h1 {
   margin: 0;
@@ -1716,7 +1718,7 @@ button:not([class]):disabled {
     radial-gradient(circle at 80% 85%, color-mix(in srgb, var(--orchid-300) 55%, transparent), transparent 45%),
     var(--brand-gradient);
   box-shadow: var(--shadow-lg);
-  color: var(--on-primary);
+  color: var(--on-gradient);
   font-size: var(--text-xl);
   font-weight: 700;
   line-height: 1.35;

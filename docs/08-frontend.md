@@ -86,7 +86,7 @@ A laptop 3 minutes fast or 10 minutes slow still shows 5:00 for a new hold (unit
 
 ## Design system: one visual identity
 
-One premium platform with four categories, not four websites. **All colours live in one file,** [styles/tokens.css](../client/src/styles/tokens.css) (loaded first, by `index.css`); no other CSS or JSX file contains a raw colour (checked: 0).
+One premium platform with four categories, not four websites. **All colours live in one file,** [styles/tokens.css](../client/src/styles/tokens.css) (loaded first, by `index.css`), plus the theme overrides in `styles/themes.css` (see Themes below); no other CSS or JSX file contains a raw colour (checked: 0).
 
 | Tokens | What |
 |---|---|
@@ -99,6 +99,17 @@ One premium platform with four categories, not four websites. **All colours live
 **The shared scene.** [SceneBackdrop](../client/src/components/transitions/SceneBackdrop.jsx) draws the same twilight sky in the brand's colours, stars, a glow on the horizon, two ranges of hills and the ground (`--scene-horizon` high), for **all four animations and both Coming soon pages**. Each category only adds its moving objects: the train and its rails, the bus on its road, the curtains and open-air screen, the clouds and plane. Every vehicle wears one livery (white body, brand stripe, dark glass). The SVG drawings use tokens directly (`fill="var(--scene-object)"`: browsers resolve CSS variables in SVG presentation attributes; checked in Chrome).
 
 Shared building blocks (CSS classes in `App.css`, built only from tokens): `.button` (+ `-secondary`, `-small`, `-danger`), `.card`, `.panel`, `.badge` (+ `.badge-alert` for counts that need attention: fixes a clash where the account page's "This device" badge showed in alert red), `.alert-*`, `.field`, `.stat`, tables; plus the React components `SceneBackdrop`, `CategoryTransition`, `ComingSoon`, `Alert`, `FormField`. **A new page uses these and the tokens; never a raw colour.**
+
+## Themes (try-out, 2026-11-28)
+
+Eight themes on the same pages, to choose the site's look: **Twilight Indigo** (the original, the default), **Midnight Neon**, **Aurora Glass**, **Sunset Coral**, **Emerald Fresh**, **Graphite Mono**, and two playful ones, **Comic Pop** and **Anime Sakura**.
+
+- **How:** a theme is a block in [styles/themes.css](../client/src/styles/themes.css) that overrides tokens under `<html data-theme="…">`: palette, roles, radii, shadows, the scene's sky and livery. Pages don't change: they only use tokens. A few rules go further: Aurora's frosted-glass cards (`backdrop-filter`), Comic Pop's ink outlines and hard "sticker" shadows, Sakura's falling petals in the animations (`.scene__petals`, hidden in every other theme).
+- **Raw colours** are allowed only in `tokens.css` and `themes.css` (checked: 0 elsewhere).
+- **Text on gradients** uses `--on-gradient` (white in every theme). `--on-primary` is for button text, which is dark on the bright cyan/teal buttons of the dark themes. Before this split, the dark themes' hero text turned dark.
+- **Choosing:** the 🎨 button (bottom right, every page, [ThemePicker](../client/src/components/ThemePicker.jsx)) lists the themes with a live swatch each. The choice is kept per browser (`localStorage` key `theme`, [lib/theme.js](../client/src/lib/theme.js)) and applied in `main.jsx` *before* the first render (no flash). This is not an inline script, because the production CSP blocks inline scripts. If storage is blocked, the default theme is used.
+
+*Tested: [theme.test.js](../client/src/lib/theme.test.js): 8 unique themes with the default first; applying one sets the attribute and remembers it; an unknown value or blocked storage falls back to the default. Plus a screenshot tour of 6 pages × 8 themes (home, train animation, event, bus seats, admin, login), which found and fixed three problems: dark hero text on the dark themes, black skeleton stripes in Comic Pop (the shimmer used the border colour), and crude colour bands in Sakura's sky.*
 
 ## The app shell and page styles
 

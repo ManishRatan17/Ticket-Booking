@@ -44,7 +44,7 @@
   background: var(--scene-caption-bg);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
-  color: var(--on-primary);
+  color: var(--on-gradient);
   font-size: clamp(1rem, 2.4vw, 1.3rem);
   font-weight: 600;
   letter-spacing: 0.02em;
