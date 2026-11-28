@@ -1,12 +1,13 @@
 // The frame around every page: the navigation bar (a ☰ menu on phones), the admin sidebar on /admin
 // pages, the Google sign-in result, the page itself, and the footer.
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { RestrictionBanner } from './RestrictionBanner.jsx'
 import { RestrictionsLink } from './RestrictionsLink.jsx'
 import { useAuth } from '../auth/useAuth.js'
 import { Alert } from './Alert.jsx'
 import { ThemePicker } from './ThemePicker.jsx'
+import { useDismiss } from '../hooks/useDismiss.js'
 import { errorMessage } from '../lib/errorMessages.js'
 
 // Admin pages, in the sidebar (admins run the sale: they don't buy or ask for help; the server refuses it too).
@@ -32,6 +33,13 @@ function NavBar() {
     setOpenedAt(location.pathname)
     setOpen(false)
   }
+  // Escape or a tap outside the bar closes it; after Escape, the keyboard focus returns to ☰.
+  const bar = useRef(null)
+  const toggle = useRef(null)
+  useDismiss(bar, open, (reason) => {
+    setOpen(false)
+    if (reason === 'escape') toggle.current?.focus()
+  })
 
   async function handleLogout() {
     await logout()
@@ -40,7 +48,7 @@ function NavBar() {
 
   const initial = user?.email?.[0]?.toUpperCase() ?? '?'
   return (
-    <header className="navbar">
+    <header className="navbar" ref={bar}>
       <div className="navbar__inner">
         <Link to="/" className="brand">
           <span className="brand__mark" aria-hidden="true">
@@ -49,6 +57,7 @@ function NavBar() {
           <span className="brand__name">Flash-Sale Tickets</span>
         </Link>
         <button
+          ref={toggle}
           type="button"
           className="navbar__toggle"
           aria-expanded={open}

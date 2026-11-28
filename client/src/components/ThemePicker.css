@@ -1,8 +1,8 @@
 /* The theme picker (ThemePicker.jsx): a round button bottom right, a panel of swatches. */
 .theme-picker {
   position: fixed;
-  right: var(--space-4);
-  bottom: var(--space-4);
+  right: max(var(--space-4), env(safe-area-inset-right));
+  bottom: max(var(--space-4), env(safe-area-inset-bottom));
   z-index: 70;
   display: flex;
   flex-direction: column;
@@ -22,8 +22,10 @@
   cursor: pointer;
   transition: transform var(--duration-base) var(--ease-out);
 }
-.theme-picker__toggle:hover {
-  transform: rotate(-12deg) scale(1.06);
+@media (hover: hover) {
+  .theme-picker__toggle:hover {
+    transform: rotate(-12deg) scale(1.06);
+  }
 }
 .theme-picker__panel {
   width: min(26rem, calc(100vw - 2rem));
@@ -62,8 +64,10 @@
   text-align: left;
   cursor: pointer;
 }
-.theme-option:hover {
-  background: var(--surface-muted);
+@media (hover: hover) {
+  .theme-option:hover {
+    background: var(--surface-muted);
+  }
 }
 .theme-option.is-current {
   border-color: var(--primary);

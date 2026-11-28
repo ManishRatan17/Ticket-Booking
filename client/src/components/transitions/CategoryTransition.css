@@ -34,7 +34,7 @@
 .ct-caption {
   position: absolute;
   left: 50%;
-  bottom: max(1.25rem, 4vh);
+  bottom: max(1.25rem, 4vh, calc(env(safe-area-inset-bottom) + 0.75rem));
   z-index: 10;
   max-width: calc(100% - 2rem);
   margin: 0;

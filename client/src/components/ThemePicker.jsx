@@ -1,26 +1,15 @@
 // The 🎨 button (bottom right, every page): try the themes live. Each swatch carries its own
 // data-theme, so it shows that theme's colours whatever theme the page is in.
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { applyTheme, savedTheme, THEMES } from '../lib/theme.js'
+import { useDismiss } from '../hooks/useDismiss.js'
 import './ThemePicker.css'
 
 export function ThemePicker() {
   const [open, setOpen] = useState(false)
   const [current, setCurrent] = useState(savedTheme)
   const box = useRef(null)
-
-  // Close on Escape or a click outside.
-  useEffect(() => {
-    if (!open) return undefined
-    const onKey = (e) => e.key === 'Escape' && setOpen(false)
-    const onClick = (e) => box.current && !box.current.contains(e.target) && setOpen(false)
-    document.addEventListener('keydown', onKey)
-    document.addEventListener('mousedown', onClick)
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      document.removeEventListener('mousedown', onClick)
-    }
-  }, [open])
+  useDismiss(box, open, () => setOpen(false)) // Escape or a tap outside
 
   function choose(key) {
     setCurrent(applyTheme(key))

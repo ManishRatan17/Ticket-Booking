@@ -9,7 +9,7 @@
   align-items: center;
   justify-content: flex-end;
   gap: 1rem;
-  padding: 1rem 1rem max(1.5rem, 5vh);
+  padding: 1rem 1rem max(1.5rem, 5vh, calc(env(safe-area-inset-bottom) + 1rem));
   overflow: hidden;
   animation: cs-in 0.45s ease-out both;
 }

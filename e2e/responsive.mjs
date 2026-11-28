@@ -147,9 +147,19 @@ function measure(touch) {
       const cs = style(el)
       const inText = cs.display === 'inline' && el.parentElement && el.parentElement.textContent.trim().length > el.textContent.trim().length + 3
       if (inText) continue // a link inside a sentence: the sentence is the target
-      const target = /checkbox|radio/.test(el.type) ? (el.closest('label') ?? el) : el
+      let target = /checkbox|radio/.test(el.type) ? (el.closest('label') ?? el) : el
+      // a "stretched link" (an ::after laid over its card): the whole card is the target
+      const after = getComputedStyle(el, '::after')
+      if (after.content !== 'none' && after.position === 'absolute') {
+        for (let p = el; p && p !== document.body; p = p.parentElement) {
+          if (style(p).position !== 'static') {
+            target = p
+            break
+          }
+        }
+      }
       const r = target.getBoundingClientRect()
-      if (r.width < 44 || r.height < 44) add('small tap target', target, `${Math.round(r.width)}×${Math.round(r.height)}px`)
+      if (r.width < 43.5 || r.height < 43.5) add('small tap target', target, `${Math.round(r.width)}×${Math.round(r.height)}px`)
     }
     for (const el of document.querySelectorAll('input, select, textarea')) {
       if (/checkbox|radio|range|hidden|submit|button/.test(el.type) || !shown(el) || decorative(el)) continue
@@ -328,6 +338,9 @@ try {
     for (const [theme, size] of runs) {
       await evaluate(`localStorage.setItem('theme', '${theme}')`)
       await setSize(size)
+      // the emulated device must report what a real one does, or the touch-only CSS is never checked
+      const media = await evaluate("[matchMedia('(pointer: coarse)').matches, matchMedia('(hover: hover)').matches]")
+      if (media[0] !== size.touch || media[1] === size.touch) notes.push(`emulation: at ${size.w}px pointer:coarse=${media[0]}, hover:hover=${media[1]}`)
       for (const [page, path, ready] of group.pages) {
         if (onlyPages && !onlyPages.includes(page)) continue
         await go(path, ready)

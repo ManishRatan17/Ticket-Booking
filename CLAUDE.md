@@ -9,14 +9,18 @@ every step, in the same commit.** Details live in `docs/` — read only the doc 
 - **Responsive work (2026-11-28), agreed plan C (mobile-first where the layout lives + automatic checks):**
   (1) checker DONE: `npm run check:responsive` (e2e/responsive.mjs, 31 pages × 6 widths, report in
   e2e/.out/responsive/report.md; baseline 221 problems, six causes, in docs/10 "Responsive check");
-  (2) NEXT: shell + touch basics (breakpoints sm 480 / md 768 / lg 1024 / xl 1280, admin grid `minmax(0,1fr)`,
-  menu closes on Escape / tap outside, `pointer: coarse` 44 px targets, `hover: hover`, 100dvh, safe areas, 🎨 placement);
-  (3) page-by-page fixes until the checker reports 0, plus a mutation test.
+  (2) shell + touch basics DONE (navbar + admin shell mobile-first: ☰ below lg 1024; breakpoints sm 480 / md 768 /
+  lg 1024 / xl 1280 in tokens.css; admin grid `minmax(0,1fr)` + `align-content: start`; useDismiss (Escape / tap
+  outside) for menu + picker; `pointer: coarse` block at the END of App.css (44 px `--tap-target`); every :hover rule
+  inside `@media (hover: hover)`; 100dvh; viewport-fit=cover + safe areas). See docs/08 "Responsive layout".
+  Checker: 221 → 39 problems.
+  (3) NEXT: page-by-page leftovers until the checker reports 0: bus seats 42×38, trip-search swap 41×42, admin trips
+  class-picker 16 px too wide at 320, ticket "confirmed" stamp cut off at 320, "Coming soon" badge 10.9 px.
 - Before that: **8 themes to try** (styles/themes.css, `<html data-theme>`; 🎨 ThemePicker on every page; lib/theme.js,
   saved in localStorage 'theme', applied in main.jsx before render). Twilight Indigo is the default.
   **Waiting for the user to choose a theme**, then: make it the default, and remove the others OR keep the picker (their call).
   Next after that: deploy (needs the user's accounts: Railway, Cloudflare Turnstile, Resend).
-- Tests: **419 server + 57 client** + an end-to-end page run (14 checks; see docs/10), all passing, 0 skipped. Migrations up to **018** (dev DB migrated).
+- Tests: **419 server + 60 client** + an end-to-end page run (14 checks; see docs/10), all passing, 0 skipped. Migrations up to **018** (dev DB migrated).
 - **Backend features are complete.** Done, in order: auth (+Google), holds (Redis Lua), orders +
   payments (fake + Razorpay test mode), background jobs (BullMQ), waiting room, protection (rate
   limits, cap, Turnstile, honeypot), lucky draw, support inbox, bot strikes, admin side, load test

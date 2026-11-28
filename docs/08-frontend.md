@@ -111,6 +111,19 @@ Eight themes on the same pages, to choose the site's look: **Twilight Indigo** (
 
 *Tested: [theme.test.js](../client/src/lib/theme.test.js): 8 unique themes with the default first; applying one sets the attribute and remembers it; an unknown value or blocked storage falls back to the default. Plus a screenshot tour of 6 pages × 8 themes (home, train animation, event, bus seats, admin, login), which found and fixed three problems: dark hero text on the dark themes, black skeleton stripes in Comic Pop (the shimmer used the border colour), and crude colour bands in Sakura's sky.*
 
+## Responsive layout (phones → wide screens)
+
+One design for every screen; the layout adapts, nothing is a separate phone version. Checked by `npm run check:responsive` (every page at 320 / 375 / 768 / 1024 / 1280 / 1920 px: [10-testing.md](10-testing.md#responsive-check-e2eresponsivemjs)).
+
+| Rule | How |
+|---|---|
+| **Mobile-first, standard breakpoints** | base styles are for phones; wider screens add `@media (min-width: …)`: **sm 480 · md 768 (tablets) · lg 1024 (laptops) · xl 1280** (listed in tokens.css: CSS variables can't be used in media queries). Older `max-width` rules in page sections are converted as those pages are touched |
+| **Navigation** | below lg: ☰ opens the links as a panel under the bar (each a 44px row; scrolls if a sideways phone is short). It closes on a link, **Escape** (focus returns to ☰) or **a tap outside** ([useDismiss](../client/src/hooks/useDismiss.js) → [lib/dismiss.js](../client/src/lib/dismiss.js), shared with the theme picker). From lg the links sit in the bar |
+| **Admin area** | below lg: the admin pages are a row of tabs that scrolls sideways; from lg a sidebar. The grid column is `minmax(0, 1fr)`: with a plain `1fr` the column grew to the tab row's width and the whole admin area was ~1,000px wide on a phone |
+| **Touch screens** (`pointer: coarse`) | every control at least 44×44px (`--tap-target`): buttons, inputs, selects, `summary`, text-style buttons, links on their own line, checkbox labels, footer links, menu rows. Inputs are 16px (iPhones zoom into smaller ones). Mouse layouts stay compact |
+| **Hover** | hover effects only where a mouse can hover (`@media (hover: hover)`): on a touch screen they stick after a tap |
+| **Phone edges** | `viewport-fit=cover` + `env(safe-area-inset-*)`: the bar, page, footer, the 🎨 button, the animation captions and Coming soon's button keep clear of notches and the home bar; the shell uses `100dvh` (the visible height, without the browser's bars) |
+
 ## The app shell and page styles
 
 Every page sits in one shell ([Layout.jsx](../client/src/components/Layout.jsx)): a **sticky navbar** (brand mark, pill-style links, an avatar chip, Log out; a ☰ menu on phones), the page (a subtle fade-in, off for reduced motion), and a footer. **Admin pages** (`/admin/…`) get a **sidebar** with all ten admin links; the top bar shows a single "Admin" link.
