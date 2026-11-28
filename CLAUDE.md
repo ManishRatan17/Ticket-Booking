@@ -6,6 +6,14 @@ every step, in the same commit.** Details live in `docs/` — read only the doc 
 
 ## Where we are (updated 2026-11-28)
 
+- **Doodle redesign (2026-11-28), agreed plan:** (A) Sketchbook theme DONE: default theme (lib/theme.js, key 'theme.v2'),
+  styles/themes.css block "0. Sketchbook", Caveat font self-hosted in client/src/assets/fonts (OFL); picker kept until the user
+  confirms, then remove the 8 old themes. (B) NEXT: splash with the app name on every full page load (portal, min ~1.2 s,
+  max ~4 s, while /auth/me runs; tap/Escape skips). (C) signed out → login for every page but the auth pages (return
+  to where they were going); signed in → home = grid of 4 boxes (Train · Bus · Movies · Flights); admins → admin area;
+  Events stay in the navbar; fix the "Coming soon" badge overlapping the icon on phones + make the checker see it.
+  (D) Train/Bus pages list upcoming trips at once (from/to/date optional on GET /api/{bus,train}/trips: next 30 days,
+  soonest first, ≤ 50); Movies/Flights stay Coming soon (no backend: never invent data).
 - **Category animation (2026-11-28):** truly full screen (CategoryTransition + ComingSoon render into <body> via
   createPortal: the page's fade-in transform had boxed them into the 1080px column); 1.3 s min / 10 s max
   (TRANSITION_MIN_MS / MAX in lib/transitionRun.js). `npm run check:fullscreen` proves both (~1 min).
@@ -20,7 +28,7 @@ every step, in the same commit.** Details live in `docs/` — read only the doc 
   (3) page leftovers DONE: 0 problems on all 31 pages × 6 widths (admin-trips grid minmax(min(20rem,100%),1fr),
   fieldset min-inline-size 0, form-grid 1 col → 2 from 480, seats/swap 44 px on touch, ticket stamp wraps, badge 12 px).
   Responsive work COMPLETE. Rule for new CSS: mobile-first (min-width), tokens only, run check:responsive before committing.
-- Before that: **8 themes to try** (styles/themes.css, `<html data-theme>`; 🎨 ThemePicker on every page; lib/theme.js,
+- Before that: **8 themes to try** (now 9, Sketchbook the default) (styles/themes.css, `<html data-theme>`; 🎨 ThemePicker on every page; lib/theme.js,
   saved in localStorage 'theme', applied in main.jsx before render). Twilight Indigo is the default.
   **Waiting for the user to choose a theme**, then: make it the default, and remove the others OR keep the picker (their call).
   Next after that: deploy (needs the user's accounts: Railway, Cloudflare Turnstile, Resend).
@@ -73,7 +81,7 @@ npm run lint ; npm run build  # client lint + production build
 npm run set-role -- you@example.com admin   # make an admin (then log out and in)
 npm run check:fullscreen      # the category animation + Coming soon cover the whole screen at 4 widths; ≥ 1.3 s
 npm run check:responsive      # every page at 6 widths on a separate test stack (:5099/:5199), ~15 min; -- "quick" for 3 widths
-                              # options: -- "sizes=320,375;themes=twilight;pages=home,event"
+                              # options: -- "sizes=320,375;themes=sketchbook;pages=home,event"
 ```
 
 The user usually runs the app in a window titled "TicketBooking - npm run dev". Don't kill their processes.

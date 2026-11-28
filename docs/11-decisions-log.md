@@ -295,6 +295,10 @@ Every significant choice, the alternatives considered, and why. Newest at the bo
 
 | Decision | Rejected | Why |
 |---|---|---|
+| **Sketchbook** (doodle) becomes the default; the picker stays until the user has seen it live | delete the other eight now | the user found the eight boring and asked for light colours with a little dark, doodle style, live text; removing the rest is one small step once they're sure |
+| Self-host the handwriting font (Caveat, OFL) | Google Fonts | no third-party request (privacy), no change to the production CSP; 51 KB |
+| `font-size-adjust` for the handwriting | a bigger font-size on every heading | handwriting has small lowercase letters; one rule matches it to the body text everywhere |
+| A new storage key (`theme.v2`) | keep `theme` | browsers that had tried an old theme would never see the new default |
 | Themes as token overrides under `<html data-theme>` | a separate stylesheet per theme; CSS-in-JS | the pages already use only tokens, so one block per theme re-skins everything, the animations included |
 | 6 modern + 2 playful (Comic Pop, Anime Sakura) to try on the real pages | pick from mock-ups | a look is easier to choose on the real pages; playful styles suit browsing more than checkout, so the user decides with the real pages in front of them |
 | Apply the saved theme in `main.jsx` before the first render | an inline `<script>` in index.html | the production CSP forbids inline scripts; before-render still avoids a flash |

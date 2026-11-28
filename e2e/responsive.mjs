@@ -2,7 +2,7 @@
 // problems the eye misses, and writes a report + screenshots to e2e/.out/responsive/.
 //   powershell -File e2e/run-test-stack.ps1 e2e/responsive.mjs                 (everything, ~15 min)
 //   powershell -File e2e/run-test-stack.ps1 e2e/responsive.mjs "quick"         (Twilight at 320 / 768 / 1280)
-//   … "sizes=320,375;themes=twilight;pages=home,event"                           (any subset)
+//   … "sizes=320,375;themes=sketchbook;pages=home,event"                           (any subset)
 // Runs on the TEST stack with its own accounts and sample data, and deletes them afterwards.
 // Exit code 1 when a problem was found (so it can gate a commit), 0 when the layout is clean.
 import { spawn } from 'node:child_process'
@@ -28,14 +28,15 @@ const SIZES = [
 ]
 // Every width in the two themes whose shapes differ most (Comic Pop: thick borders, offset shadows);
 // the other six themes at phone width, where space is tightest.
-const FULL_THEMES = ['twilight', 'comic-pop']
-const PHONE_THEMES = ['midnight-neon', 'aurora-glass', 'sunset-coral', 'emerald-fresh', 'graphite-mono', 'anime-sakura']
+const MAIN = 'sketchbook' // the default theme: screenshots, the quick run, the menu check
+const FULL_THEMES = [MAIN, 'comic-pop']
+const PHONE_THEMES = ['twilight', 'midnight-neon', 'aurora-glass', 'sunset-coral', 'emerald-fresh', 'graphite-mono', 'anime-sakura']
 
 const args = Object.fromEntries((process.argv[2] ?? '').split(';').filter(Boolean).map((a) => (a.includes('=') ? a.split('=') : [a, 'yes'])))
 let runs = [] // [theme, size]
 for (const t of FULL_THEMES) for (const s of SIZES) runs.push([t, s])
 for (const t of PHONE_THEMES) runs.push([t, SIZES[1]])
-if (args.quick) runs = SIZES.filter((s) => [320, 768, 1280].includes(s.w)).map((s) => ['twilight', s])
+if (args.quick) runs = SIZES.filter((s) => [320, 768, 1280].includes(s.w)).map((s) => [MAIN, s])
 if (args.sizes) runs = runs.filter(([, s]) => args.sizes.split(',').includes(String(s.w)))
 if (args.themes) runs = runs.filter(([t]) => args.themes.split(',').includes(t))
 
@@ -218,7 +219,7 @@ function record(found, page, size, theme) {
   for (const f of found) {
     const k = `${f.kind}|${f.where}`
     if (!problems.has(k)) problems.set(k, { ...f, hits: new Set() })
-    problems.get(k).hits.add(`${page} @ ${size.w}${theme === 'twilight' ? '' : ` (${theme})`}`)
+    problems.get(k).hits.add(`${page} @ ${size.w}${theme === MAIN ? '' : ` (${theme})`}`)
   }
 }
 
@@ -345,7 +346,7 @@ try {
       await go('/login')
     }
     for (const [theme, size] of runs) {
-      await evaluate(`localStorage.setItem('theme', '${theme}')`)
+      await evaluate(`localStorage.setItem('theme.v2', '${theme}')`)
       await setSize(size)
       // the emulated device must report what a real one does, or the touch-only CSS is never checked
       const media = await evaluate("[matchMedia('(pointer: coarse)').matches, matchMedia('(hover: hover)').matches]")
@@ -355,8 +356,8 @@ try {
         await go(path, ready)
         record(await evaluate(`(${measure.toString()})(${size.touch})`), page, size, theme)
         checked++
-        if (theme === 'twilight' || (theme === 'comic-pop' && size.w <= 768)) {
-          const file = `${page}--${size.w}${theme === 'twilight' ? '' : `--${theme}`}.jpg`
+        if (theme === MAIN || (theme === 'comic-pop' && size.w <= 768)) {
+          const file = `${page}--${size.w}${theme === MAIN ? '' : `--${theme}`}.jpg`
           await shoot(file)
           shots.push({ page, w: size.w, theme, file })
         }
@@ -367,7 +368,7 @@ try {
   // ---------- the phone menu: opens, shows every link on screen, closes on Escape / a tap outside / a link
   if (!onlyPages) {
     await login(ANN)
-    await evaluate("localStorage.setItem('theme', 'twilight')")
+    await evaluate(`localStorage.setItem('theme.v2', '${MAIN}')`)
     await setSize(SIZES[1])
     await go('/')
     const toggle = "document.querySelector('.navbar__toggle')"
@@ -425,7 +426,7 @@ try {
 
   // a board of the screenshots: one row per page, one column per width
   const pagesShot = [...new Set(shots.map((s) => s.page))]
-  const widths = [...new Set(shots.filter((s) => s.theme === 'twilight').map((s) => s.w))]
+  const widths = [...new Set(shots.filter((s) => s.theme === MAIN).map((s) => s.w))]
   const cell = (s) => (s ? `<a href="shots/${s.file}" target="_blank"><img loading="lazy" src="shots/${s.file}"></a>` : '<span></span>')
   writeFileSync(
     join(OUT, 'board.html'),
@@ -438,7 +439,7 @@ img{display:block;max-height:420px;max-width:260px;border:1px solid #e2e8f0;bord
 ${pagesShot
   .map(
     (p) =>
-      `<tr><th>${p}</th>${widths.map((w) => `<td>${cell(shots.find((s) => s.page === p && s.w === w && s.theme === 'twilight'))}</td>`).join('')}${shots.some((s) => s.theme === 'comic-pop') ? `<td>${cell(shots.find((s) => s.page === p && s.w === 375 && s.theme === 'comic-pop'))}</td>` : ''}</tr>`,
+      `<tr><th>${p}</th>${widths.map((w) => `<td>${cell(shots.find((s) => s.page === p && s.w === w && s.theme === MAIN))}</td>`).join('')}${shots.some((s) => s.theme === 'comic-pop') ? `<td>${cell(shots.find((s) => s.page === p && s.w === 375 && s.theme === 'comic-pop'))}</td>` : ''}</tr>`,
   )
   .join('\n')}
 </table>`,

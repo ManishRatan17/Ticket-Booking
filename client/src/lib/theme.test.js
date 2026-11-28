@@ -7,9 +7,10 @@ const memoryStorage = () => {
   return { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) }
 }
 
-test('8 themes, unique keys, the default first', () => {
-  expect(THEMES).toHaveLength(8)
-  expect(new Set(THEMES.map((t) => t.key)).size).toBe(8)
+test('9 themes, unique keys, Sketchbook (the doodle theme) is the default and first', () => {
+  expect(THEMES).toHaveLength(9)
+  expect(new Set(THEMES.map((t) => t.key)).size).toBe(9)
+  expect(DEFAULT_THEME).toBe('sketchbook')
   expect(THEMES[0].key).toBe(DEFAULT_THEME)
 })
 
