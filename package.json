@@ -18,7 +18,8 @@
     "seed:demo": "npm run seed:demo -w server",
     "lint": "npm run lint -w client",
     "worker": "npm run worker -w server",
-    "check:responsive": "powershell -NoProfile -ExecutionPolicy Bypass -File e2e/run-test-stack.ps1 e2e/responsive.mjs"
+    "check:responsive": "powershell -NoProfile -ExecutionPolicy Bypass -File e2e/run-test-stack.ps1 e2e/responsive.mjs",
+    "check:fullscreen": "powershell -NoProfile -ExecutionPolicy Bypass -File e2e/run-test-stack.ps1 e2e/fullscreen.mjs"
   },
   "engines": {
     "node": ">=20.6"

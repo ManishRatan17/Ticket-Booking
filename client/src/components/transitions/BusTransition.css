@@ -33,7 +33,7 @@
   bottom: 12%;
   width: clamp(220px, 38vw, 440px);
   translate: -50% 0;
-  animation: bus-scene-arrive 1.2s cubic-bezier(0.2, 0.8, 0.25, 1) 0.45s both;
+  animation: bus-scene-arrive 0.9s cubic-bezier(0.2, 0.8, 0.25, 1) 0.3s both; /* parked by 1.2 s */
 }
 
 .bus-scene__bus {

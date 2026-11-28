@@ -274,6 +274,13 @@ Every significant choice, the alternatives considered, and why. Newest at the bo
 | Category accent colours kept, but only on the icon tile, top bar and badge | one colour for everything | a quick recognition aid; the rest of the look is identical |
 | Building blocks as CSS classes; React components only where they remove repetition | a component for every button and card | lightweight; the existing pages already use these classes |
 
+## Full-screen animation and its timing (2026-11-28)
+
+| Decision | Rejected | Why |
+|---|---|---|
+| The animation and Coming soon render into `<body>` (React portal) | make the page's fade-in opacity-only | a transformed (or filtered, or blurred) ancestor becomes the frame of a `position: fixed` layer; a portal is immune to whatever any page does later |
+| At least 1.3 s, at most 10 s, playing until the data is there (the user's rule) | 2.5 s minimum | snappier: a fast load opens in ~1.85 s instead of ~2.95 s; the scenes' one-off moves were shortened to finish by ~1.2 s |
+
 ## Responsive design (2026-11-28)
 
 | Decision | Rejected | Why |

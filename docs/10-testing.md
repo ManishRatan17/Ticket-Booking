@@ -5,7 +5,7 @@ docker compose up -d     # the server tests use the real PostgreSQL and Redis
 npm test                 # server (node:test) then client (Vitest)
 ```
 
-Today: **419 server tests + 60 client tests**, plus an end-to-end run through the real pages (14 checks, below), all passing, none skipped.
+Today: **419 server tests + 64 client tests**, plus an end-to-end run through the real pages (14 checks, below), all passing, none skipped.
 
 ## Their own database, and CI
 
@@ -110,6 +110,7 @@ Kept outside `test/` because Node runs every file inside `test/` as a test.
 | `lib/serverClock.test.js` | countdowns correct with the device clock fast or slow; formatting |
 | `api/admin.test.js` | "create event" sends every form field (it used to send only 3: price, waiting room, lobby and lucky draw were silently dropped) |
 | `lib/verifyDraw.test.js` | the browser's draw check (Web Crypto) computes exactly what the server computes (node:crypto); a swapped seed or another person's number fails |
+| `lib/transitionRun.test.js` | (with the real timing) the animation plays at least 1.3 s even when the data is already there, plays as long as the data takes, and gives way to "Still loading…" at 10 s (the page still opens when the data arrives) |
 | `lib/dismiss.test.js` | the phone menu and the theme picker close on Escape (not on other keys) and on a tap outside (not inside), and stop listening once closed |
 | `api/botCheck.test.js` | the "are you a person?" token goes in `X-Turnstile-Token` (register and queue join); no header without a token; the honeypot field is sent only when filled |
 
@@ -138,6 +139,8 @@ Exit code 1 when a problem is found. Not counted: text deliberately shortened wi
 | *(no problem)* inputs are already 16 px, and the customer pages never scroll sideways | | |
 
 **After step 2 (the shell and touch basics, docs/08 "Responsive layout"): 221 → 39 problems.** All of the admin overflow, the menu and the general tap-target problems are gone. Left, all page-specific (step 3): the bus seats (42×38) and the swap button (41×42); the admin trips form 16 px too wide at 320; the ticket's "confirmed" stamp cut off at 320; a very long city name spilling out of the seat page's title at 320; the "Coming soon" badges (10.9 px); "Log in" 43 px wide in Comic Pop.
+
+**Full-screen check** (`npm run check:fullscreen`, [e2e/fullscreen.mjs](../e2e/fullscreen.mjs), ~1 min, no accounts): the category animation (Train, opened from the home page) and the Coming soon page at 375 / 768 / 1280 / 1920 px must cover the whole screen and be the top element at the four corners and over the navbar; the page must not open before 1.3 s.
 
 ## Mutation testing
 
@@ -211,6 +214,7 @@ A test only proves something once it has been seen to **fail for the right reaso
 | `requireHuman` removed from register | 5 bot-check tests |
 | honeypot check disabled | the honeypot test |
 | responsive: the admin grid column back to `1fr` (from `minmax(0, 1fr)`) | the responsive check: sideways scroll + 4 elements off screen on a 375px phone |
+| the category animation rendered inside the page again (no portal) | `check:fullscreen`: 18 problems: at 1280 / 1920 it covered only the 1080px column (e.g. 420 → 1500 of 1920), and at every width the navbar was on top |
 | responsive: `Escape` misspelled in `listenForDismiss` | `dismiss.test.js` "closes on Escape" |
 | responsive: the phone menu not wired to `useDismiss` | the responsive check: "Escape does not close the menu", "a tap outside does not close the menu" |
 

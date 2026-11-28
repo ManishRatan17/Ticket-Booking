@@ -3,6 +3,7 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { SceneBackdrop } from './transitions/SceneBackdrop.jsx'
+import { createPortal } from 'react-dom'
 import './ComingSoon.css'
 
 // Movie: spotlights sweeping, a clapperboard snapping, a film strip of hazard stripes rolling by.
@@ -98,7 +99,8 @@ export function ComingSoon({ category }) {
     }
   }, [])
 
-  return (
+  // Into <body>, like the category animation: truly full screen, above the navbar.
+  return createPortal(
     <section className={`coming-soon coming-soon--${category.key} category--${category.key}`} aria-labelledby="coming-soon-title">
       <SceneBackdrop />
       <div className="coming-soon__scene" aria-hidden="true">
@@ -121,6 +123,7 @@ export function ComingSoon({ category }) {
           ← Back to Home
         </Link>
       </div>
-    </section>
+    </section>,
+    document.body,
   )
 }

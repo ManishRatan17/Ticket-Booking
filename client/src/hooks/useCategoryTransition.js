@@ -4,10 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { loadCategory } from '../lib/categories.js'
 import { errorMessage } from '../lib/errorMessages.js'
-import { startTransitionRun } from '../lib/transitionRun.js'
-
-const MIN_MS = 2500 // the animation always plays at least this long
-const MAX_MS = 10_000 // after this, it stops and a normal loading state shows
+import { startTransitionRun, TRANSITION_MAX_MS, TRANSITION_MIN_MS } from '../lib/transitionRun.js'
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
@@ -32,8 +29,8 @@ export function useCategoryTransition() {
       setActive({ category, phase: 'animating', error: null })
       runRef.current = startTransitionRun({
         load: () => loadCategory(category.key),
-        minMs: MIN_MS,
-        maxMs: MAX_MS,
+        minMs: TRANSITION_MIN_MS,
+        maxMs: TRANSITION_MAX_MS,
         onPhase: (phase, error) => setActive((a) => a && { ...a, phase, error: error ? errorMessage(error) : null }),
         onReady: (data) => {
           setActive((a) => a && { ...a, phase: 'leaving' })

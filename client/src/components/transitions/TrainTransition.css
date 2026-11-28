@@ -18,7 +18,7 @@
     linear-gradient(var(--scene-outline), var(--scene-outline)) 0 8px / 100% 2px no-repeat,
     linear-gradient(90deg, var(--scene-outline) 0 5px, transparent 5px) 0 0 / 240px 100% repeat-x;
   opacity: 0.75;
-  animation: train-scene-poles 0.5s linear 0.8s infinite;
+  animation: train-scene-poles 0.5s linear 0.5s infinite;
 }
 
 /* Rails + sleepers, laid from the left. */
@@ -32,7 +32,7 @@
     linear-gradient(var(--scene-object-shade), var(--scene-line)) 0 0 / 100% 3px no-repeat,
     repeating-linear-gradient(90deg, var(--scene-metal) 0 12px, transparent 12px 28px) 0 4px / 100% 4px no-repeat;
   transform-origin: left center;
-  animation: train-scene-lay 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: train-scene-lay 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 /* The train sits on the rails; -100% = its own length, so it starts just off the left edge. */
@@ -41,7 +41,7 @@
   left: 0;
   bottom: calc(var(--scene-horizon) - var(--th) * 0.06);
   height: var(--th);
-  animation: train-scene-run 3.4s linear 0.8s infinite both;
+  animation: train-scene-run 3.4s linear 0.5s infinite both; /* rolling in from 0.5 s: well on screen by the 1.3 s minimum */
 }
 
 .train-scene__train svg {

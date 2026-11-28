@@ -1,6 +1,6 @@
 // The category transition's timing rules (fake timers: no real waiting).
 import { test, expect, vi, beforeEach, afterEach } from 'vitest'
-import { startTransitionRun } from './transitionRun.js'
+import { startTransitionRun, TRANSITION_MAX_MS, TRANSITION_MIN_MS } from './transitionRun.js'
 
 beforeEach(() => vi.useFakeTimers())
 afterEach(() => vi.useRealTimers())
@@ -72,4 +72,45 @@ test('opens exactly once, even if the data and the minimum arrive together', asy
   const { ready } = run(after(2500, 'data'))
   await vi.advanceTimersByTimeAsync(15_000)
   expect(ready).toHaveBeenCalledOnce()
+})
+
+// The site's real timing (the user's rule: at least 1.3 s, at most 10 s, until the data is there).
+function realRun(load) {
+  const phases = []
+  const ready = vi.fn()
+  startTransitionRun({ load, minMs: TRANSITION_MIN_MS, maxMs: TRANSITION_MAX_MS, onPhase: (p) => phases.push(p), onReady: ready })
+  return { phases, ready }
+}
+
+test('the site plays the animation at least 1.3 s and at most 10 s', () => {
+  expect(TRANSITION_MIN_MS).toBe(1300)
+  expect(TRANSITION_MAX_MS).toBe(10_000)
+})
+
+test('real timing: data already there → the page opens at 1.3 s, not before', async () => {
+  const { ready, phases } = realRun(async () => 'data')
+  await vi.advanceTimersByTimeAsync(1299)
+  expect(ready).not.toHaveBeenCalled()
+  await vi.advanceTimersByTimeAsync(1)
+  expect(ready).toHaveBeenCalledWith('data')
+  expect(phases).toEqual([])
+})
+
+test('real timing: data after 7 s → the animation plays the whole 7 s, then the page opens', async () => {
+  const { ready, phases } = realRun(after(7000, 'data'))
+  await vi.advanceTimersByTimeAsync(6999)
+  expect(ready).not.toHaveBeenCalled()
+  expect(phases).toEqual([]) // still animating: no "Still loading…" yet
+  await vi.advanceTimersByTimeAsync(1)
+  expect(ready).toHaveBeenCalledWith('data')
+})
+
+test('real timing: no data by 10 s → the animation gives way to "Still loading…", the page still opens when it arrives', async () => {
+  const { ready, phases } = realRun(after(14_000, 'data'))
+  await vi.advanceTimersByTimeAsync(9999)
+  expect(phases).toEqual([])
+  await vi.advanceTimersByTimeAsync(1)
+  expect(phases).toEqual(['waiting'])
+  await vi.advanceTimersByTimeAsync(4000)
+  expect(ready).toHaveBeenCalledWith('data')
 })

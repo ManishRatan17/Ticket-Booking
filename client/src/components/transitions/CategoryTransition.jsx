@@ -1,6 +1,7 @@
 // The full-screen overlay while a category opens: its animation, then (if it takes long) a normal
 // loading state, or an error with Try again. Timing is decided by useCategoryTransition.
 import { useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { TrainTransition } from './TrainTransition.jsx'
 import { BusTransition } from './BusTransition.jsx'
 import { MovieTransition } from './MovieTransition.jsx'
@@ -29,7 +30,9 @@ export function CategoryTransition({ category, phase, error, onRetry, onCancel }
     if (e.key === 'Escape' && !playing) onCancel()
   }
 
-  return (
+  // Rendered straight into <body>: inside the page, the page's fade-in (a transform) became the
+  // frame of this "full-screen" layer, so on a laptop it only covered the 1080px content column.
+  return createPortal(
     <div
       ref={overlay}
       tabIndex={-1}
@@ -79,6 +82,7 @@ export function CategoryTransition({ category, phase, error, onRetry, onCancel }
           </div>
         </div>
       )}
-    </div>
+    </div>,
+    document.body,
   )
 }

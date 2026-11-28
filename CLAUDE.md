@@ -6,6 +6,9 @@ every step, in the same commit.** Details live in `docs/` — read only the doc 
 
 ## Where we are (updated 2026-11-28)
 
+- **Category animation (2026-11-28):** truly full screen (CategoryTransition + ComingSoon render into <body> via
+  createPortal: the page's fade-in transform had boxed them into the 1080px column); 1.3 s min / 10 s max
+  (TRANSITION_MIN_MS / MAX in lib/transitionRun.js). `npm run check:fullscreen` proves both (~1 min).
 - **Responsive work (2026-11-28), agreed plan C (mobile-first where the layout lives + automatic checks):**
   (1) checker DONE: `npm run check:responsive` (e2e/responsive.mjs, 31 pages × 6 widths, report in
   e2e/.out/responsive/report.md; baseline 221 problems, six causes, in docs/10 "Responsive check");
@@ -20,7 +23,7 @@ every step, in the same commit.** Details live in `docs/` — read only the doc 
   saved in localStorage 'theme', applied in main.jsx before render). Twilight Indigo is the default.
   **Waiting for the user to choose a theme**, then: make it the default, and remove the others OR keep the picker (their call).
   Next after that: deploy (needs the user's accounts: Railway, Cloudflare Turnstile, Resend).
-- Tests: **419 server + 60 client** + an end-to-end page run (14 checks; see docs/10), all passing, 0 skipped. Migrations up to **018** (dev DB migrated).
+- Tests: **419 server + 64 client** + an end-to-end page run (14 checks; see docs/10), all passing, 0 skipped. Migrations up to **018** (dev DB migrated).
 - **Backend features are complete.** Done, in order: auth (+Google), holds (Redis Lua), orders +
   payments (fake + Razorpay test mode), background jobs (BullMQ), waiting room, protection (rate
   limits, cap, Turnstile, honeypot), lucky draw, support inbox, bot strikes, admin side, load test
@@ -67,6 +70,7 @@ npm run dev                   # API :5000 (PORT in server/.env) + worker + websi
 npm test                      # server (node:test, real DB) then client (Vitest)
 npm run lint ; npm run build  # client lint + production build
 npm run set-role -- you@example.com admin   # make an admin (then log out and in)
+npm run check:fullscreen      # the category animation + Coming soon cover the whole screen at 4 widths; ≥ 1.3 s
 npm run check:responsive      # every page at 6 widths on a separate test stack (:5099/:5199), ~15 min; -- "quick" for 3 widths
                               # options: -- "sizes=320,375;themes=twilight;pages=home,event"
 ```

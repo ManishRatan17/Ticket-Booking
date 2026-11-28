@@ -1,4 +1,9 @@
 // The timing of one category transition, without React (so it can be tested with fake timers).
+
+// The animation plays at least MIN (even when the data is already there: no flash), keeps playing
+// while the data loads, and at MAX gives way to a plain "Still loading…" message.
+export const TRANSITION_MIN_MS = 1300
+export const TRANSITION_MAX_MS = 10_000
 //
 //   start ──► load() at once, while the animation plays
 //   ready  = the data has arrived AND the animation has played for minMs      → onReady(data)
