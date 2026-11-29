@@ -86,7 +86,7 @@ A laptop 3 minutes fast or 10 minutes slow still shows 5:00 for a new hold (unit
 
 ## Design system: one visual identity
 
-One premium platform with four categories, not four websites. **All colours live in one file,** [styles/tokens.css](../client/src/styles/tokens.css) (loaded first, by `index.css`), plus the theme overrides in `styles/themes.css` (see Themes below); no other CSS or JSX file contains a raw colour (checked: 0).
+One premium platform with four categories, not four websites. **All colours live in one file,** [styles/tokens.css](../client/src/styles/tokens.css) (loaded first, by `index.css`); no other CSS or JSX file contains a raw colour (checked: 0).
 
 | Tokens | What |
 |---|---|
@@ -100,22 +100,13 @@ One premium platform with four categories, not four websites. **All colours live
 
 Shared building blocks (CSS classes in `App.css`, built only from tokens): `.button` (+ `-secondary`, `-small`, `-danger`), `.card`, `.panel`, `.badge` (+ `.badge-alert` for counts that need attention: fixes a clash where the account page's "This device" badge showed in alert red), `.alert-*`, `.field`, `.stat`, tables; plus the React components `SceneBackdrop`, `CategoryTransition`, `ComingSoon`, `Alert`, `FormField`. **A new page uses these and the tokens; never a raw colour.**
 
-## Themes (try-out, 2026-11-28)
+## Themes (removed 2026-11-29)
 
-**Sketchbook is the default (the user's choice, 2026-11-28):** a doodle notebook. Paper-cream with soft pastel washes (peach, mint, lilac, butter) and a faint wallpaper of hand-drawn doodles (tickets, a train, a paper plane, stars, clouds: one inline SVG tile); ink-navy text and outlines; boxes and buttons with wobbly hand-drawn corners (`--wobbly`), cards stuck in at slight angles; headings, the brand and the category names in a handwriting font (**Caveat**, self-hosted in `client/src/assets/fonts/` with its SIL Open Font License: no request to Google, no CSP change; `font-size-adjust` scales it to the body text's letter height). **Live text:** each page title writes itself in, then a wavy marker underline appears; the brand mark wiggles and the category icons bob (all still under reduced motion). The animations get a pastel dawn sketched in ink. The choice is now stored under `theme.v2`, so a theme picked while trying the old eight doesn't hide the new default.
-
-Nine themes on the same pages: **Sketchbook** (the default) and the earlier eight, **Twilight Indigo** (the original), **Midnight Neon**, **Aurora Glass**, **Sunset Coral**, **Emerald Fresh**, **Graphite Mono**, and two playful ones, **Comic Pop** and **Anime Sakura**.
-
-- **How:** a theme is a block in [styles/themes.css](../client/src/styles/themes.css) that overrides tokens under `<html data-theme="…">`: palette, roles, radii, shadows, the scene's sky and livery. Pages don't change: they only use tokens. A few rules go further: Aurora's frosted-glass cards (`backdrop-filter`), Comic Pop's ink outlines and hard "sticker" shadows, Sakura's falling petals in the animations (`.scene__petals`, hidden in every other theme).
-- **Raw colours** are allowed only in `tokens.css` and `themes.css` (checked: 0 elsewhere).
-- **Text on gradients** uses `--on-gradient` (white in every theme). `--on-primary` is for button text, which is dark on the bright cyan/teal buttons of the dark themes. Before this split, the dark themes' hero text turned dark.
-- **Choosing:** the 🎨 button (bottom right, every page, [ThemePicker](../client/src/components/ThemePicker.jsx)) lists the themes with a live swatch each. The choice is kept per browser (`localStorage` key `theme`, [lib/theme.js](../client/src/lib/theme.js)) and applied in `main.jsx` *before* the first render (no flash). This is not an inline script, because the production CSP blocks inline scripts. If storage is blocked, the default theme is used.
-
-*Tested: [theme.test.js](../client/src/lib/theme.test.js): 8 unique themes with the default first; applying one sets the attribute and remembers it; an unknown value or blocked storage falls back to the default. Plus a screenshot tour of 6 pages × 8 themes (home, train animation, event, bus seats, admin, login), which found and fixed three problems: dark hero text on the dark themes, black skeleton stripes in Comic Pop (the shimmer used the border colour), and crude colour bands in Sakura's sky.*
+Nine try-out themes (Twilight Indigo, Midnight Neon, Aurora Glass, Sunset Coral, Emerald Fresh, Graphite Mono, Comic Pop, Anime Sakura, Sketchbook) and a 🎨 picker let the user compare looks on the real pages (2026-11-28). The user chose **Premium travel** (below) and asked for the picker to go: the picker, the theme switch, the try-out themes, Sketchbook's handwriting font and Sakura's petals were removed. There is **one look**, in `styles/tokens.css`. (Everything is still in the git history: commits 595b291 and earlier.)
 
 ## The site's look: "Premium travel" (2026-11-28)
 
-The user's choice, approved from a one-page preview: [design/](../design/README.md) holds the preview, its screenshots and every design decision. It is the **base design tokens** (`styles/tokens.css`), so it is the default (`premium` in lib/theme.js; stored under `theme.v3`).
+The user's choice, approved from a one-page preview: [design/](../design/README.md) holds the preview, its screenshots and every design decision. It is the **base design tokens** (`styles/tokens.css`): the site's one and only look.
 
 - **Colours:** deep navy (the `--brand-*` scale) + **one amber accent** for the call to action (`--cta`: the main button of a page, amber with dark text); secondary buttons are soft navy. White surfaces on `--canvas`.
 - **Type:** Plus Jakarta Sans, self-hosted (`assets/fonts/`, SIL OFL, `styles/fonts.css`), tight heading letter-spacing.

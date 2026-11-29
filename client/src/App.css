@@ -1,8 +1,7 @@
 /* The whole site's look comes from styles/tokens.css (colours, type, spacing, radii, shadows, motion).
    No raw colours in this file: use a token. */
 body {
-  /* a theme may give the page a gradient (--page-bg); otherwise the plain page colour */
-  background: var(--page-bg, var(--page));
+  background: var(--page);
   background-attachment: fixed;
   color: var(--text);
   font-family: var(--font-sans);
@@ -2366,15 +2365,10 @@ textarea {
 
 .footer {
   margin-top: 4rem;
-  padding: 2.5rem 0 calc(1.75rem + 3.5rem + env(safe-area-inset-bottom)); /* small phones: room for the 🎨 button */
+  padding: 2.5rem 0 calc(1.75rem + env(safe-area-inset-bottom));
   background: var(--brand-950);
   color: var(--footer-text, var(--muted));
   font-size: 0.9rem;
-}
-@media (min-width: 480px) {
-  .footer {
-    padding-bottom: calc(1.75rem + env(safe-area-inset-bottom));
-  }
 }
 .footer__grid {
   display: grid;

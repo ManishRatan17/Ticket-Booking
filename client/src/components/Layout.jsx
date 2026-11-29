@@ -6,7 +6,6 @@ import { RestrictionBanner } from './RestrictionBanner.jsx'
 import { RestrictionsLink } from './RestrictionsLink.jsx'
 import { useAuth } from '../auth/useAuth.js'
 import { Alert } from './Alert.jsx'
-import { ThemePicker } from './ThemePicker.jsx'
 import { useDismiss } from '../hooks/useDismiss.js'
 import { Icon } from './Icon.jsx'
 import { AccountMenu } from './AccountMenu.jsx'
@@ -115,7 +114,7 @@ function NavBar() {
 
 // THE ADMIN CONSOLE: a different interface for admins. A dark sidebar with the console's sections (a row of
 // tabs on phones), a slim top bar with the account menu, and the page. No customer navbar, booking pages,
-// footer or theme picker.
+// footer.
 function AdminConsole({ user, page }) {
   const { logout } = useAuth()
   const navigate = useNavigate()
@@ -256,7 +255,6 @@ export function Layout() {
           </div>
         </div>
       </footer>
-      <ThemePicker />
     </div>
   )
 }

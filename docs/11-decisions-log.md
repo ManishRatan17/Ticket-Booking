@@ -274,6 +274,12 @@ Every significant choice, the alternatives considered, and why. Newest at the bo
 | Category accent colours kept, but only on the icon tile, top bar and badge | one colour for everything | a quick recognition aid; the rest of the look is identical |
 | Building blocks as CSS classes; React components only where they remove repetition | a component for every button and card | lightweight; the existing pages already use these classes |
 
+## One look, no theme picker (2026-11-29)
+
+| Decision | Rejected | Why |
+|---|---|---|
+| Remove the picker AND the nine try-out themes, their switch, font and petals | hide the picker only | ~630 lines of CSS and a 51 KB font nobody could reach; one look is simpler to keep consistent (the history keeps them) |
+
 ## The admin console (2026-11-29)
 
 | Decision | Rejected | Why |

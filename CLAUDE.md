@@ -26,8 +26,8 @@ every step, in the same commit.** Details live in `docs/` — read only the doc 
   (A) DONE: Premium travel is the site's look (base tokens in styles/tokens.css: navy --brand-*, amber --cta for the main
   button, Plus Jakarta Sans in styles/fonts.css; key 'premium', storage 'theme.v3'); the HOME PAGE already matches the
   preview (HomePage.jsx: hero + ticker + e-ticket, search panel = TripSearchForm variant="panel", 4 boxes with real trip
-  counts, EventCard redesigned, trust row, column footer; lib/home.js = real numbers only). Next: propose removing the
-  try-out themes + 🎨 picker (the user asked for ONE professional theme).
+  counts, EventCard redesigned, trust row, column footer; lib/home.js = real numbers only). The try-out themes + 🎨
+  picker were REMOVED (2026-11-29, user's choice B): one look, in tokens.css; no lib/theme.js, no themes.css.
   (B) splash with the app name on every full page load (portal, min ~1.2 s, max ~4 s, while /auth/me runs; tap/Escape skips).
   (C) signed out → login for every page but the auth pages (return to where they were going); signed in → the home page
   (its design is done in A); admins → admin area.
@@ -48,11 +48,8 @@ every step, in the same commit.** Details live in `docs/` — read only the doc 
   (3) page leftovers DONE: 0 problems on all 31 pages × 6 widths (admin-trips grid minmax(min(20rem,100%),1fr),
   fieldset min-inline-size 0, form-grid 1 col → 2 from 480, seats/swap 44 px on touch, ticket stamp wraps, badge 12 px).
   Responsive work COMPLETE. Rule for new CSS: mobile-first (min-width), tokens only, run check:responsive before committing.
-- Before that: **8 themes to try** (now 9, Sketchbook the default) (styles/themes.css, `<html data-theme>`; 🎨 ThemePicker on every page; lib/theme.js,
-  saved in localStorage 'theme', applied in main.jsx before render). Twilight Indigo is the default.
-  **Waiting for the user to choose a theme**, then: make it the default, and remove the others OR keep the picker (their call).
-  Next after that: deploy (needs the user's accounts: Railway, Cloudflare Turnstile, Resend).
-- Tests: **423 server + 80 client** + an end-to-end page run (14 checks; see docs/10), all passing, 0 skipped. Migrations up to **018** (dev DB migrated).
+- Themes: REMOVED 2026-11-29 (Premium travel is the only look; see docs/08 "Themes (removed)").
+- Tests: **423 server + 77 client** + an end-to-end page run (14 checks; see docs/10), all passing, 0 skipped. Migrations up to **018** (dev DB migrated).
 - **Backend features are complete.** Done, in order: auth (+Google), holds (Redis Lua), orders +
   payments (fake + Razorpay test mode), background jobs (BullMQ), waiting room, protection (rate
   limits, cap, Turnstile, honeypot), lucky draw, support inbox, bot strikes, admin side, load test
@@ -72,7 +69,7 @@ every step, in the same commit.** Details live in `docs/` — read only the doc 
   Committed. Browser checks: a CDP script driving headless Chrome (in the session scratchpad).
   The user designs the rest of the UI; only build the UI they ask for.
 - **Design system (2026-11-28):** ALL colours/spacing/radii/shadows/motion are tokens in client/src/styles/tokens.css
-  (+ theme overrides in styles/themes.css; no raw colour anywhere else: keep it that way). Text on gradients/scenes =
+  (no raw colour anywhere else: keep it that way). Text on gradients/scenes =
   `--on-gradient`; button text = `--on-primary`. Animations + Coming soon share SceneBackdrop (one scene, one livery).
   New pages: reuse .button/.card/.panel/.badge/.alert/.field and the tokens. See docs/08 "Design system".
 - `project.txt` (repo root) is the user's own notes file: never commit or edit it.
@@ -101,7 +98,7 @@ npm run lint ; npm run build  # client lint + production build
 npm run set-role -- you@example.com admin   # make an admin (then log out and in)
 npm run check:fullscreen      # the category animation + Coming soon cover the whole screen at 4 widths; ≥ 1.3 s
 npm run check:responsive      # every page at 6 widths on a separate test stack (:5099/:5199), ~15 min; -- "quick" for 3 widths
-                              # options: -- "sizes=320,375;themes=sketchbook;pages=home,event"
+                              # options: -- "sizes=320,375;pages=home,event"
 ```
 
 The user usually runs the app in a window titled "TicketBooking - npm run dev". Don't kill their processes.

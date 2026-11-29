@@ -1,7 +1,6 @@
 /* The design tokens first: everything else uses them. */
 @import './styles/fonts.css';
 @import './styles/tokens.css';
-@import './styles/themes.css'; /* the 🎨 themes: overrides of the tokens */
 
 * {
   box-sizing: border-box;

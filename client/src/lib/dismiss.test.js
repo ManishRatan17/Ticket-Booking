@@ -17,7 +17,7 @@ function setup() {
   return { inside, reasons, stop, key, tap }
 }
 
-describe('listenForDismiss (phone menu, theme picker)', () => {
+describe('listenForDismiss (phone menu, account menu)', () => {
   it('closes on Escape, not on other keys', () => {
     const { reasons, key } = setup()
     key('Enter')

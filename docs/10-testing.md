@@ -5,7 +5,7 @@ docker compose up -d     # the server tests use the real PostgreSQL and Redis
 npm test                 # server (node:test) then client (Vitest)
 ```
 
-Today: **423 server tests + 80 client tests**, plus an end-to-end run through the real pages (14 checks, below), all passing, none skipped.
+Today: **423 server tests + 77 client tests**, plus an end-to-end run through the real pages (14 checks, below), all passing, none skipped.
 
 ## Their own database, and CI
 
@@ -124,7 +124,7 @@ Kept outside `test/` because Node runs every file inside `test/` as a test.
 
 | Widths | 320 small phone · 375 phone · 768 tablet (touch) · 1024 small laptop · 1280 laptop · 1920 desktop |
 |---|---|
-| Themes | Twilight and Comic Pop (thick borders, offset shadows: the theme that changes sizes most) at every width; the other six at 375 |
+| Look | the one look (Premium travel) at every width |
 | Measured on each page | the page scrolling sideways · content off screen · content cut off by a box that hides overflow (scroll boxes are fine) · text spilling out of its box · elements on top of each other (per line box, so wrapped text doesn't count) · on touch widths, tap targets under 44×44 px and inputs under 16 px (iPhones zoom in) · text under 12 px · stretched images · a floating button (🎨) covering a control even when scrolled to the end |
 | The phone menu | ☰ opens it, every link is on screen, and Escape, a tap outside, and choosing a link each close it; its Account group has Account & devices, Help & requests and Log out |
 | The admin console (1280) | an admin opening Home, Events, an event, Trains, a bus seat map, My bookings or Help lands on /admin; the console has its sidebar, no customer navbar and no booking parts; the account page still opens |

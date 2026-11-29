@@ -1,4 +1,4 @@
-// "Close it on Escape or a tap / click outside": shared by the phone menu and the theme picker.
+// "Close it on Escape or a tap / click outside": shared by the phone menu and the account menu.
 // Plain DOM code (no React), so it can be tested without a browser.
 // box: the element that counts as inside (the menu, the picker). onClose gets the reason.
 export function listenForDismiss(doc, box, onClose) {

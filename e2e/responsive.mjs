@@ -28,9 +28,9 @@ const SIZES = [
 ]
 // Every width in the two themes whose shapes differ most (Comic Pop: thick borders, offset shadows);
 // the other six themes at phone width, where space is tightest.
-const MAIN = 'premium' // the default theme: screenshots, the quick run, the menu check
-const FULL_THEMES = [MAIN, 'comic-pop']
-const PHONE_THEMES = ['sketchbook', 'twilight', 'midnight-neon', 'aurora-glass', 'sunset-coral', 'emerald-fresh', 'graphite-mono', 'anime-sakura']
+const MAIN = 'premium' // the site's one look (the try-out themes were removed on 2026-11-29)
+const FULL_THEMES = [MAIN]
+const PHONE_THEMES = []
 
 const args = Object.fromEntries((process.argv[2] ?? '').split(';').filter(Boolean).map((a) => (a.includes('=') ? a.split('=') : [a, 'yes'])))
 let runs = [] // [theme, size]
@@ -347,7 +347,6 @@ try {
       await go('/login')
     }
     for (const [theme, size] of runs) {
-      await evaluate(`localStorage.setItem('theme.v3', '${theme}')`)
       await setSize(size)
       // the emulated device must report what a real one does, or the touch-only CSS is never checked
       const media = await evaluate("[matchMedia('(pointer: coarse)').matches, matchMedia('(hover: hover)').matches]")
@@ -359,7 +358,7 @@ try {
           await go(path, ready)
           record(await evaluate(`(${measure.toString()})(${size.touch})`), page, size, theme)
           checked++
-          if (theme === MAIN || (theme === 'comic-pop' && size.w <= 768)) {
+          {
             const file = `${page}--${size.w}${theme === MAIN ? '' : `--${theme}`}.jpg`
             await shoot(file)
             shots.push({ page, w: size.w, theme, file })
@@ -375,7 +374,6 @@ try {
   // ---------- the phone menu: opens, shows every link on screen, closes on Escape / a tap outside / a link
   if (!onlyPages) {
     await login(ANN)
-    await evaluate(`localStorage.setItem('theme.v3', '${MAIN}')`)
     await setSize(SIZES[1])
     await go('/')
     const toggle = "document.querySelector('.navbar__toggle')"
