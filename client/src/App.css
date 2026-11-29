@@ -1587,7 +1587,8 @@ textarea {
 }
 .seat-legend {
   display: flex;
-  gap: var(--space-4);
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
   margin-top: var(--space-3);
   color: var(--muted);
   font-size: var(--text-xs);
@@ -3814,5 +3815,157 @@ button:not([class]):disabled {
 }
 .seat-legend .seat--berth {
   width: 1rem;
+  height: 1.5rem;
+}
+
+/* SEAT ICONS (components/booking/SeatIcon.jsx): a bed per berth; a person asleep with a floating "zzz" when
+   booked, a woman or a man (shape + colour + words); a seated person on a seater bus. */
+.seat {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.seat__label {
+  position: relative;
+  z-index: 1;
+}
+.seat--berth {
+  align-content: end;
+  padding-bottom: 4px;
+}
+.seat--berth .seat__label {
+  font-size: var(--text-xs);
+}
+.seat-icon {
+  position: absolute;
+  inset: 3px;
+  width: calc(100% - 6px);
+  height: calc(100% - 6px);
+  pointer-events: none;
+}
+.bed__frame {
+  fill: var(--surface);
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+.bed__pillow {
+  fill: var(--surface-muted);
+  stroke: var(--border-strong);
+  stroke-width: 1.2;
+}
+.seat--chosen .bed__frame {
+  fill: var(--brand-50);
+  stroke: var(--brand-600);
+}
+.seat--chosen .bed__pillow {
+  fill: var(--surface);
+  stroke: var(--brand-600);
+}
+/* held (not yet paid): taken, nobody shown: a striped mattress */
+.seat-icon--taken .bed__frame {
+  fill: var(--surface-muted);
+}
+.seat--taken:not(.seat--occupied) {
+  background: repeating-linear-gradient(135deg, var(--surface-muted) 0 6px, var(--surface) 6px 12px);
+}
+.sleeper__head {
+  fill: var(--sleeper-skin);
+}
+.sleeper__fold {
+  fill: none;
+  stroke: color-mix(in srgb, var(--surface) 55%, transparent);
+  stroke-width: 1.5;
+}
+.seat-icon--female .sleeper__blanket,
+.seat-icon--female .sleeper__hair {
+  fill: var(--occupant-female);
+}
+.seat-icon--male .sleeper__blanket,
+.seat-icon--male .sleeper__hair {
+  fill: var(--occupant-male);
+}
+.seat-icon--other .sleeper__blanket,
+.seat-icon--other .sleeper__hair {
+  fill: var(--occupant-other);
+}
+.seat-icon--female .bed__frame {
+  fill: var(--occupant-female-soft);
+}
+.seat-icon--male .bed__frame {
+  fill: var(--occupant-male-soft);
+}
+.seat-icon--other .bed__frame {
+  fill: var(--occupant-other-soft);
+}
+.seat--occupied {
+  opacity: 1;
+}
+.seat--occupied .seat__label {
+  color: var(--text);
+  font-weight: 800;
+}
+/* the seater bus: the seat itself shows the colour */
+.seat--occupied.seat--female:not(.seat--berth) {
+  background: var(--occupant-female-soft);
+  border-color: var(--occupant-female);
+}
+.seat--occupied.seat--male:not(.seat--berth) {
+  background: var(--occupant-male-soft);
+  border-color: var(--occupant-male);
+}
+.seat--occupied.seat--other:not(.seat--berth) {
+  background: var(--occupant-other-soft);
+  border-color: var(--occupant-other);
+}
+.seat-legend .seat--occupied.seat--female {
+  background: var(--occupant-female);
+  border-color: var(--occupant-female);
+}
+.seat-legend .seat--occupied.seat--male {
+  background: var(--occupant-male);
+  border-color: var(--occupant-male);
+}
+/* zzz: three letters drifting up and fading, one after another */
+.zzz text {
+  fill: var(--brand-600);
+  font-family: var(--font-sans);
+  font-size: 9px;
+  font-weight: 800;
+  animation: zzz-float 2.4s ease-in-out infinite;
+}
+.zzz text:nth-child(2) {
+  font-size: 7.5px;
+  animation-delay: 0.4s;
+}
+.zzz text:nth-child(3) {
+  font-size: 6px;
+  animation-delay: 0.8s;
+}
+@keyframes zzz-float {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(1px);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zzz text {
+    animation: none;
+    opacity: 0.8;
+  }
+}
+
+/* the legend's samples stay small (the touch rule makes real seats 44px, not these) */
+.seat-legend .seat {
+  width: 1rem;
+  height: 1rem;
+  min-height: 0;
+}
+.seat-legend .seat.seat--berth {
   height: 1.5rem;
 }

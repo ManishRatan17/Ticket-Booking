@@ -36,6 +36,14 @@
   --cyan-600: #0891b2;
   --cyan-50: #e0f6fb;
   --pink-50: #fde7f1;
+  /* who sleeps in a booked berth (the bus seat map): a woman, a man (also told apart by shape and in words) */
+  --occupant-female: #d6457f;
+  --occupant-female-soft: #fde7f1;
+  --occupant-male: #2f6fd6;
+  --occupant-male-soft: #e3edff;
+  --occupant-other: #0e8f8f;
+  --occupant-other-soft: #ddf5f3;
+  --sleeper-skin: #f2c9a5;
   --amber-bg: #fff3dc;
   --mint-400: #34d399;
   --rust-900: #7c2d12;

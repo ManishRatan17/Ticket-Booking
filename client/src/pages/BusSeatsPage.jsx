@@ -1,5 +1,7 @@
 // /book/bus/trips/:id: the bus's seat map. Choose up to 6 free seats, then hold them (10 minutes) and
 // go on to the passenger details and payment.
+import { SeatIcon } from '../components/booking/SeatIcon.jsx'
+import { seatDescription } from '../lib/seatMap.js'
 import { BackLink } from '../components/BackLink.jsx'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
@@ -73,20 +75,26 @@ export function BusSeatsPage() {
 
   const sleeper = trip.berthType === 'sleeper'
   const place = sleeper ? 'berth' : 'seat' // what one place is called on this bus
+  const occupantOf = new Map(trip.seats.map((s) => [s.label, s.occupant ?? null])) // a woman / a man, confirmed places only
   const seat = (label) => {
     const isTaken = taken.has(label)
     const isChosen = chosen.includes(label)
+    const occupant = occupantOf.get(label)
+    const description = seatDescription({ berth: sleeper, label: seatName(label), taken: isTaken, chosen: isChosen, occupant })
+    const shown = isTaken && occupant // someone is drawn in it: the number is in the label only
     return (
       <button
         key={label}
         type="button"
-        className={`seat${sleeper ? ' seat--berth' : ''}${isTaken ? ' seat--taken' : ''}${isChosen ? ' seat--chosen' : ''}`}
+        className={`seat${sleeper ? ' seat--berth' : ''}${isTaken ? ' seat--taken' : ''}${shown ? ` seat--occupied seat--${occupant}` : ''}${isChosen ? ' seat--chosen' : ''}`}
         disabled={isTaken}
         aria-pressed={isChosen}
-        aria-label={`${sleeper ? 'Berth' : 'Seat'} ${seatName(label)}${isTaken ? ', taken' : isChosen ? ', chosen' : ', free'}`}
+        aria-label={description}
+        title={description}
         onClick={() => toggle(label)}
       >
-        {label.replace(/^[LU]/, '')}
+        <SeatIcon berth={sleeper} taken={isTaken} occupant={occupant} />
+        {!shown && <span className="seat__label">{label.replace(/^[LU]/, '')}</span>}
       </button>
     )
   }
@@ -137,7 +145,13 @@ export function BusSeatsPage() {
               <i className={`seat seat--legend seat--chosen${sleeper ? ' seat--berth' : ''}`} /> Yours
             </span>
             <span>
-              <i className={`seat seat--legend seat--taken${sleeper ? ' seat--berth' : ''}`} /> Taken
+              <i className="seat seat--legend seat--taken seat--occupied seat--female" /> Woman
+            </span>
+            <span>
+              <i className="seat seat--legend seat--taken seat--occupied seat--male" /> Man
+            </span>
+            <span>
+              <i className={`seat seat--legend seat--taken${sleeper ? ' seat--berth' : ''}`} /> Held
             </span>
           </div>
         </div>

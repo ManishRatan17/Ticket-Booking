@@ -140,6 +140,7 @@ test('search: from/to in any letter case, by travel date (India), with seats lef
   assert.equal(map.seatsLeft, 10);
   assert.deepEqual(map.seats.filter((s) => s.taken).map((s) => s.label), ['1A', '1B']);
   assert.ok(!JSON.stringify(map).includes(ann.email) && !('seatLabels' in map));
+  assert.ok(map.seats.every((s) => s.occupant === null), 'nothing confirmed yet: nobody shown');
   assert.equal((await api('GET', '/api/bus/trips/999999999')).body.error.code, 'BUS_TRIP_NOT_FOUND');
 });
 
@@ -153,6 +154,39 @@ async function payAndWait(as, bookingId, outcome = 'success') {
   }
   return (await api('GET', `/api/bus/bookings/${bookingId}`, { as })).body.booking;
 }
+
+test('the seat map shows who sleeps where as a woman or a man ONLY for confirmed places; held ones are just taken; never a name', async () => {
+  const t1 = await trip({ rows: 2, seatColumns: 'ABC', berthType: 'sleeper', decks: 2, farePaise: 0 });
+  const [ann, bob] = await users(2);
+  const b = (await hold(ann, t1.id, ['L1A', 'U2C'])).body.booking;
+  const confirmed = await api('POST', `/api/bus/bookings/${b.id}/confirm`, {
+    as: ann,
+    body: { passengers: [{ seat: 'L1A', name: 'Ann Sharma', age: 30, gender: 'female' }, { seat: 'U2C', name: 'Ravi Sharma', age: 33, gender: 'male' }] },
+  });
+  assert.equal(confirmed.body.booking.status, 'confirmed', 'a free trip is confirmed by the passenger details');
+  await hold(bob, t1.id, ['L2B']); // held, not confirmed
+  const map = (await api('GET', `/api/bus/trips/${t1.id}`)).body.trip;
+  const at = (label) => map.seats.find((s) => s.label === label);
+  assert.deepEqual(at('L1A'), { label: 'L1A', taken: true, occupant: 'female' });
+  assert.deepEqual(at('U2C'), { label: 'U2C', taken: true, occupant: 'male' });
+  assert.deepEqual(at('L2B'), { label: 'L2B', taken: true, occupant: null }, 'held: taken, nobody shown');
+  assert.deepEqual(at('U1A'), { label: 'U1A', taken: false, occupant: null });
+  const body = JSON.stringify(map);
+  for (const secret of ['Ann Sharma', 'Ravi', ann.email, bob.email, '"age"']) assert.ok(!body.includes(secret), `no ${secret} in the seat map`);
+});
+
+test('a booking with passenger details but NOT paid yet shows nobody: only a confirmed booking shows a woman or a man', async () => {
+  const paidTrip = await trip({ rows: 2, seatColumns: 'AB', farePaise: 50_000 });
+  const [cara] = await users(1);
+  const b = (await hold(cara, paidTrip.id, ['1A'])).body.booking;
+  const given = await api('POST', `/api/bus/bookings/${b.id}/confirm`, { as: cara, body: { passengers: [{ seat: '1A', name: 'Cara', age: 25, gender: 'female' }] } });
+  assert.equal(given.body.booking.status, 'held', 'a trip with a fare waits for the payment');
+  const unpaid = (await api('GET', `/api/bus/trips/${paidTrip.id}`)).body.trip.seats.find((s) => s.label === '1A');
+  assert.deepEqual(unpaid, { label: '1A', taken: true, occupant: null });
+  await payAndWait(cara, b.id);
+  const paid = (await api('GET', `/api/bus/trips/${paidTrip.id}`)).body.trip.seats.find((s) => s.label === '1A');
+  assert.deepEqual(paid, { label: '1A', taken: true, occupant: 'female' }, 'once paid (confirmed) she is shown');
+});
 
 test('hold → passengers → PAY → confirmed → in my history; the price comes from the trip, not the request', async () => {
   const t = await trip({ farePaise: 60_000 });

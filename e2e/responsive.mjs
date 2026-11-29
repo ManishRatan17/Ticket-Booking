@@ -284,6 +284,12 @@ try {
   await apiCall('POST', `/bus/bookings/${paid.body.booking.id}/confirm`, { passengers: [{ seat: '2A', name: 'Ann Sharma', age: 30, gender: 'female' }, { seat: '2B', name: 'Ravi Sharma', age: 33, gender: 'male' }] })
   await apiCall('POST', `/bus/bookings/${paid.body.booking.id}/pay/fake`, { outcome: 'success' })
   const busHeld = await apiCall('POST', `/bus/trips/${t1.body.trip.id}/holds`, { seats: ['1A', '1B'] }, crypto.randomUUID())
+  // the sleeper bus: a paid booking (a woman on the lower deck, a man upstairs), then an unpaid hold
+  const sleeperPaid = await apiCall('POST', `/bus/trips/${t3.body.trip.id}/holds`, { seats: ['L1A', 'U2C'] }, crypto.randomUUID())
+  await apiCall('POST', `/bus/bookings/${sleeperPaid.body.booking.id}/confirm`, { passengers: [{ seat: 'L1A', name: 'Ann Sharma', age: 30, gender: 'female' }, { seat: 'U2C', name: 'Ravi Sharma', age: 33, gender: 'male' }] })
+  await apiCall('POST', `/bus/bookings/${sleeperPaid.body.booking.id}/pay/fake`, { outcome: 'success' })
+  await sleep(1200)
+  await apiCall('POST', `/bus/trips/${t3.body.trip.id}/holds`, { seats: ['L2B'] }, crypto.randomUUID())
   const trainHeld = await apiCall('POST', `/train/trips/${train.body.trip.id}/holds`, { classCode: 'SL', travellers: 2 }, crypto.randomUUID())
   const sup = await apiCall('POST', '/support/requests', { kind: 'question', message: 'Can I change the name on my ticket after paying? Asking for my brother.' })
   const supId = sup.body?.request?.id ?? sup.body?.id

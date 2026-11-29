@@ -67,6 +67,17 @@ export async function findTrip(client, id, { lock = false } = {}) {
   return rows[0] ? toTrip(rows[0]) : null;
 }
 
+// Who sleeps where, as the seat map may show it: ONLY the gender (the user's choice, as on Indian bus
+// apps: women can choose to sit near women), and only for CONFIRMED bookings. Never a name, age or account.
+export async function seatOccupants(client, tripId) {
+  const { rows } = await client.query(
+    `SELECT s.seat_label, s.passenger_gender FROM bus_booking_seats AS s JOIN bus_bookings AS b ON b.id = s.booking_id
+      WHERE s.trip_id = $1 AND s.active AND b.status = 'confirmed' AND s.passenger_gender IS NOT NULL`,
+    [tripId],
+  );
+  return new Map(rows.map((r) => [r.seat_label, r.passenger_gender]));
+}
+
 export async function takenSeats(client, tripId) {
   const { rows } = await client.query(
     `SELECT s.seat_label FROM bus_booking_seats AS s JOIN bus_bookings AS b ON b.id = s.booking_id

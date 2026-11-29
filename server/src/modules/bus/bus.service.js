@@ -54,12 +54,14 @@ export async function searchTrips({ from, to, date }) {
 export async function getTripWithSeats(id) {
   const trip = await repo.findTrip(pool, id);
   if (!trip) throw new AppError(404, 'BUS_TRIP_NOT_FOUND', 'No bus trip with this id');
-  const taken = await repo.takenSeats(pool, id);
+  const [taken, occupants] = await Promise.all([repo.takenSeats(pool, id), repo.seatOccupants(pool, id)]);
   return {
     ...toPublicTrip(trip),
     seatsLeft: trip.totalSeats - taken.size,
-    // Who sits where is never shown: only taken or free.
-    seats: trip.seatLabels.map((label) => ({ label, taken: taken.has(label) })),
+    // Free or taken; for a CONFIRMED place also the passenger's gender ('female' | 'male' | 'other'), so
+    // the map can show a woman or a man sleeping there. Never who: no name, age or account. A place that
+    // is only held shows as taken (occupant null).
+    seats: trip.seatLabels.map((label) => ({ label, taken: taken.has(label), occupant: occupants.get(label) ?? null })),
   };
 }
 

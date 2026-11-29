@@ -274,6 +274,15 @@ Every significant choice, the alternatives considered, and why. Newest at the bo
 | Category accent colours kept, but only on the icon tile, top bar and badge | one colour for everything | a quick recognition aid; the rest of the look is identical |
 | Building blocks as CSS classes; React components only where they remove repetition | a component for every button and card | lightweight; the existing pages already use these classes |
 
+## Who sleeps where on the seat map (2026-11-29)
+
+| Decision | Rejected | Why |
+|---|---|---|
+| Show the gender of a booked place (the user chose "yes") | all booked places alike | as on Indian bus apps: women can choose to sleep near women |
+| Gender only, never a name, age or account | more details | the least that serves the purpose |
+| Only CONFIRMED bookings | every taken place with passenger details | an unpaid hold may never happen; it must not reveal anything (mutation-tested) |
+| Woman and man differ by shape (hair) and colour, and are said in words | colour only | colour alone fails colour-blind people and screen readers |
+
 ## Sleeper buses and two decks (2026-11-29)
 
 | Decision | Rejected | Why |

@@ -286,3 +286,5 @@ All need a signed-in person and only ever touch **their own** travellers.
 | `DELETE /api/travellers/:id` | | `204` · `404 TRAVELLER_NOT_FOUND` (also for someone else's id: it doesn't exist for you) · `401` |
 
 **Bus layout (2026-11-29):** `POST /api/admin/bus/trips` also takes `berthType` ('seater' | 'sleeper') and `decks` (1 | 2); two decks label the places `L…` / `U…`; at most 90 places per bus (400). Trips and seat maps include `berthType` and `decks`. Details: [23 · Bus booking](23-bus-booking.md#sleeper-buses-and-two-decks-2026-11-29).
+
+**Bus seat map, who sleeps where (2026-11-29):** each seat of `GET /api/bus/trips/:id` has `occupant` ('female' | 'male' | 'other' | null): the passenger's gender for a CONFIRMED booking only; held places (even with details given) are `null`; never a name, age or account.
