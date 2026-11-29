@@ -274,6 +274,14 @@ Every significant choice, the alternatives considered, and why. Newest at the bo
 | Category accent colours kept, but only on the icon tile, top bar and badge | one colour for everything | a quick recognition aid; the rest of the look is identical |
 | Building blocks as CSS classes; React components only where they remove repetition | a component for every button and card | lightweight; the existing pages already use these classes |
 
+## My bookings (2026-11-29)
+
+| Decision | Rejected | Why |
+|---|---|---|
+| One list of cards for bus, train and events, in Upcoming / Past / Cancelled tabs | a section per type (the old page) | people think "what's coming up", not "which product"; the next step is on each card |
+| Event tickets count as upcoming while paid | split them by date | events have only a sale date in the data, no performance date: no honest way to call them "past" |
+| Tab counts only when above zero | always | three tabs with three counts didn't fit a 320px phone; an empty tab says so itself |
+
 ## The train passes the whole way (2026-11-29)
 
 | Decision | Rejected | Why |
