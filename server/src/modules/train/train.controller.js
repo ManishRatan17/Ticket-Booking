@@ -2,7 +2,7 @@
 import * as train from './train.service.js';
 
 export async function searchTrips(req, res) {
-  res.json({ trips: await train.searchTrips(req.validated.query) });
+  res.json(await train.searchTrips(req.validated.query)); // { trips, more }
 }
 
 export async function listRoutes(req, res) {

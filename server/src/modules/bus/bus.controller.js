@@ -2,8 +2,8 @@
 import * as bus from './bus.service.js';
 
 export async function searchTrips(req, res) {
-  const trips = await bus.searchTrips(req.validated.query);
-  res.json({ trips: trips.map(bus.toPublicTrip) });
+  const { trips, more } = await bus.searchTrips(req.validated.query);
+  res.json({ trips: trips.map(bus.toPublicTrip), more });
 }
 
 export async function listRoutes(req, res) {

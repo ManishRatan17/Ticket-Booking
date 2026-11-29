@@ -10,6 +10,7 @@ import { pool, withTransaction } from '../../../config/db.js';
 import { AppError } from '../../../lib/errors.js';
 import { isUniqueViolation } from '../../../lib/db-errors.js';
 import * as repo from '../train.repository.js';
+import { toPage } from '../../../lib/tripListing.js';
 import { newPnr } from '../train.payments.js';
 import { refundOnCancel, requestRefund } from '../../booking-payments/booking-payments.js';
 
@@ -17,7 +18,8 @@ export const name = 'local';
 export const HOLD_MINUTES = 10;
 const TIME_ZONE = 'Asia/Kolkata'; // "travel date" = a calendar day in India
 
-export const searchTrips = ({ from, to, date, classCode }) => repo.searchTrips(pool, { from, to, date, timeZone: TIME_ZONE, classCode });
+// → { trips, more } (lib/tripListing.js: any filter may be missing; at most 50 trips)
+export const searchTrips = async ({ from, to, date, classCode }) => toPage(await repo.searchTrips(pool, { from, to, date, timeZone: TIME_ZONE, classCode }));
 
 export const listRoutes = () => repo.listRoutes(pool);
 

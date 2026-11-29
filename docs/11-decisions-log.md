@@ -330,6 +330,16 @@ Every significant choice, the alternatives considered, and why. Newest at the bo
 |---|---|---|
 | Remove the picker AND the nine try-out themes, their switch, font and petals | hide the picker only | ~630 lines of CSS and a 51 KB font nobody could reach; one look is simpler to keep consistent (the history keeps them) |
 
+## Trips listed before any search (2026-11-30)
+
+| Decision | Rejected | Why |
+|---|---|---|
+| Every filter of `GET /api/{bus,train}/trips` optional | a separate `/trips/upcoming` endpoint | one endpoint, one set of rules and the same cards; "from Pune, any day" works too (agreed in the redesign plan, 2026-11-28) |
+| No date = the next 30 days, at most 50 trips, soonest first | everything upcoming | a page that loads fast and reads well; the user confirmed 30 / 50 |
+| `more: true` from fetching one extra row | a separate `count(*)` | one query; the page only needs "are there more?" to say "search to narrow it down" |
+| The answer became `{ trips, more }` (was `{ trips }`) | a header | plain JSON the client already reads; the old field is unchanged |
+| The filter SQL shared by both searches (`lib/tripListing.js`) | the same WHERE written twice | the rules (window, departed, cancelled) can't drift apart between buses and trains |
+
 ## Train names in the city search (2026-11-30)
 
 | Decision | Rejected | Why |

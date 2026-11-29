@@ -54,8 +54,10 @@ every step, in the same commit.** Details live in `docs/` — read only the doc 
   (B) splash with the app name on every full page load (portal, min ~1.2 s, max ~4 s, while /auth/me runs; tap/Escape skips).
   (C) signed out → login for every page but the auth pages (return to where they were going); signed in → the home page
   (its design is done in A); admins → admin area.
-  (D) Train/Bus pages list upcoming trips at once (from/to/date optional on GET /api/{bus,train}/trips: next 30 days,
-  soonest first, ≤ 50); Movies/Flights stay Coming soon (no backend: never invent data).
+  (D) Train/Bus pages list upcoming trips at once. Step 1 DONE (2026-11-30): from/to/date optional on GET /api/{bus,train}/trips
+  (server/src/lib/tripListing.js: TRIP_FILTERS_SQL shared, no date = next 30 days, ≤ 50 soonest first, answer { trips, more });
+  trip-listing.test.js. Step 2 NEXT: client "Upcoming" list grouped by day under the search (TripSearch.jsx, lib groupByDay
+  tested), e2e check. Movies/Flights stay Coming soon (no backend: never invent data).
   Already done on the way: Sketchbook theme (595b291; now just one of the try-out themes).
 - **Category animation (2026-11-28):** truly full screen (CategoryTransition + ComingSoon render into <body> via
   createPortal: the page's fade-in transform had boxed them into the 1080px column); 1.3 s min / 10 s max
@@ -72,7 +74,7 @@ every step, in the same commit.** Details live in `docs/` — read only the doc 
   fieldset min-inline-size 0, form-grid 1 col → 2 from 480, seats/swap 44 px on touch, ticket stamp wraps, badge 12 px).
   Responsive work COMPLETE. Rule for new CSS: mobile-first (min-width), tokens only, run check:responsive before committing.
 - Themes: REMOVED 2026-11-29 (Premium travel is the only look; see docs/08 "Themes (removed)").
-- Tests: **446 server + 109 client** + an end-to-end page run (14 checks; see docs/10), all passing, 0 skipped. Migrations up to **022** (dev DB migrated).
+- Tests: **452 server + 109 client** + an end-to-end page run (14 checks; see docs/10), all passing, 0 skipped. Migrations up to **022** (dev DB migrated).
 - **Backend features are complete.** Done, in order: auth (+Google), holds (Redis Lua), orders +
   payments (fake + Razorpay test mode), background jobs (BullMQ), waiting room, protection (rate
   limits, cap, Turnstile, honeypot), lucky draw, support inbox, bot strikes, admin side, load test

@@ -1,5 +1,6 @@
 // SQL for the bus module (tables: migration 016). Functions take a `client`: the pool, or a
 // transaction's connection.
+import { FETCH_LIMIT, TRIP_FILTERS_SQL } from '../../lib/tripListing.js';
 
 // A seat is TAKEN when it belongs to a confirmed booking, or to a hold that hasn't run out.
 // (A hold past its time is free even before it's marked expired: the next hold expires it.)
@@ -40,16 +41,15 @@ const SEATS_LEFT = `cardinality(t.seat_labels) - (
 
 // Trips from → to (any letter case) departing on `date`, as a calendar day in `timeZone`; only
 // trips that haven't left and aren't cancelled.
+// from / to / date may each be missing (lib/tripListing.js); one row more than shown, to know about "more".
 export async function searchTrips(client, { from, to, date, timeZone }) {
   const { rows } = await client.query(
     `SELECT t.*, ${SEATS_LEFT}
        FROM bus_trips AS t
-      WHERE lower(t.origin) = lower($1) AND lower(t.destination) = lower($2)
-        AND t.departs_at >= ($3::date)::timestamp AT TIME ZONE $4
-        AND t.departs_at <  ($3::date + 1)::timestamp AT TIME ZONE $4
-        AND t.departs_at > now() AND t.cancelled_at IS NULL
-      ORDER BY t.departs_at, t.id`,
-    [from, to, date, timeZone],
+      WHERE ${TRIP_FILTERS_SQL}
+      ORDER BY t.departs_at, t.id
+      LIMIT $5`,
+    [from ?? null, to ?? null, date ?? null, timeZone, FETCH_LIMIT],
   );
   return rows.map(toTrip);
 }

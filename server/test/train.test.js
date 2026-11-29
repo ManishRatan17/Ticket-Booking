@@ -181,7 +181,8 @@ test('RACE: 30 people want 1 berth each, 10 berths → exactly 10 get one, all d
   const crowd = await users(30);
   const results = await Promise.all(crowd.map((p) => hold(p, t.id, 'CC', 1)));
   assert.equal(results.filter((r) => r.status === 201).length, 10, JSON.stringify(results.map((r) => r.status)));
-  assert.ok(results.filter((r) => r.status !== 201).every((r) => r.body.error.code === 'NOT_ENOUGH_BERTHS'));
+  const losers = results.filter((r) => r.status !== 201).map((r) => `${r.status} ${r.body?.error?.code}`);
+  assert.ok(losers.every((l) => l === '409 NOT_ENOUGH_BERTHS'), JSON.stringify(losers));
   const berths = await activeBerths(t.id);
   assert.equal(berths.length, 10);
   assert.ok(berths.every((b) => b.n === 1), 'never one berth in two bookings');

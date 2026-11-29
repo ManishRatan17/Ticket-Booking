@@ -1,5 +1,6 @@
 // SQL for the train module (tables: migration 017). Functions take a `client`: the pool, or a
 // transaction's connection.
+import { FETCH_LIMIT, TRIP_FILTERS_SQL } from '../../lib/tripListing.js';
 
 // A berth is TAKEN when it belongs to a confirmed booking, or to a hold that hasn't run out.
 const TAKEN = `x.active AND (b.status = 'confirmed' OR (b.status = 'held' AND b.held_until > now()))`;
@@ -49,17 +50,16 @@ export async function insertTrip(client, t) {
 
 // Trips from → to (any letter case) on `date` (a calendar day in `timeZone`), not departed, not
 // cancelled; optionally only trips offering one class.
+// from / to / date may each be missing (lib/tripListing.js); one row more than shown, to know about "more".
 export async function searchTrips(client, { from, to, date, timeZone, classCode = null }) {
   const { rows } = await client.query(
     `SELECT t.*, ${CLASSES_JSON}
        FROM train_trips AS t
-      WHERE lower(t.origin) = lower($1) AND lower(t.destination) = lower($2)
-        AND t.departs_at >= ($3::date)::timestamp AT TIME ZONE $4
-        AND t.departs_at <  ($3::date + 1)::timestamp AT TIME ZONE $4
-        AND t.departs_at > now() AND t.cancelled_at IS NULL
-        AND ($5::text IS NULL OR EXISTS (SELECT 1 FROM train_trip_classes c2 WHERE c2.trip_id = t.id AND c2.class_code = $5::text))
-      ORDER BY t.departs_at, t.id`,
-    [from, to, date, timeZone, classCode],
+      WHERE ${TRIP_FILTERS_SQL}
+        AND ($6::text IS NULL OR EXISTS (SELECT 1 FROM train_trip_classes c2 WHERE c2.trip_id = t.id AND c2.class_code = $6::text))
+      ORDER BY t.departs_at, t.id
+      LIMIT $5`,
+    [from ?? null, to ?? null, date ?? null, timeZone, FETCH_LIMIT, classCode ?? null],
   );
   return rows.map(toTrip);
 }

@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { isPastTravelDate } from '../../lib/indiaDate.js';
 import { FARE_LIMITS_PAISE, maxFareMessage } from '../../lib/fareLimits.js';
+import { blankToUndefined } from '../../lib/tripListing.js';
 
 export const MAX_SEATS_PER_BOOKING = 6;
 const SEAT = /^[LU]?[1-9][0-9]?[A-F]$/; // [deck L/U on a two-deck bus] row 1–99 + column A–F, e.g. "7C", "U3A"
@@ -10,14 +11,16 @@ const city = z.string().trim().min(2, 'At least 2 characters').max(60);
 
 export const idParamsSchema = z.object({ id: z.coerce.number().int().positive() });
 
+// Every filter is optional (lib/tripListing.js): nothing = the upcoming trips of the next 30 days.
+const optional = (schema) => z.preprocess(blankToUndefined, schema.optional());
 export const searchQuerySchema = z
   .object({
-    from: city,
-    to: city,
-    date: z.iso.date('Use YYYY-MM-DD'),
+    from: optional(city),
+    to: optional(city),
+    date: optional(z.iso.date('Use YYYY-MM-DD')),
   })
-  .refine((q) => q.from.toLowerCase() !== q.to.toLowerCase(), { message: 'From and to must differ', path: ['to'] })
-  .refine((q) => !isPastTravelDate(q.date), { message: 'Choose today or a later date', path: ['date'] });
+  .refine((q) => !q.from || !q.to || q.from.toLowerCase() !== q.to.toLowerCase(), { message: 'From and to must differ', path: ['to'] })
+  .refine((q) => !q.date || !isPastTravelDate(q.date), { message: 'Choose today or a later date', path: ['date'] });
 
 export const holdBodySchema = z.object({
   seats: z

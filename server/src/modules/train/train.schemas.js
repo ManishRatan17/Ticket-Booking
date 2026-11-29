@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { isPastTravelDate } from '../../lib/indiaDate.js';
 import { FARE_LIMITS_PAISE, maxFareMessage } from '../../lib/fareLimits.js';
+import { blankToUndefined } from '../../lib/tripListing.js';
 
 export const CLASS_CODES = ['1A', '2A', '3A', 'SL', 'CC', '2S'];
 export const MAX_TRAVELLERS = 6; // per booking, as on Indian Railways
@@ -10,10 +11,12 @@ const classCode = z.enum(CLASS_CODES);
 
 export const idParamsSchema = z.object({ id: z.coerce.number().int().positive() });
 
+// Every filter is optional (lib/tripListing.js): nothing = the upcoming trains of the next 30 days.
+const optional = (schema) => z.preprocess(blankToUndefined, schema.optional());
 export const searchQuerySchema = z
-  .object({ from: city, to: city, date: z.iso.date('Use YYYY-MM-DD'), classCode: classCode.optional() })
-  .refine((q) => q.from.toLowerCase() !== q.to.toLowerCase(), { message: 'From and to must differ', path: ['to'] })
-  .refine((q) => !isPastTravelDate(q.date), { message: 'Choose today or a later date', path: ['date'] }); // no journeys in the past
+  .object({ from: optional(city), to: optional(city), date: optional(z.iso.date('Use YYYY-MM-DD')), classCode: optional(classCode) })
+  .refine((q) => !q.from || !q.to || q.from.toLowerCase() !== q.to.toLowerCase(), { message: 'From and to must differ', path: ['to'] })
+  .refine((q) => !q.date || !isPastTravelDate(q.date), { message: 'Choose today or a later date', path: ['date'] }); // no journeys in the past
 
 // The server allocates the berths: you choose the class and how many travellers.
 export const holdBodySchema = z.object({

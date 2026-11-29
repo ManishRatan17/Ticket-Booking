@@ -253,7 +253,8 @@ test('RACE: 25 people grab the SAME seat at once → exactly one gets it', async
   const results = await Promise.all(people.map((p) => hold(p, t.id, ['1A'])));
   const codes = results.map((r) => r.status);
   assert.equal(codes.filter((c) => c === 201).length, 1, JSON.stringify(codes));
-  assert.ok(results.filter((r) => r.status !== 201).every((r) => r.body.error.code === 'SEATS_TAKEN'));
+  const losers = results.filter((r) => r.status !== 201).map((r) => `${r.status} ${r.body?.error?.code}`);
+  assert.ok(losers.every((l) => l === '409 SEATS_TAKEN'), JSON.stringify(losers));
   assert.deepEqual(await activeSeats(t.id), [{ seat_label: '1A', n: 1 }]);
 });
 

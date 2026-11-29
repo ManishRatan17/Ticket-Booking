@@ -11,6 +11,7 @@ import { pool, withTransaction } from '../../config/db.js';
 import { AppError } from '../../lib/errors.js';
 import { isUniqueViolation } from '../../lib/db-errors.js';
 import * as repo from './bus.repository.js';
+import { toPage } from '../../lib/tripListing.js';
 import { refundOnCancel, requestRefund } from '../booking-payments/booking-payments.js';
 
 export const HOLD_MINUTES = 10;
@@ -47,8 +48,9 @@ export function toPublicBooking(b) {
 
 // ---------- trips ----------
 
+// → { trips, more } (lib/tripListing.js: any filter may be missing; at most 50 trips)
 export async function searchTrips({ from, to, date }) {
-  return repo.searchTrips(pool, { from, to, date, timeZone: TIME_ZONE });
+  return toPage(await repo.searchTrips(pool, { from, to, date, timeZone: TIME_ZONE }));
 }
 
 export async function getTripWithSeats(id) {
