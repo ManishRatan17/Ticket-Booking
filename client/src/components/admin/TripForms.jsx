@@ -6,6 +6,7 @@ import { Alert } from '../Alert.jsx'
 import { FormField } from '../FormField.jsx'
 import { errorMessage, fieldErrors } from '../../lib/errorMessages.js'
 import { CLASS_NAMES, nowForDateTimeInput } from '../../lib/booking.js'
+import { fareHint, maxFareRupees } from '../../lib/fareLimits.js'
 
 const busApi = adminTrips('bus')
 const trainApi = adminTrips('train')
@@ -68,7 +69,7 @@ export function BusTripForm({ onCreated }) {
         <FormField id="bus-to" label="To" value={form.to} onChange={set('to')} error={errors.to} />
         <FormField id="bus-departs" label="Departs" type="datetime-local" min={nowForDateTimeInput()} value={form.departsAt} onChange={set('departsAt')} error={errors.departsAt} />
         <FormField id="bus-arrives" label="Arrives" type="datetime-local" min={form.departsAt || nowForDateTimeInput()} value={form.arrivesAt} onChange={set('arrivesAt')} error={errors.arrivesAt} />
-        <FormField id="bus-fare" label="Fare per seat (₹)" type="number" min="0" step="0.01" value={form.fare} onChange={set('fare')} error={errors.farePaise} />
+        <FormField id="bus-fare" label="Fare per seat (₹)" type="number" min="0" max={maxFareRupees('bus')} step="0.01" hint={fareHint('bus')} value={form.fare} onChange={set('fare')} error={errors.farePaise} />
         <FormField id="bus-rows" label="Rows" type="number" min="1" max="15" value={form.rows} onChange={set('rows')} error={errors.rows} />
         <FormField id="bus-columns" label="Seat columns" hint="Letters A–F, e.g. ABCD = 2 + 2 (sleepers are often ABC = 2 + 1)" value={form.seatColumns} onChange={set('seatColumns')} error={errors.seatColumns} />
         <div className="field">
@@ -151,17 +152,19 @@ export function TrainTripForm({ onCreated }) {
       </div>
       <fieldset className="class-picker">
         <legend>Classes (fare ₹ · coaches · berths per coach)</legend>
+        <p className="field-hint">Fares: {fareHint('train').toLowerCase()} per berth, in every class.</p>
         {Object.entries(classes).map(([code, c]) => (
           <div key={code} className="class-picker__row">
             <label>
               <input type="checkbox" checked={c.on} onChange={setClass(code, 'on')} /> <strong>{code}</strong> <span className="muted">{CLASS_NAMES[code]}</span>
             </label>
-            <input aria-label={`${code} fare`} type="number" min="0" value={c.fare} onChange={setClass(code, 'fare')} disabled={!c.on} />
+            <input aria-label={`${code} fare`} type="number" min="0" max={maxFareRupees('train')} value={c.fare} onChange={setClass(code, 'fare')} disabled={!c.on} />
             <input aria-label={`${code} coaches`} type="number" min="1" max="24" value={c.coaches} onChange={setClass(code, 'coaches')} disabled={!c.on} />
             <input aria-label={`${code} berths per coach`} type="number" min="1" max="80" value={c.berths} onChange={setClass(code, 'berths')} disabled={!c.on} />
           </div>
         ))}
         {errors.classes && <p className="field-error">{errors.classes}</p>}
+        {errors.farePaise && <p className="field-error">{errors.farePaise}</p>}
       </fieldset>
       <button type="submit" className="button" disabled={busy}>
         {busy ? 'Adding…' : 'Add train'}

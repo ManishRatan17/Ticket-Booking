@@ -8,6 +8,7 @@ import { Alert } from '../components/Alert.jsx'
 import { FormField } from '../components/FormField.jsx'
 import { EVENT_STATUS_TEXT } from '../lib/eventStatus.js'
 import { errorMessage, fieldErrors } from '../lib/errorMessages.js'
+import { fareHint, maxFareRupees } from '../lib/fareLimits.js'
 import { formatDate, formatMoney } from '../lib/format.js'
 
 // A Date → the value an <input type="datetime-local"> shows (local time, no zone).
@@ -198,7 +199,7 @@ export function AdminEventPage() {
           )}
           <form onSubmit={handleSubmit} noValidate>
             <FormField id="name" label="Name" value={form.name} onChange={update('name')} error={errors.name} />
-            <FormField id="price" label="Price per ticket (₹)" type="number" min="0" step="0.01" value={form.price} onChange={update('price')} error={errors.pricePaise} disabled={started} />
+            <FormField id="price" label="Price per ticket (₹)" type="number" min="0" max={maxFareRupees('event')} step="0.01" hint={fareHint('event')} value={form.price} onChange={update('price')} error={errors.pricePaise} disabled={started} />
             <FormField id="saleStartsAt" label="Sale starts" type="datetime-local" value={form.saleStartsAt} onChange={update('saleStartsAt')} error={errors.saleStartsAt} disabled={started} />
             <FormField
               id="admissionPerSecond"

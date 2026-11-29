@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { MAX_TICKETS_PER_HOLD } from '../reservation/holds.js';
+import { FARE_LIMITS_PAISE, maxFareMessage } from '../../lib/fareLimits.js';
 
 export const createEventSchema = z
   .object({
@@ -8,8 +9,8 @@ export const createEventSchema = z
     // Any moment is allowed — even the past, so a demo event can be on sale immediately.
     // z.coerce.date() turns "2026-12-01T18:00:00Z" into a Date and rejects nonsense.
     saleStartsAt: z.coerce.date(),
-    // Whole paise (₹1 = 100 paise). 0 = free. Max ₹1,00,000 per ticket.
-    pricePaise: z.number().int().min(0).max(10_000_000).default(0),
+    // Whole paise (₹1 = 100 paise). 0 = free. Max ₹1,00,000 per ticket (lib/fareLimits.js).
+    pricePaise: z.number().int().min(0).max(FARE_LIMITS_PAISE.event, maxFareMessage('event')).default(0),
     // Waiting room: let this many people in per second. null/absent = no waiting room.
     admissionPerSecond: z.number().int().min(1).max(10_000).nullable().default(null),
     // …and its lobby opens this many minutes before the sale (1 minute to 24 hours).
@@ -31,7 +32,7 @@ export const createEventSchema = z
 export const updateEventSchema = z
   .object({
     name: z.string().trim().min(3, 'Use at least 3 characters').max(120, 'Use at most 120 characters'),
-    pricePaise: z.number().int().min(0).max(10_000_000),
+    pricePaise: z.number().int().min(0).max(FARE_LIMITS_PAISE.event, maxFareMessage('event')),
     saleStartsAt: z.coerce.date(),
     admissionPerSecond: z.number().int().min(1).max(10_000).nullable(),
     lobbyMinutes: z.number().int().min(1).max(1440),

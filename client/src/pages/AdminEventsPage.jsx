@@ -5,6 +5,7 @@ import { AdminEventsTable } from '../components/AdminEventsTable.jsx'
 import { Alert } from '../components/Alert.jsx'
 import { FormField } from '../components/FormField.jsx'
 import { errorMessage, fieldErrors } from '../lib/errorMessages.js'
+import { fareHint, maxFareRupees } from '../lib/fareLimits.js'
 
 const EMPTY_FORM = { name: '', totalTickets: '100', price: '499', admissionPerSecond: '', lobbyMinutes: '15', lotteryPercent: '0', lotteryDrawMinutes: '30', lotteryPerWinner: '2', saleStartsAt: '' }
 
@@ -103,7 +104,9 @@ export function AdminEventsPage() {
           label="Price per ticket (₹)"
           type="number"
           min="0"
+          max={maxFareRupees('event')}
           step="0.01"
+          hint={fareHint('event')}
           value={form.price}
           onChange={update('price')}
           error={errors.pricePaise}

@@ -18,6 +18,7 @@ The database structure lives in numbered SQL files in [server/migrations/](../se
 | `002_auth.sql` | users get `role`, `password_changed_at`, lowercase-email check; new `sessions`, `refresh_tokens`, `password_reset_tokens` |
 | `003_google_login.sql` | `password_hash` becomes optional; users get `email_verified_at`; new `user_identities`; new revoke reason `account_linked` |
 | `005_waiting_room.sql` | events get `admission_per_second` (NULL = no waiting room) |
+| `022_fare_limits.sql` | the highest fare per ticket as database rules: `events.price_paise ≤ 10,000,000` (₹1,00,000), `bus_trips.fare_paise` and `train_trip_classes.fare_paise ≤ 1,000,000` (₹10,000) |
 | `021_trip_cancellation.sql` | `bus_trips` and `train_trips` get `cancel_reason` (≤ 500 characters; `cancelled_at` already existed); new refund reason `trip_cancelled` |
 | `018_booking_payments.sql` | bus and train bookings get `passengers_at`, `payment_provider`, `provider_order_id` (UNIQUE), `payment_id` (UNIQUE), `paid_at`; `refunds.order_id` becomes optional, with `booking_kind` + `booking_id` (exactly one target: CHECK); new refund reasons `booking_cancelled`, `seats_unavailable`, `booking_not_payable` |
 | `017_train.sql` | train booking ([24](24-train-booking.md)): `train_trips`, `train_trip_classes` (fare + berths per class), `train_bookings` (UNIQUE user + key, `pnr` UNIQUE, one held per trip and person), `train_booking_berths` (**unique (trip, berth) over active berths**) |
@@ -180,6 +181,18 @@ Redis runs with `--appendonly yes` (every write logged to disk), which reduces b
 | `age` | INTEGER 1–120 | |
 | `gender` | TEXT female / male / other | |
 | `created_at`, `last_used_at` | TIMESTAMPTZ | the list is most recently used first; at most 20 kept per person (the least recently used go) |
+
+## Fare limits (migration 022, 2026-11-30)
+
+The highest fare one ticket may have. One list, [server/src/lib/fareLimits.js](../server/src/lib/fareLimits.js), used by the API's checks; the same numbers are CHECK rules in the database, so no script or hand-written UPDATE can store more (error `23514`). A test compares the rules with the list.
+
+| Kind | Most per ticket | In the database |
+|---|---|---|
+| Event | ₹1,00,000 | `events_price_paise_max` |
+| Flight | ₹50,000 | (no table yet: flights can't be booked) |
+| Movie | ₹10,000 | (no table yet) |
+| Train (every class) | ₹10,000 per berth | `train_trip_classes_fare_paise_max` |
+| Bus | ₹10,000 per seat | `bus_trips_fare_paise_max` |
 
 ## Cancelling a trip (migration 021, 2026-11-30)
 

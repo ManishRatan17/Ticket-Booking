@@ -2555,8 +2555,14 @@ textarea {
   gap: var(--space-4);
   margin-bottom: var(--space-5);
 }
+/* a flex item is at least as wide as its longest word: let a long place name wrap instead (320px) */
+.console-page__header > * {
+  min-width: 0;
+  max-width: 100%;
+}
 .console-page__header h1 {
   margin: 0;
+  overflow-wrap: anywhere;
 }
 .console-page__header p {
   margin: 4px 0 0;
@@ -3985,6 +3991,14 @@ button:not([class]):disabled {
 .trip-table__name {
   display: block;
   font-weight: 700;
+}
+/* (after the general touch block, so it lives here) a finger-sized link to the trip */
+@media (pointer: coarse) {
+  .trip-table__name {
+    display: flex;
+    align-items: center;
+    min-height: var(--tap-target);
+  }
 }
 .trip-table td .muted {
   display: block;

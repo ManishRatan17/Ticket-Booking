@@ -1,6 +1,7 @@
 // Validation for the train module.
 import { z } from 'zod';
 import { isPastTravelDate } from '../../lib/indiaDate.js';
+import { FARE_LIMITS_PAISE, maxFareMessage } from '../../lib/fareLimits.js';
 
 export const CLASS_CODES = ['1A', '2A', '3A', 'SL', 'CC', '2S'];
 export const MAX_TRAVELLERS = 6; // per booking, as on Indian Railways
@@ -52,7 +53,7 @@ export const createTripSchema = z
       .array(
         z.object({
           code: classCode,
-          farePaise: z.number().int().min(0).max(5_000_000),
+          farePaise: z.number().int().min(0).max(FARE_LIMITS_PAISE.train, maxFareMessage('train')),
           coaches: z.number().int().min(1).max(24),
           berthsPerCoach: z.number().int().min(1).max(80),
         }),

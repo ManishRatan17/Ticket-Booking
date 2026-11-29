@@ -330,6 +330,8 @@ try {
         ['admin-event', `/admin/events/${eventId}`],
         ['admin-bus', '/admin/bus'],
         ['admin-train', '/admin/train'],
+        ['admin-bus-add', '/admin/bus?add=1'], // the add forms (with the fare limit hints)
+        ['admin-train-add', '/admin/train?add=1'],
         ['admin-bus-trip', `/admin/bus/trips/${t2.body.trip.id}`],
         ['admin-train-trip', `/admin/train/trips/${train.body.trip.id}`],
         ['admin-support', '/admin/support'],

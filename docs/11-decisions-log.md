@@ -330,6 +330,15 @@ Every significant choice, the alternatives considered, and why. Newest at the bo
 |---|---|---|
 | Remove the picker AND the nine try-out themes, their switch, font and petals | hide the picker only | ~630 lines of CSS and a 51 KB font nobody could reach; one look is simpler to keep consistent (the history keeps them) |
 
+## Fare limits (2026-11-30)
+
+| Decision | Rejected | Why |
+|---|---|---|
+| One list of limits (`server/src/lib/fareLimits.js`) used by every schema | a number written in each schema | the user's rule is one table (event ₹1,00,000, flight ₹50,000, movie/train/bus ₹10,000); one place to change it |
+| Also CHECK rules in the database (migration 022), with a test that they equal the list | the API's checks only | a script or a hand-written UPDATE can't store a bigger fare; the test stops the two drifting apart |
+| Flight and movie limits written down now | wait until they are built | they're the user's numbers; the list is ready when those bookings exist (no tables yet, so no database rule) |
+| The client keeps a copy for its hints, compared with the server's by a test | an API endpoint for the limits | numbers that change almost never: a copy + a test is simpler than another request |
+
 ## Admin trip management (2026-11-30)
 
 | Decision | Rejected | Why |

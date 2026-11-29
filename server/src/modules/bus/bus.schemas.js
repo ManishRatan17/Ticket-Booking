@@ -1,6 +1,7 @@
 // Validation for the bus module: what every request must look like before it reaches the service.
 import { z } from 'zod';
 import { isPastTravelDate } from '../../lib/indiaDate.js';
+import { FARE_LIMITS_PAISE, maxFareMessage } from '../../lib/fareLimits.js';
 
 export const MAX_SEATS_PER_BOOKING = 6;
 const SEAT = /^[LU]?[1-9][0-9]?[A-F]$/; // [deck L/U on a two-deck bus] row 1–99 + column A–F, e.g. "7C", "U3A"
@@ -54,7 +55,7 @@ export const createTripSchema = z
     to: city,
     departsAt: z.iso.datetime({ offset: true }),
     arrivesAt: z.iso.datetime({ offset: true }),
-    farePaise: z.number().int().min(0).max(1_000_000),
+    farePaise: z.number().int().min(0).max(FARE_LIMITS_PAISE.bus, maxFareMessage('bus')),
     rows: z.number().int().min(1).max(15),
     seatColumns: z
       .string()

@@ -17,6 +17,10 @@ every step, in the same commit.** Details live in `docs/` — read only the doc 
   (3) seat map DONE (user said YES to gender): seat map `occupant` = gender for CONFIRMED places only (repo seatOccupants);
   components/booking/SeatIcon.jsx (bed, sleeper + zzz, woman/man by shape + colour), lib/seatMap.js words. ALL project.txt
   items done. "Ask for more tickets" already existed (event page → support).
+  (7, added later to project.txt) fare limits DONE (2026-11-30, option B): server/src/lib/fareLimits.js FARE_LIMITS_PAISE
+  (event ₹1,00,000 · flight ₹50,000 · movie/train/bus ₹10,000) used by the events/bus/train schemas (train was ₹50,000);
+  migration 022 = the same numbers as DB CHECKs (fare-limits.test.js compares); client copy lib/fareLimits.js (test
+  imports the server file) → "Up to ₹…" hints + max on every fare box.
 - **Admin console (2026-11-29), agreed plan:** (1) DONE: customers' bar = Home · Events · My bookings (no Trains/Buses);
   admins get AdminConsole (Layout.jsx: dark sidebar = ADMIN_SECTIONS in lib/navigation.js, top bar + account menu,
   no navbar/footer/picker); adminCanOpen() → any non-/admin, non-/account address redirects to /admin (Overview,
@@ -63,7 +67,7 @@ every step, in the same commit.** Details live in `docs/` — read only the doc 
   fieldset min-inline-size 0, form-grid 1 col → 2 from 480, seats/swap 44 px on touch, ticket stamp wraps, badge 12 px).
   Responsive work COMPLETE. Rule for new CSS: mobile-first (min-width), tokens only, run check:responsive before committing.
 - Themes: REMOVED 2026-11-29 (Premium travel is the only look; see docs/08 "Themes (removed)").
-- Tests: **439 server + 100 client** + an end-to-end page run (14 checks; see docs/10), all passing, 0 skipped. Migrations up to **021** (dev DB migrated).
+- Tests: **445 server + 102 client** + an end-to-end page run (14 checks; see docs/10), all passing, 0 skipped. Migrations up to **022** (dev DB migrated).
 - **Backend features are complete.** Done, in order: auth (+Google), holds (Redis Lua), orders +
   payments (fake + Razorpay test mode), background jobs (BullMQ), waiting room, protection (rate
   limits, cap, Turnstile, honeypot), lucky draw, support inbox, bot strikes, admin side, load test
@@ -150,7 +154,7 @@ The user usually runs the app in a window titled "TicketBooking - npm run dev". 
 - `server/src/modules/` — auth, events (+ `events.cancel.js`), reservation (Redis Lua holds/stock),
   orders, payments (fake, razorpay, refunds), waiting-room, lottery, support, moderation, admin.
 - `server/src/jobs/` — BullMQ queue, processors, housekeeping. `server/src/lib/` — audit, mailer, rate limits, shortCache.
-- `server/migrations/001–021` · `server/test/` (one file per feature) · `server/test-support/` (fakes, helpers).
+- `server/migrations/001–022` · `server/test/` (one file per feature) · `server/test-support/` (fakes, helpers).
 - `client/src/` — pages, api, components, hooks, lib (error texts, statuses). React 19 + Vite.
 - `e2e/` — browser checks in headless Chrome (lib/browser.mjs = a tiny DevTools-protocol driver; run-test-stack.ps1
   starts/stops the :5099/:5199 test stack; responsive.mjs). Output in e2e/.out/ (git-ignored).
