@@ -7,7 +7,8 @@ import { listEvents } from '../api/events.js'
 import { Alert } from '../components/Alert.jsx'
 import { errorMessage, fieldErrors } from '../lib/errorMessages.js'
 import { timeAgo } from '../lib/format.js'
-import { KIND_TEXT, STATUS_TEXT } from '../lib/supportText.js'
+import { requestState, requestTitle, sortRequests } from '../lib/supportRequests.js'
+import { Icon } from '../components/Icon.jsx'
 import { useAuth } from '../auth/useAuth.js'
 
 export function SupportPage() {
@@ -74,79 +75,112 @@ export function SupportPage() {
     }
   }
 
+  const sorted = requests ? sortRequests(requests) : null
+
   return (
-    <section>
-      <h1>Help &amp; requests</h1>
+    <section className="help-page">
+      <header className="page-header">
+        <div>
+          <h1>Help &amp; requests</h1>
+          <p>Ask the organisers, and follow every conversation here.</p>
+        </div>
+      </header>
       <Alert>{error}</Alert>
 
-      <h2>Ask the organisers</h2>
-      <form onSubmit={handleSubmit} noValidate>
-        <div className="field">
-          <label htmlFor="kind">What is it about?</label>
-          <select id="kind" value={form.kind} onChange={update('kind')}>
-            <option value="more_tickets">I'd like to buy more tickets than the limit</option>
-            <option value="question">A question</option>
-            {(restricted || form.kind === 'appeal') && <option value="appeal">Appeal: my account was restricted by mistake</option>}
-          </select>
-        </div>
-        {form.kind !== 'appeal' && (
-        <div className="field">
-          <label htmlFor="eventId">Event{form.kind === 'question' && ' (optional)'}</label>
-          <select id="eventId" value={form.eventId} onChange={update('eventId')}>
-            <option value="">{form.kind === 'more_tickets' ? 'Choose an event…' : 'No particular event'}</option>
-            {events.map((e) => (
-              <option key={e.id} value={e.id}>
-                {e.name}
-              </option>
-            ))}
-          </select>
-          {errors.eventId && <p className="field-error">{errors.eventId}</p>}
-        </div>
-        )}
-        {form.kind === 'more_tickets' && (
-          <div className="field">
-            <label htmlFor="extraTickets">How many more (on top of the normal 4)?</label>
-            <select id="extraTickets" value={form.extraTickets} onChange={update('extraTickets')}>
-              {[1, 2, 3, 4].map((n) => (
-                <option key={n} value={n}>
-                  {n}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
-        <div className="field">
-          <label htmlFor="message">Message</label>
-          <textarea id="message" rows={4} maxLength={2000} value={form.message} onChange={update('message')} />
-          {errors.message && <p className="field-error">{errors.message}</p>}
-          <p className="field-hint">
-            {form.kind === 'appeal'
-              ? 'Tell us what happened (for example: several people booking from one account, or a browser extension).'
-              : 'For more tickets, tell us why (for example: a family of 6).'}
-          </p>
-        </div>
-        <button type="submit" disabled={busy}>
-          {busy ? 'Sending…' : 'Send'}
-        </button>
-      </form>
+      <div className="help-page__grid">
+        <section className="help-page__requests" aria-labelledby="my-requests">
+          <h2 id="my-requests">My requests</h2>
+          {sorted === null && !error && <p className="muted">Loading…</p>}
+          {sorted?.length === 0 && (
+            <div className="empty-state">
+              <p>You haven't asked anything yet.</p>
+              <p className="muted">Your questions and requests, with the organisers' answers, will be kept here.</p>
+            </div>
+          )}
+          {sorted?.length > 0 && (
+            <ul className="request-cards">
+              {sorted.map((r) => {
+                const state = requestState(r)
+                return (
+                  <li key={r.id} className={`request-card${state.yourTurn ? ' request-card--your-turn' : ''}`}>
+                    <div className="request-card__top">
+                      <span className={`pill pill--${state.tone}`}>{state.text}</span>
+                      <span className="muted">{timeAgo(r.lastMessageAt ?? r.updatedAt)}</span>
+                    </div>
+                    <h3 className="request-card__title">
+                      <Link to={`/support/${r.id}`}>{requestTitle(r)}</Link>
+                    </h3>
+                    {r.lastMessage && (
+                      <p className="request-card__last">
+                        <strong>{r.lastMessage.fromAdmin ? 'Organisers' : 'You'}:</strong> {r.lastMessage.text}
+                      </p>
+                    )}
+                    <p className="request-card__meta">
+                      <Icon name="chat" />
+                      {r.messageCount} {r.messageCount === 1 ? 'message' : 'messages'} · request #{r.id}
+                    </p>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </section>
 
-      <h2>My requests</h2>
-      {requests === null && !error && <p className="muted">Loading…</p>}
-      {requests?.length === 0 && <p className="muted">You haven't asked anything yet.</p>}
-      {requests?.length > 0 && (
-        <ul>
-          {requests.map((r) => (
-            <li key={r.id}>
-              <Link to={`/support/${r.id}`}>
-                {KIND_TEXT[r.kind]}
-                {r.eventName && ` — ${r.eventName}`}
-                {r.kind === 'more_tickets' && ` (+${r.extraTickets})`}
-              </Link>{' '}
-              · <strong>{STATUS_TEXT[r.status]}</strong> · <span className="muted">{timeAgo(r.updatedAt)}</span>
-            </li>
-          ))}
-        </ul>
-      )}
+        <section className="help-page__ask panel" aria-labelledby="ask-title">
+          <h2 id="ask-title">Ask the organisers</h2>
+          <form className="help-form" onSubmit={handleSubmit} noValidate>
+            <div className="field">
+              <label htmlFor="kind">What is it about?</label>
+              <select id="kind" value={form.kind} onChange={update('kind')}>
+                <option value="more_tickets">I'd like to buy more tickets than the limit</option>
+                <option value="question">A question</option>
+                {(restricted || form.kind === 'appeal') && <option value="appeal">Appeal: my account was restricted by mistake</option>}
+              </select>
+            </div>
+            {form.kind !== 'appeal' && (
+            <div className="field">
+              <label htmlFor="eventId">Event{form.kind === 'question' && ' (optional)'}</label>
+              <select id="eventId" value={form.eventId} onChange={update('eventId')}>
+                <option value="">{form.kind === 'more_tickets' ? 'Choose an event…' : 'No particular event'}</option>
+                {events.map((e) => (
+                  <option key={e.id} value={e.id}>
+                    {e.name}
+                  </option>
+                ))}
+              </select>
+              {errors.eventId && <p className="field-error">{errors.eventId}</p>}
+            </div>
+            )}
+            {form.kind === 'more_tickets' && (
+              <div className="field">
+                <label htmlFor="extraTickets">How many more (on top of the normal 4)?</label>
+                <select id="extraTickets" value={form.extraTickets} onChange={update('extraTickets')}>
+                  {[1, 2, 3, 4].map((n) => (
+                    <option key={n} value={n}>
+                      {n}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+            <div className="field">
+              <label htmlFor="message">Message</label>
+              <textarea id="message" rows={4} maxLength={2000} value={form.message} onChange={update('message')} />
+              {errors.message && <p className="field-error">{errors.message}</p>}
+              <p className="field-hint">
+                {form.kind === 'appeal'
+                  ? 'Tell us what happened (for example: several people booking from one account, or a browser extension).'
+                  : form.kind === 'more_tickets'
+                  ? 'Tell us why (for example: a family of 6).'
+                  : 'Ask anything: tickets, trips, payments or refunds.'}
+              </p>
+            </div>
+            <button type="submit" disabled={busy}>
+              {busy ? 'Sending…' : 'Send'}
+            </button>
+          </form>
+        </section>
+      </div>
     </section>
   )
 }

@@ -94,6 +94,23 @@ test('ask for more tickets → 201: open, with the first message; the person nev
   assert.equal((await api('GET', '/api/support/requests', { as: ann })).body.requests.length, 1);
 });
 
+test('my requests list shows each request\'s latest message (shortened) and who sent it; the organisers\' reply shows up', async () => {
+  const [ann] = await users(1);
+  const long = `My family of six wants to come. ${'We are flexible about seats. '.repeat(10)}`;
+  const created = (await api('POST', '/api/support/requests', { as: ann, body: { kind: 'question', message: long } })).body.request;
+  let mine = (await api('GET', '/api/support/requests', { as: ann })).body.requests.find((r) => r.id === created.id);
+  assert.equal(mine.messageCount, 1);
+  assert.equal(mine.lastMessage.fromAdmin, false);
+  assert.equal(mine.lastMessage.text.length, 160, 'shortened to 160 characters');
+  assert.ok(mine.lastMessage.text.endsWith('…') && long.startsWith(mine.lastMessage.text.slice(0, -1)));
+  assert.equal(mine.awaitingReply, true);
+
+  await api('POST', `/api/admin/support/${created.id}/messages`, { as: admin, body: { body: 'Doors open at 7. See you there!' } });
+  mine = (await api('GET', '/api/support/requests', { as: ann })).body.requests.find((r) => r.id === created.id);
+  assert.deepEqual([mine.messageCount, mine.lastMessage.fromAdmin, mine.lastMessage.text, mine.awaitingReply], [2, true, 'Doors open at 7. See you there!', false]);
+  assert.equal(mine.userEmail, undefined, 'still no emails in the person\'s view');
+});
+
 test('validation: more tickets needs an event and 1–4 extra; messages 1–2,000 characters; unknown event → 404', async () => {
   const e = await event();
   const [ann] = await users(1);

@@ -274,6 +274,13 @@ Every significant choice, the alternatives considered, and why. Newest at the bo
 | Category accent colours kept, but only on the icon tile, top bar and badge | one colour for everything | a quick recognition aid; the rest of the look is identical |
 | Building blocks as CSS classes; React components only where they remove repetition | a component for every button and card | lightweight; the existing pages already use these classes |
 
+## Help & requests (2026-11-29)
+
+| Decision | Rejected | Why |
+|---|---|---|
+| The list endpoint carries each request's latest message (shortened) and the message count | load every conversation | one request for the whole page; the conversation page still has the full text |
+| Status in words that say whose turn it is | the raw status ("open") | "The organisers replied" tells the person to act; "open" doesn't |
+
 ## My bookings (2026-11-29)
 
 | Decision | Rejected | Why |

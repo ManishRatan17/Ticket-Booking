@@ -4,7 +4,11 @@ const REQUEST_SELECT = `
   SELECT r.id, r.user_id, u.email AS user_email, r.kind, r.event_id, e.name AS event_name, r.extra_tickets,
          r.status, r.decided_at, r.created_at, r.updated_at,
          (SELECT max(m.created_at) FROM support_messages AS m WHERE m.request_id = r.id) AS last_message_at,
-         (SELECT m.from_admin FROM support_messages AS m WHERE m.request_id = r.id ORDER BY m.id DESC LIMIT 1) AS last_from_admin
+         (SELECT m.from_admin FROM support_messages AS m WHERE m.request_id = r.id ORDER BY m.id DESC LIMIT 1) AS last_from_admin,
+         -- the latest message, shortened for the list (the conversation page shows it in full)
+         (SELECT CASE WHEN char_length(m.body) > 160 THEN left(m.body, 159) || '…' ELSE m.body END
+            FROM support_messages AS m WHERE m.request_id = r.id ORDER BY m.id DESC LIMIT 1) AS last_message,
+         (SELECT count(*) FROM support_messages AS m WHERE m.request_id = r.id)::int AS message_count
     FROM support_requests AS r
     JOIN users AS u ON u.id = r.user_id
     LEFT JOIN events AS e ON e.id = r.event_id`;
@@ -23,6 +27,8 @@ function toRequest(row) {
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     lastMessageAt: row.last_message_at,
+    lastMessage: row.last_message === null ? null : { text: row.last_message, fromAdmin: row.last_from_admin === true, at: row.last_message_at },
+    messageCount: row.message_count ?? 0,
     awaitingReply: row.status === 'open' && row.last_from_admin === false, // the person spoke last
   };
 }

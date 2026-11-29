@@ -10,7 +10,8 @@ every step, in the same commit.** Details live in `docs/` — read only the doc 
   DONE (categories.js pass {passStartMs 350, passMs 2000}; transitionRun passEnded() from the train's animationiteration
   event + safety timer; CSS gap at the START of each pass; check:fullscreen asserts the train is off screen when the
   page opens). (1) My bookings DONE (lib/myBookings.js groupBookings → tabs; OrdersPage cards; TripBookingsList deleted).
-  NEXT (5) Help & requests list; (4) saved
+  (5) Help & requests DONE (request cards, lib/supportRequests.js; GET /api/support/requests adds lastMessage + messageCount).
+  NEXT (4) saved
   travellers; (2) bus sleeper + upper/lower decks (admin); (3) seat map with beds, "zzz", male/female (ASK: show
   gender of booked berths? recommended yes, gender only). "Ask for more tickets" already exists (event page → support).
 - **Admin console (2026-11-29), agreed plan:** (1) DONE: customers' bar = Home · Events · My bookings (no Trains/Buses);
@@ -56,7 +57,7 @@ every step, in the same commit.** Details live in `docs/` — read only the doc 
   fieldset min-inline-size 0, form-grid 1 col → 2 from 480, seats/swap 44 px on touch, ticket stamp wraps, badge 12 px).
   Responsive work COMPLETE. Rule for new CSS: mobile-first (min-width), tokens only, run check:responsive before committing.
 - Themes: REMOVED 2026-11-29 (Premium travel is the only look; see docs/08 "Themes (removed)").
-- Tests: **423 server + 88 client** + an end-to-end page run (14 checks; see docs/10), all passing, 0 skipped. Migrations up to **018** (dev DB migrated).
+- Tests: **424 server + 91 client** + an end-to-end page run (14 checks; see docs/10), all passing, 0 skipped. Migrations up to **018** (dev DB migrated).
 - **Backend features are complete.** Done, in order: auth (+Google), holds (Redis Lua), orders +
   payments (fake + Razorpay test mode), background jobs (BullMQ), waiting room, protection (rate
   limits, cap, Turnstile, honeypot), lucky draw, support inbox, bot strikes, admin side, load test

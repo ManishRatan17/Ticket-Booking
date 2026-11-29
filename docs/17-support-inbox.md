@@ -67,3 +67,7 @@ Admins: `GET /api/admin/support?status=` · `GET /api/admin/support/:id` · `POS
 Not yet: emails when an answer arrives (a real mail provider comes in Phase 7). Until then people see answers on the Help page.
 
 *Tested in [support.test.js](../server/test/support.test.js): a request with its first message, no admin details for the person; validation (kind, event, 1–4 extra, message length, unknown event); one open request per kind and event → 409 pointing at the first; someone else's request → 404; normal users → 403 on the admin inbox; a conversation in order, with "needs a reply"; **approved +2 → limit 6 for holds and payments**, only for that person and event; declined → limit 4, no more messages, can't be decided again, may ask again; **two admins deciding at once → exactly one wins**; questions can be closed, not approved; deleting an event keeps the conversation. Mutations: approval without raising the limit → 2 tests fail; the payment check ignoring the raise → the approval test fails.*
+
+## The person's list (2026-11-29)
+
+`GET /api/support/requests` gives each request its **latest message** (`lastMessage: { text, fromAdmin, at }`, the text shortened to 160 characters) and `messageCount`, so "Help & requests" can show where each conversation stands without opening it. The person's view still never contains emails or admin ids.

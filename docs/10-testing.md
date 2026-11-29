@@ -5,7 +5,7 @@ docker compose up -d     # the server tests use the real PostgreSQL and Redis
 npm test                 # server (node:test) then client (Vitest)
 ```
 
-Today: **423 server tests + 88 client tests**, plus an end-to-end run through the real pages (14 checks, below), all passing, none skipped.
+Today: **424 server tests + 91 client tests**, plus an end-to-end run through the real pages (14 checks, below), all passing, none skipped.
 
 ## Their own database, and CI
 
@@ -114,6 +114,7 @@ Kept outside `test/` because Node runs every file inside `test/` as a test.
 | `lib/verifyDraw.test.js` | the browser's draw check (Web Crypto) computes exactly what the server computes (node:crypto); a swapped seed or another person's number fails |
 | `lib/transitionRun.test.js` | (with the real timing) the animation plays at least 1.3 s even when the data is already there, plays as long as the data takes, and gives way to "Still loading…" at 10 s (the page still opens when the data arrives) |
 | `lib/home.test.js` | the home page shows real numbers only: live sales count only sales that are on, not cancelled, not sold out ("1 sale" / "2 sales"); no data or nothing on sale → a plain promise, never a number; upcoming trips add up the routes (unknown until loaded); % sold stays 0–100; an event always gets the same picture |
+| `lib/supportRequests.test.js` | Help & requests: where a request stands (whose turn: "The organisers replied" / "Waiting for the organisers" / the outcome), its title (kind, extra tickets, event), the order (your turn first, then waiting, then finished; newest first) |
 | `lib/myBookings.test.js` | My bookings: each booking lands in the right tab (held/confirmed and not departed → upcoming; departed → past; cancelled, expired, failed → cancelled; paid and pending event orders → upcoming); the order (soonest trip first, then event tickets; past and cancelled newest first); what a card says (route, operator or train, seats or class + travellers + PNR, ticket numbers, status, the next step: Continue booking / Pay now / View ticket); refunds spelled out |
 | `lib/navigation.test.js` | who sees which shortcut: customers Home · Trains · Buses · Events · My bookings; admins Home · Events · Admin (no booking links); signed out browsing only; the account menu's items per role; the name before the @ |
 | `lib/dismiss.test.js` | the phone menu and the theme picker close on Escape (not on other keys) and on a tap outside (not inside), and stop listening once closed |
@@ -229,6 +230,7 @@ A test only proves something once it has been seen to **fail for the right reaso
 | responsive: the touch size for bus seats removed | the responsive check: 32 seats at 42×38 px |
 | the overview counting cancelled bus trips | admin-overview.test.js: "only the upcoming bus trip counts" |
 | the admin redirect removed from Layout | the responsive check: 7 × "an admin opening … stays on …" |
+| Help & requests: replies waiting for you no longer first | supportRequests.test.js: the order test |
 | My bookings: departed trips kept in "Upcoming" | myBookings.test.js: 3 tests |
 | the train: the "pass done" flag removed (timer version) | transitionRun.test.js: 2 tests (it waited pass after pass) |
 | the train: the safety timer removed | transitionRun.test.js: "no pass signal at all (a background tab) → it still opens" |
