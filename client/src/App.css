@@ -3783,3 +3783,36 @@ button:not([class]):disabled {
 .traveller-row .button {
   width: auto;
 }
+
+/* BUS LAYOUT: one map per deck (side by side from md; lower first), sleeper berths drawn as long beds. */
+.seat-decks {
+  display: grid;
+  grid-template-columns: minmax(0, max-content);
+  gap: var(--space-4);
+  align-items: start;
+}
+@media (min-width: 768px) {
+  .seat-decks:has(> .seatmap + .seatmap) {
+    grid-template-columns: repeat(2, minmax(0, max-content));
+  }
+  .seat-decks .seat-legend {
+    grid-column: 1 / -1;
+  }
+}
+.seatmap__deck {
+  margin: 0 0 var(--space-2);
+  color: var(--brand-800);
+  font-size: var(--text-sm);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.seat.seat--berth {
+  width: 2.75rem;
+  height: 4.75rem;
+  border-radius: var(--radius-md);
+}
+.seat-legend .seat--berth {
+  width: 1rem;
+  height: 1.5rem;
+}

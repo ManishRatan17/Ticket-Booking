@@ -5,7 +5,7 @@ docker compose up -d     # the server tests use the real PostgreSQL and Redis
 npm test                 # server (node:test) then client (Vitest)
 ```
 
-Today: **429 server tests + 94 client tests**, plus an end-to-end run through the real pages (14 checks, below), all passing, none skipped.
+Today: **430 server tests + 97 client tests**, plus an end-to-end run through the real pages (14 checks, below), all passing, none skipped.
 
 ## Their own database, and CI
 
@@ -96,7 +96,7 @@ Kept outside `test/` because Node runs every file inside `test/` as a test.
 | `cancel-event.test.js` | cancelling an event: paid orders cancelled + refunded + emailed, unpaid ones ended, holds / orders / the queue → 409, the shop and admin show it; twice, unknown, short reason, no edits, admins only, audited; a payment for an order that slipped in → refunded; **8 payments racing the cancel (3 rounds)** → one refund each, nothing paid, no deadlock; the waiting room emptied |
 | `booking-payments.test.js` | paying for bus and train bookings (fake provider): pay → the signed webhook confirms → receipt; passengers required; not yours → 404; free trips need no payment; a failed attempt keeps the hold; the same delivery twice → duplicate; a second payment → refunded; a wrong amount → refunded, still payable; **late payment**: seats free → confirmed, seats taken → expired + refunded; cancel a paid booking → refunded + email (bus and train); a train gets its PNR on payment; bad signature / unknown kind / unknown booking; **10 deliveries + a second payment at once → confirmed once, exactly one refund** |
 | `train.test.js` | train booking: admins create trips with classes (bad input, audited); search by cities, date and class; berths allocated in order → confirm → a 10-digit PNR (twice: same PNR); not enough berths → how many left; class not offered; one hold per trip; key required; admins and guests refused; 10 identical retries → one booking; **30 people, 10 berths → exactly 10, all different**; **20 people, 2–3 each from 20 → no berth twice**; expiry; cancel; **the external provider → 503 / 501, never invented trains** |
-| `bus.test.js` | bus booking: admins create trips (seat map from rows × columns, bad input, audited); search by cities in any case and an Indian travel date; the seat map never shows who; hold → confirm with passengers → history; taken / unknown / repeated / too many seats; one hold per trip; key required; admins and guests refused; **10 identical retries at once → one booking**; **25 people, one seat → exactly one wins**; **30 people, overlapping pairs → no seat twice**; an expired hold frees its seats and can't be confirmed; cancel frees seats, twice → 409, after departure → 409 |
+| `bus.test.js` | two-deck sleeper buses (labels L…/U…, a berth on either deck held, at most 90 per bus, defaults seater/one deck); bus booking: admins create trips (seat map from rows × columns, bad input, audited); search by cities in any case and an Indian travel date; the seat map never shows who; hold → confirm with passengers → history; taken / unknown / repeated / too many seats; one hold per trip; key required; admins and guests refused; **10 identical retries at once → one booking**; **25 people, one seat → exactly one wins**; **30 people, overlapping pairs → no seat twice**; an expired hold frees its seats and can't be confirmed; cancel frees seats, twice → 409, after departure → 409 |
 | `admin-overview.test.js` | the overview is admins only (401 / 403); every count is a number; the counts are real, checked inside one REPEATABLE READ transaction that is rolled back (other test files can't change what it sees): an upcoming bus trip counts, a departed or cancelled one doesn't; a new train and an open support request count |
 | `travellers.test.js` | saved travellers: signed out → 401; saved and listed most recently used first; the same name (any letter case) updates; the passenger rules (2–60 characters, age 1–120, female/male/other, 1–6 at a time; nothing half-saved); at most 20 kept, the least recently used go; private: nobody else sees or deletes them (404) |
 | `india-date.test.js` | "today" is a day in India: just after midnight there it is already the next day (still yesterday in UTC); a date before it is past, today and later are fine |
@@ -233,6 +233,7 @@ A test only proves something once it has been seen to **fail for the right reaso
 | responsive: the touch size for bus seats removed | the responsive check: 32 seats at 42×38 px |
 | the overview counting cancelled bus trips | admin-overview.test.js: "only the upcoming bus trip counts" |
 | the admin redirect removed from Layout | the responsive check: 7 × "an admin opening … stays on …" |
+| bus layout: the 90-places-per-bus limit removed | bus.test.js "sleeper buses with two decks": 15 rows × 4 × 2 decks was accepted |
 | saved travellers: the delete without the owner check | travellers.test.js "private": another person deleted Ann's traveller |
 | Help & requests: replies waiting for you no longer first | supportRequests.test.js: the order test |
 | My bookings: departed trips kept in "Upcoming" | myBookings.test.js: 3 tests |

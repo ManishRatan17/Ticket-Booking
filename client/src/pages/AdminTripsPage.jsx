@@ -120,7 +120,7 @@ function useForm(initial) {
 }
 
 function BusTripForm({ onCreated }) {
-  const [form, set, setForm] = useForm({ operator: '', busNumber: '', from: '', to: '', departsAt: '', arrivesAt: '', fare: '', rows: '10', seatColumns: 'ABCD' })
+  const [form, set, setForm] = useForm({ operator: '', busNumber: '', from: '', to: '', departsAt: '', arrivesAt: '', fare: '', rows: '10', seatColumns: 'ABCD', berthType: 'seater', decks: '1' })
   const [errors, setErrors] = useState({})
   const [error, setError] = useState(null)
   const [notice, setNotice] = useState(null)
@@ -143,6 +143,8 @@ function BusTripForm({ onCreated }) {
         farePaise: paise(form.fare),
         rows: Number(form.rows),
         seatColumns: form.seatColumns.toUpperCase(),
+        berthType: form.berthType,
+        decks: Number(form.decks),
       })
       setNotice(`Added: ${trip.from} → ${trip.to}, ${trip.totalSeats} seats.`)
       setForm((f) => ({ ...f, departsAt: '', arrivesAt: '' }))
@@ -169,7 +171,22 @@ function BusTripForm({ onCreated }) {
         <FormField id="bus-arrives" label="Arrives" type="datetime-local" min={form.departsAt || nowForDateTimeInput()} value={form.arrivesAt} onChange={set('arrivesAt')} error={errors.arrivesAt} />
         <FormField id="bus-fare" label="Fare per seat (₹)" type="number" min="0" step="0.01" value={form.fare} onChange={set('fare')} error={errors.farePaise} />
         <FormField id="bus-rows" label="Rows" type="number" min="1" max="15" value={form.rows} onChange={set('rows')} error={errors.rows} />
-        <FormField id="bus-columns" label="Seat columns" hint="Letters A–F, e.g. ABCD = 2 + 2" value={form.seatColumns} onChange={set('seatColumns')} error={errors.seatColumns} />
+        <FormField id="bus-columns" label="Seat columns" hint="Letters A–F, e.g. ABCD = 2 + 2 (sleepers are often ABC = 2 + 1)" value={form.seatColumns} onChange={set('seatColumns')} error={errors.seatColumns} />
+        <div className="field">
+          <label htmlFor="bus-berth-type">Seat type</label>
+          <select id="bus-berth-type" value={form.berthType} onChange={set('berthType')}>
+            <option value="seater">Seater</option>
+            <option value="sleeper">Sleeper (berths)</option>
+          </select>
+        </div>
+        <div className="field">
+          <label htmlFor="bus-decks">Decks</label>
+          <select id="bus-decks" value={form.decks} onChange={set('decks')}>
+            <option value="1">One deck</option>
+            <option value="2">Two decks (lower + upper)</option>
+          </select>
+          {errors.decks && <p className="field-error">{errors.decks}</p>}
+        </div>
       </div>
       <button type="submit" className="button" disabled={busy}>
         {busy ? 'Adding…' : 'Add bus trip'}

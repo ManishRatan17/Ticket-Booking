@@ -1,6 +1,6 @@
 // Helpers of the bus and train booking pages.
 import { test, expect } from 'vitest'
-import { duration, passengerErrors, seatRows, tomorrowInIndia, isPastTravelDate, nowForDateTimeInput, resultsLink, todayInIndia } from './booking.js'
+import { duration, passengerErrors, seatRows, tomorrowInIndia, isPastTravelDate, nowForDateTimeInput, resultsLink, todayInIndia, seatDecks, seatName } from './booking.js'
 
 test('seatRows: rows in order, the aisle in the middle (2 + 2), numbers sorted as numbers', () => {
   const labels = ['10A', '10B', '10C', '10D', '1A', '1B', '1C', '1D', '2A', '2B', '2C', '2D']
@@ -53,4 +53,24 @@ test('back to results: the search for the trip’s own route and day (in India);
   expect(resultsLink('train', { from: 'Navi Mumbai', to: 'Pune', departsAt: '2026-11-30T04:00:00Z' }, now)).toBe('/book/train?from=Navi+Mumbai&to=Pune&date=2026-11-30')
   expect(resultsLink('bus', { from: 'Pune', to: 'Goa', departsAt: '2026-11-20T04:00:00Z' }, now)).toBe('/book/bus')
   expect(resultsLink('train', undefined, now)).toBe('/book/train')
+})
+
+test('a two-deck bus: one map per deck, lower first, each laid out like a one-deck bus', () => {
+  const decks = seatDecks(['U1A', 'U1B', 'U1C', 'L1A', 'L1B', 'L1C', 'L2A', 'L2B', 'L2C'])
+  expect(decks.map((d) => [d.deck, d.title, d.rows.length])).toEqual([
+    ['L', 'Lower deck', 2],
+    ['U', 'Upper deck', 1],
+  ])
+  expect(decks[0].rows[0]).toEqual({ row: 1, left: ['L1A', 'L1B'], right: ['L1C'] })
+})
+
+test('one deck: a single map with no title (as before)', () => {
+  const decks = seatDecks(['1A', '1B', '2A', '2B'])
+  expect(decks).toHaveLength(1)
+  expect(decks[0]).toMatchObject({ deck: '', title: null })
+  expect(decks[0].rows.map((r) => r.row)).toEqual([1, 2])
+})
+
+test('seat names for people: the deck spelled out', () => {
+  expect([seatName('U2A'), seatName('L1C'), seatName('7C')]).toEqual(['Upper 2A', 'Lower 1C', '7C'])
 })

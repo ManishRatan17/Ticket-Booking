@@ -9,7 +9,7 @@ import { Alert } from '../components/Alert.jsx'
 import { BookingSteps } from '../components/booking/BookingSteps.jsx'
 import { errorMessage } from '../lib/errorMessages.js'
 import { formatDate, formatMoney } from '../lib/format.js'
-import { duration, seatRows, resultsLink } from '../lib/booking.js'
+import { duration, seatDecks, seatName, resultsLink } from '../lib/booking.js'
 
 const MAX_SEATS = 6
 const api = bookingApi('bus')
@@ -30,7 +30,8 @@ export function BusSeatsPage() {
     load()
   }, [load])
 
-  const rows = useMemo(() => (trip ? seatRows(trip.seats.map((s) => s.label)) : []), [trip])
+  // one map per deck (a two-deck bus: lower, then upper)
+  const decks = useMemo(() => (trip ? seatDecks(trip.seats.map((s) => s.label)) : []), [trip])
   const taken = useMemo(() => new Set(trip?.seats.filter((s) => s.taken).map((s) => s.label)), [trip])
 
   function toggle(label) {
@@ -70,6 +71,8 @@ export function BusSeatsPage() {
     )
   }
 
+  const sleeper = trip.berthType === 'sleeper'
+  const place = sleeper ? 'berth' : 'seat' // what one place is called on this bus
   const seat = (label) => {
     const isTaken = taken.has(label)
     const isChosen = chosen.includes(label)
@@ -77,13 +80,13 @@ export function BusSeatsPage() {
       <button
         key={label}
         type="button"
-        className={`seat${isTaken ? ' seat--taken' : ''}${isChosen ? ' seat--chosen' : ''}`}
+        className={`seat${sleeper ? ' seat--berth' : ''}${isTaken ? ' seat--taken' : ''}${isChosen ? ' seat--chosen' : ''}`}
         disabled={isTaken}
         aria-pressed={isChosen}
-        aria-label={`Seat ${label}${isTaken ? ', taken' : isChosen ? ', chosen' : ', free'}`}
+        aria-label={`${sleeper ? 'Berth' : 'Seat'} ${seatName(label)}${isTaken ? ', taken' : isChosen ? ', chosen' : ', free'}`}
         onClick={() => toggle(label)}
       >
-        {label}
+        {label.replace(/^[LU]/, '')}
       </button>
     )
   }
@@ -100,45 +103,54 @@ export function BusSeatsPage() {
           {trip.from} → {trip.to}
         </h1>
         <p className="muted">
-          {formatDate(trip.departsAt)} · {duration(trip.departsAt, trip.arrivesAt)} · {formatMoney(trip.farePaise)} per seat
+          {formatDate(trip.departsAt)} · {duration(trip.departsAt, trip.arrivesAt)} · {formatMoney(trip.farePaise)} per {place}
+          {sleeper && ' · sleeper'}
+          {trip.decks === 2 && ' · two decks'}
         </p>
       </header>
 
       <div className="seat-layout">
-        <div className="seatmap" role="group" aria-label="Seat map">
-          <div className="seatmap__front" aria-hidden="true">
-            <span>Driver</span>
-            <span>Front ▲</span>
-          </div>
-          {rows.map((r) => (
-            <div key={r.row} className="seatmap__row">
-              <div className="seatmap__side">{r.left.map(seat)}</div>
-              <span className="seatmap__aisle" aria-hidden="true">
-                {r.row}
-              </span>
-              <div className="seatmap__side">{r.right.map(seat)}</div>
+        <div className="seat-decks">
+          {decks.map((d) => (
+            <div key={d.deck || 'one'} className={`seatmap${sleeper ? ' seatmap--sleeper' : ''}`} role="group" aria-label={d.title ?? `${sleeper ? 'Berth' : 'Seat'} map`}>
+              {d.title && <p className="seatmap__deck">{d.title}</p>}
+              <div className="seatmap__front" aria-hidden="true">
+                <span>{d.deck === 'U' ? 'Upstairs' : 'Driver'}</span>
+                <span>Front ▲</span>
+              </div>
+              {d.rows.map((r) => (
+                <div key={r.row} className="seatmap__row">
+                  <div className="seatmap__side">{r.left.map(seat)}</div>
+                  <span className="seatmap__aisle" aria-hidden="true">
+                    {r.row}
+                  </span>
+                  <div className="seatmap__side">{r.right.map(seat)}</div>
+                </div>
+              ))}
             </div>
           ))}
           <div className="seat-legend" aria-hidden="true">
             <span>
-              <i className="seat seat--legend" /> Free
+              <i className={`seat seat--legend${sleeper ? ' seat--berth' : ''}`} /> Free
             </span>
             <span>
-              <i className="seat seat--legend seat--chosen" /> Yours
+              <i className={`seat seat--legend seat--chosen${sleeper ? ' seat--berth' : ''}`} /> Yours
             </span>
             <span>
-              <i className="seat seat--legend seat--taken" /> Taken
+              <i className={`seat seat--legend seat--taken${sleeper ? ' seat--berth' : ''}`} /> Taken
             </span>
           </div>
         </div>
 
         <aside className="panel seat-summary">
-          <h2>Your seats</h2>
+          <h2>Your {place}s</h2>
           {chosen.length === 0 ? (
-            <p className="muted">Choose up to {MAX_SEATS} free seats on the map.</p>
+            <p className="muted">
+              Choose up to {MAX_SEATS} free {place}s on the map.
+            </p>
           ) : (
             <p>
-              <strong>{[...chosen].sort().join(', ')}</strong>
+              <strong>{[...chosen].sort().map(seatName).join(', ')}</strong>
               <br />
               {chosen.length} × {formatMoney(trip.farePaise)} = <strong>{formatMoney(trip.farePaise * chosen.length)}</strong>
             </p>
@@ -146,14 +158,14 @@ export function BusSeatsPage() {
           <Alert>{error}</Alert>
           {status === 'signed-in' ? (
             <button type="button" className="button" disabled={busy || chosen.length === 0} onClick={hold}>
-              {busy ? 'Holding…' : chosen.length ? `Hold ${chosen.length} seat${chosen.length > 1 ? 's' : ''} for 10 minutes` : 'Choose seats'}
+              {busy ? 'Holding…' : chosen.length ? `Hold ${chosen.length} ${place}${chosen.length > 1 ? 's' : ''} for 10 minutes` : `Choose ${place}s`}
             </button>
           ) : (
             <Link className="button" to="/login" state={{ from: location.pathname }}>
               Log in to book
             </Link>
           )}
-          <p className="muted seat-summary__note">{trip.seatsLeft} of {trip.totalSeats} seats free</p>
+          <p className="muted seat-summary__note">{trip.seatsLeft} of {trip.totalSeats} {place}s free</p>
         </aside>
       </div>
     </section>

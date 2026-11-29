@@ -69,3 +69,7 @@ A booking: `{ id, status, trip: { id, operator, busNumber, from, to, departsAt, 
 
 
 **Payment (step 4):** a bus booking with a fare is confirmed by **paying**, not by the passenger details: see [12 · Paying for bus and train bookings](12-orders-and-payments.md#paying-for-bus-and-train-bookings). Cancelling a paid booking refunds it.
+
+## Sleeper buses and two decks (2026-11-29)
+
+When adding a trip, an admin chooses **Seat type** (seater, or sleeper = berths) and **Decks** (one, or two: lower + upper). `POST /api/admin/bus/trips` takes `berthType` ('seater' | 'sleeper', default seater) and `decks` (1 | 2, default 1); rows × columns × decks must be ≤ 90 (400 otherwise). Two decks: labels `L1A…` then `U1A…`; a hold or passenger seat may name either (`U2A`). Trips and seat maps return `berthType` and `decks`. The seat page shows one map per deck (side by side from 768px, lower first), berths drawn as long beds, and says "berth" instead of "seat" on a sleeper bus; seat names for people spell the deck out ("Upper 2A").

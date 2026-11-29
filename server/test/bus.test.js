@@ -48,7 +48,7 @@ async function api(method, path, { as, body, key } = {}) {
 const istDate = (d) => new Date(d).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }); // YYYY-MM-DD
 
 // A trip 3 days from now (a fresh pair of cities each time, so searches only see this test's trips).
-async function trip({ rows = 3, seatColumns = 'ABCD', farePaise = 75_000, inDays = 3 } = {}) {
+async function trip({ rows = 3, seatColumns = 'ABCD', farePaise = 75_000, inDays = 3, berthType, decks } = {}) {
   const departs = new Date(Date.now() + inDays * 86_400_000);
   const from = `Pune ${RUN}-${++n}`;
   const to = `Goa ${RUN}-${n}`;
@@ -64,6 +64,8 @@ async function trip({ rows = 3, seatColumns = 'ABCD', farePaise = 75_000, inDays
       farePaise,
       rows,
       seatColumns,
+      ...(berthType && { berthType }),
+      ...(decks && { decks }),
     },
   });
   assert.equal(res.status, 201, JSON.stringify(res.body));
@@ -95,6 +97,27 @@ test('admins create trips (seat map from rows × columns); bad input → 400; no
 
   const entry = (await pool.query("SELECT * FROM admin_audit_log WHERE action = 'bus.trip.create' AND target_id = $1", [String(t.id)])).rows[0];
   assert.ok(entry, 'recorded in the audit log, with the new trip as the target');
+});
+
+test('sleeper buses with two decks: berths L… (lower) and U… (upper); a berth on either deck can be held; at most 90 per bus', async () => {
+  const t2 = await trip({ rows: 2, seatColumns: 'ABC', berthType: 'sleeper', decks: 2 });
+  assert.deepEqual([t2.berthType, t2.decks, t2.totalSeats], ['sleeper', 2, 12]);
+  assert.deepEqual(t2.seatLabels, ['L1A', 'L1B', 'L1C', 'L2A', 'L2B', 'L2C', 'U1A', 'U1B', 'U1C', 'U2A', 'U2B', 'U2C']);
+  const map = (await api('GET', `/api/bus/trips/${t2.id}`)).body.trip;
+  assert.deepEqual([map.berthType, map.decks, map.seats.length], ['sleeper', 2, 12]);
+  const [ann] = await users(1);
+  const held = await hold(ann, t2.id, ['U2A', 'L1C']);
+  assert.equal(held.status, 201, JSON.stringify(held.body));
+  assert.equal((await hold(ann, t2.id, ['X1A'])).status, 400, 'no such deck');
+
+  const one = await trip({ rows: 2, seatColumns: 'AB' });
+  assert.deepEqual([one.berthType, one.decks, one.seatLabels], ['seater', 1, ['1A', '1B', '2A', '2B']], 'one deck: as before');
+
+  const base = { operator: `${RUN} Travels`, busNumber: 'X2', from: 'Pune', to: 'Goa', farePaise: 100, departsAt: new Date(Date.now() + 86_400_000).toISOString(), arrivesAt: new Date(Date.now() + 2 * 86_400_000).toISOString() };
+  const tooMany = await api('POST', '/api/admin/bus/trips', { as: admin, body: { ...base, rows: 15, seatColumns: 'ABCD', decks: 2 } }); // 120
+  assert.equal(tooMany.status, 400);
+  assert.equal((await api('POST', '/api/admin/bus/trips', { as: admin, body: { ...base, rows: 3, decks: 3 } })).status, 400);
+  assert.equal((await api('POST', '/api/admin/bus/trips', { as: admin, body: { ...base, rows: 3, berthType: 'bunk' } })).status, 400);
 });
 
 test('search: from/to in any letter case, by travel date (India), with seats left; the seat map never shows who', async () => {

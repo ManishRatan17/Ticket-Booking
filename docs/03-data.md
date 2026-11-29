@@ -179,3 +179,7 @@ Redis runs with `--appendonly yes` (every write logged to disk), which reduces b
 | `age` | INTEGER 1–120 | |
 | `gender` | TEXT female / male / other | |
 | `created_at`, `last_used_at` | TIMESTAMPTZ | the list is most recently used first; at most 20 kept per person (the least recently used go) |
+
+## Bus layout (migration 020, 2026-11-29)
+
+`bus_trips` gets `berth_type` (`seater` | `sleeper`, default seater) and `decks` (1 | 2, default 1). With two decks the seat labels carry the deck: `L1A…` (lower) then `U1A…` (upper); one deck keeps `1A…`. At most 90 places per bus, both decks together (checked by the API; the table's existing `cardinality(seat_labels) ≤ 90` check backs it).

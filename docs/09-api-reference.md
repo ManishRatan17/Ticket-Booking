@@ -284,3 +284,5 @@ All need a signed-in person and only ever touch **their own** travellers.
 | `GET /api/travellers` | | `200 { travellers: [{ id, name, age, gender, lastUsedAt }] }` most recently used first · `401` |
 | `POST /api/travellers` | `{ travellers: [{ name (2–60), age (1–120), gender: female/male/other }] }` (1–6) | `201 { travellers }` (the whole list; a name already saved, any letter case, is updated; at most 20 kept) · `400` · `401` · `429` (30 an hour) |
 | `DELETE /api/travellers/:id` | | `204` · `404 TRAVELLER_NOT_FOUND` (also for someone else's id: it doesn't exist for you) · `401` |
+
+**Bus layout (2026-11-29):** `POST /api/admin/bus/trips` also takes `berthType` ('seater' | 'sleeper') and `decks` (1 | 2); two decks label the places `L…` / `U…`; at most 90 places per bus (400). Trips and seat maps include `berthType` and `decks`. Details: [23 · Bus booking](23-bus-booking.md#sleeper-buses-and-two-decks-2026-11-29).

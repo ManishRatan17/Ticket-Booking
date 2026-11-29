@@ -17,6 +17,8 @@ function toTrip(r) {
     farePaise: r.fare_paise,
     seatLabels: r.seat_labels,
     totalSeats: r.seat_labels.length,
+    berthType: r.berth_type ?? 'seater', // seats, or sleeper berths
+    decks: r.decks ?? 1,
     cancelledAt: r.cancelled_at,
     ...(r.seats_left !== undefined && { seatsLeft: Number(r.seats_left) }),
   };
@@ -24,9 +26,9 @@ function toTrip(r) {
 
 export async function insertTrip(client, t) {
   const { rows } = await client.query(
-    `INSERT INTO bus_trips (operator, bus_number, origin, destination, departs_at, arrives_at, fare_paise, seat_labels, created_by)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *`,
-    [t.operator, t.busNumber, t.from, t.to, t.departsAt, t.arrivesAt, t.farePaise, t.seatLabels, t.createdBy],
+    `INSERT INTO bus_trips (operator, bus_number, origin, destination, departs_at, arrives_at, fare_paise, seat_labels, created_by, berth_type, decks)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING *`,
+    [t.operator, t.busNumber, t.from, t.to, t.departsAt, t.arrivesAt, t.farePaise, t.seatLabels, t.createdBy, t.berthType ?? 'seater', t.decks ?? 1],
   );
   return toTrip(rows[0]);
 }

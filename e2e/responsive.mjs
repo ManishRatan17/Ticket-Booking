@@ -272,6 +272,8 @@ try {
   const eventId = ev.body.event.id
   const t1 = await apiCall('POST', '/admin/bus/trips', { operator: 'Shivneri Travels', busNumber: 'MH12 AB 1234', from: FROM, to: TO, departsAt: soon(3), arrivesAt: soon(3, 4), farePaise: 65_000, rows: 8, seatColumns: 'ABCD' })
   const t2 = await apiCall('POST', '/admin/bus/trips', { operator: 'Neeta Volvo', busNumber: 'MH14 XY 9876', from: FROM, to: TO, departsAt: soon(3, 5), arrivesAt: soon(3, 10), farePaise: 89_000, rows: 10, seatColumns: 'ABC' })
+  // a sleeper bus with two decks (lower L…, upper U…), 2 + 1 berths
+  const t3 = await apiCall('POST', '/admin/bus/trips', { operator: 'VRL Sleeper', busNumber: 'KA01 SL 4321', from: FROM, to: TO, departsAt: soon(3, 8), arrivesAt: soon(3, 18), farePaise: 129_900, rows: 6, seatColumns: 'ABC', berthType: 'sleeper', decks: 2 })
   const train = await apiCall('POST', '/admin/train/trips', { trainNumber: '12123', trainName: 'Deccan Queen', from: FROM, to: TO, departsAt: soon(3), arrivesAt: soon(3, 3), classes: [{ code: '3A', farePaise: 190_000, coaches: 2, berthsPerCoach: 64 }, { code: 'SL', farePaise: 75_000, coaches: 3, berthsPerCoach: 72 }, { code: 'CC', farePaise: 95_000, coaches: 1, berthsPerCoach: 4 }] })
 
   // ---------- the customer's things: a held event order, a paid bus ticket, a bus + a train waiting for passengers
@@ -301,6 +303,7 @@ try {
         ['train-results', `/book/train?from=${FROM}&to=${TO}&date=${date}`],
         ['bus-results', `/book/bus?from=${FROM}&to=${TO}&date=${date}`],
         ['bus-seats', `/book/bus/trips/${t1.body.trip.id}`],
+        ['bus-sleeper', `/book/bus/trips/${t3.body.trip.id}`],
         ['bus-passengers', `/book/bus/bookings/${busHeld.body.booking.id}`],
         ['train-passengers', `/book/train/bookings/${trainHeld.body.booking.id}`],
         ['bus-ticket', `/book/bus/bookings/${paid.body.booking.id}`],

@@ -2,11 +2,28 @@
 
 // Bus seat labels ("1A", "1B", … "10D") → rows for the seat map, with the aisle in the middle:
 //   [{ row: 1, left: ['1A', '1B'], right: ['1C', '1D'] }, …]
+// A two-deck bus (labels L… and U…): one seat map per deck, lower first. One deck: a single map, no title.
+const DECKS = { L: 'Lower deck', U: 'Upper deck' }
+export function seatDecks(labels) {
+  const byDeck = new Map()
+  for (const label of labels) {
+    const deck = /^[LU]/.test(label) ? label[0] : ''
+    if (!byDeck.has(deck)) byDeck.set(deck, [])
+    byDeck.get(deck).push(label)
+  }
+  return [...byDeck.entries()]
+    .sort(([a], [b]) => (a === 'U') - (b === 'U'))
+    .map(([deck, deckLabels]) => ({ deck, title: DECKS[deck] ?? null, rows: seatRows(deckLabels) }))
+}
+
+// A seat's name for people: "U2A" → "Upper 2A", "L1C" → "Lower 1C", "7C" → "7C".
+export const seatName = (label) => (/^L/.test(label) ? `Lower ${label.slice(1)}` : /^U/.test(label) ? `Upper ${label.slice(1)}` : label)
+
 export function seatRows(labels) {
   const rows = new Map()
   const columns = new Set()
   for (const label of labels) {
-    const m = /^(\d+)([A-Z])$/.exec(label)
+    const m = /^[LU]?(\d+)([A-Z])$/.exec(label) // a two-deck bus: L… / U…
     if (!m) continue
     const row = Number(m[1])
     columns.add(m[2])

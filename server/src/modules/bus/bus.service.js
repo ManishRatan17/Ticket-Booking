@@ -63,9 +63,17 @@ export async function getTripWithSeats(id) {
   };
 }
 
+// The labels of a bus: rows × columns per deck. Two decks: L… (lower) then U… (upper); one deck: no prefix.
+export function seatLabelsFor({ rows, seatColumns, decks = 1 }) {
+  const labels = [];
+  for (const deck of decks === 2 ? ['L', 'U'] : ['']) {
+    for (let r = 1; r <= rows; r++) for (const c of seatColumns) labels.push(`${deck}${r}${c}`);
+  }
+  return labels;
+}
+
 export async function createTrip({ rows, seatColumns, ...trip }, adminId) {
-  const seatLabels = [];
-  for (let r = 1; r <= rows; r++) for (const c of seatColumns) seatLabels.push(`${r}${c}`);
+  const seatLabels = seatLabelsFor({ rows, seatColumns, decks: trip.decks });
   if (new Date(trip.departsAt) <= new Date()) {
     throw new AppError(400, 'VALIDATION_ERROR', 'The trip must depart in the future', [{ field: 'body.departsAt', message: 'Must be in the future' }]);
   }

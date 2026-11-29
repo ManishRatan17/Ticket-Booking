@@ -274,6 +274,14 @@ Every significant choice, the alternatives considered, and why. Newest at the bo
 | Category accent colours kept, but only on the icon tile, top bar and badge | one colour for everything | a quick recognition aid; the rest of the look is identical |
 | Building blocks as CSS classes; React components only where they remove repetition | a component for every button and card | lightweight; the existing pages already use these classes |
 
+## Sleeper buses and two decks (2026-11-29)
+
+| Decision | Rejected | Why |
+|---|---|---|
+| Two columns on the trip (berth type, decks) and a deck letter in the label (L… / U…) | a seats table with a deck column | the seat locks, the unique "one active booking per seat" index and every query already work on labels: nothing else had to change |
+| One deck keeps its old labels (1A…) | relabel every bus | existing trips and bookings stay valid |
+| The 90-places limit counts both decks | 90 per deck | the table's existing check is on the whole label list |
+
 ## Saved travellers (2026-11-29)
 
 | Decision | Rejected | Why |
