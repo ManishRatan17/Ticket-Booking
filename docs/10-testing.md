@@ -5,7 +5,7 @@ docker compose up -d     # the server tests use the real PostgreSQL and Redis
 npm test                 # server (node:test) then client (Vitest)
 ```
 
-Today: **423 server tests + 77 client tests**, plus an end-to-end run through the real pages (14 checks, below), all passing, none skipped.
+Today: **423 server tests + 84 client tests**, plus an end-to-end run through the real pages (14 checks, below), all passing, none skipped.
 
 ## Their own database, and CI
 
@@ -149,7 +149,7 @@ Exit code 1 when a problem is found. Not counted: text deliberately shortened wi
 
 **After step 3 (the page leftovers): 39 → 0 problems** on all 31 pages × 6 widths (+ the six other themes at 375). The last one was hidden: the admin trips page was 336 px wide at 320 because its two forms sat in a grid whose columns were *at least 20rem (320 px)*: `minmax(min(20rem, 100%), 1fr)` fixes it. To find it, the checker now names the widest boxes whenever a page scrolls sideways (skipping anything inside a box that scrolls by itself).
 
-**Full-screen check** (`npm run check:fullscreen`, [e2e/fullscreen.mjs](../e2e/fullscreen.mjs), ~1 min, no accounts): the category animation (Train, opened from the home page) and the Coming soon page at 375 / 768 / 1280 / 1920 px must cover the whole screen and be the top element at the four corners and over the navbar; the page must not open before 1.3 s.
+**Full-screen check** (`npm run check:fullscreen`, [e2e/fullscreen.mjs](../e2e/fullscreen.mjs), ~1 min, no accounts): the category animation (Train, opened from the home page) and the Coming soon page at 375 / 768 / 1280 / 1920 px must cover the whole screen and be the top element at the four corners and over the navbar; the train page must not open before one whole pass (2.35 s), and **at the moment the page starts opening the train must be off screen** (a watcher in the page records where it is). Lesson: the first version timed the pass with a timer and failed here (the animation started later than the click on a first visit; the train was mid-screen); the page now waits for the animation's own event.
 
 ## Mutation testing
 
@@ -228,6 +228,8 @@ A test only proves something once it has been seen to **fail for the right reaso
 | responsive: the touch size for bus seats removed | the responsive check: 32 seats at 42×38 px |
 | the overview counting cancelled bus trips | admin-overview.test.js: "only the upcoming bus trip counts" |
 | the admin redirect removed from Layout | the responsive check: 7 × "an admin opening … stays on …" |
+| the train: the "pass done" flag removed (timer version) | transitionRun.test.js: 2 tests (it waited pass after pass) |
+| the train: the safety timer removed | transitionRun.test.js: "no pass signal at all (a background tab) → it still opens" |
 | the bus seat page's back link pointed at `/book/bus` | the responsive check: "goes to /book/bus, not the results for this trip (…)" |
 | the account menu not wired to `useDismiss` | the responsive check: "Escape does not close the account menu" |
 | the past-date check removed from the bus search schema | bus.test.js "search": yesterday answered 200 instead of 400 |

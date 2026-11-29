@@ -274,6 +274,15 @@ Every significant choice, the alternatives considered, and why. Newest at the bo
 | Category accent colours kept, but only on the icon tile, top bar and badge | one colour for everything | a quick recognition aid; the rest of the look is identical |
 | Building blocks as CSS classes; React components only where they remove repetition | a component for every button and card | lightweight; the existing pages already use these classes |
 
+## The train passes the whole way (2026-11-29)
+
+| Decision | Rejected | Why |
+|---|---|---|
+| Open the page on the animation's own `animationiteration` event | a timer that predicts when a pass ends | measured: on a first visit the animation starts hundreds of ms after the click, so the timer opened the page with the train mid-screen |
+| The empty-track moment at the START of each pass (0.2 s off the left edge) | at the end | the page needs a frame or two to begin its exit after the event; the next train is still off screen then |
+| A safety timer (one pass + 0.5 s) | wait for the event forever | a background tab may not run animations or fire their events |
+| Train-only minimum = one pass (2.35 s); the others keep 1.3 s | 1.3 s for all | the user asked to always see the train cross from one end to the other |
+
 ## One look, no theme picker (2026-11-29)
 
 | Decision | Rejected | Why |

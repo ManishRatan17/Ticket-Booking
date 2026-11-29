@@ -10,7 +10,7 @@ import './CategoryTransition.css'
 
 const SCENES = { train: TrainTransition, bus: BusTransition, movie: MovieTransition, flight: FlightTransition }
 
-export function CategoryTransition({ category, phase, error, onRetry, onCancel }) {
+export function CategoryTransition({ category, phase, error, onRetry, onCancel, onPassEnd }) {
   const overlay = useRef(null)
 
   // While it's open: the page behind doesn't scroll, and keyboard / screen-reader focus is on it.
@@ -41,11 +41,14 @@ export function CategoryTransition({ category, phase, error, onRetry, onCancel }
       aria-modal="true"
       aria-label={`Opening ${category.label}`}
       onKeyDown={handleKeyDown}
-      style={{ '--ct-fade-delay': `${Math.max(0, category.exitMs - 450)}ms` }}
+      style={{
+        '--ct-fade-delay': `${Math.max(0, category.exitMs - 450)}ms`,
+        ...(category.pass && { '--pass-start': `${category.pass.passStartMs}ms`, '--pass': `${category.pass.passMs}ms` }),
+      }}
     >
       {playing && (
         <div className="ct-scene">
-          <Scene leaving={phase === 'leaving'} />
+          <Scene leaving={phase === 'leaving'} onPassEnd={onPassEnd} />
           <p className="ct-caption" role="status">
             Opening {category.label}…
           </p>

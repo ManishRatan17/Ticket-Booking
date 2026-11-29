@@ -18,7 +18,7 @@
     linear-gradient(var(--scene-outline), var(--scene-outline)) 0 8px / 100% 2px no-repeat,
     linear-gradient(90deg, var(--scene-outline) 0 5px, transparent 5px) 0 0 / 240px 100% repeat-x;
   opacity: 0.75;
-  animation: train-scene-poles 0.5s linear 0.5s infinite;
+  animation: train-scene-poles 0.5s linear var(--pass-start, 0.35s) infinite;
 }
 
 /* Rails + sleepers, laid from the left. */
@@ -32,7 +32,7 @@
     linear-gradient(var(--scene-object-shade), var(--scene-line)) 0 0 / 100% 3px no-repeat,
     repeating-linear-gradient(90deg, var(--scene-metal) 0 12px, transparent 12px 28px) 0 4px / 100% 4px no-repeat;
   transform-origin: left center;
-  animation: train-scene-lay 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: train-scene-lay var(--pass-start, 0.35s) cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 /* The train sits on the rails; -100% = its own length, so it starts just off the left edge. */
@@ -41,7 +41,8 @@
   left: 0;
   bottom: calc(var(--scene-horizon) - var(--th) * 0.06);
   height: var(--th);
-  animation: train-scene-run 3.4s linear 0.5s infinite both; /* rolling in from 0.5 s: well on screen by the 1.3 s minimum */
+  /* one pass = --pass (lib/categories.js); the page opens only when a pass has finished */
+  animation: train-scene-run var(--pass, 2s) linear var(--pass-start, 0.35s) infinite both;
 }
 
 .train-scene__train svg {
@@ -79,13 +80,21 @@
   }
 }
 
+/* Each pass: the train waits just off the left edge for the first 10% (0.2 s), then crosses and leaves.
+   The page opens when a pass ends (this animation's own animationiteration event: TrainTransition.jsx):
+   the train has just left, and the next one is still waiting off screen while the page starts to open. */
 @keyframes train-scene-run {
-  from {
+  from,
+  10% {
     transform: translate3d(-100%, 0, 0);
   }
   to {
     transform: translate3d(100vw, 0, 0);
   }
+}
+/* the page is opening (the train has just left): no new train starts entering during the fade */
+.train-scene--leaving .train-scene__train {
+  visibility: hidden;
 }
 
 @keyframes train-scene-spin {

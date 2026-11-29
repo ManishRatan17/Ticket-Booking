@@ -301,6 +301,7 @@ export function HomePage() {
           error={transition.active.error}
           onRetry={transition.retry}
           onCancel={transition.cancel}
+          onPassEnd={transition.passEnded}
         />
       )}
     </div>

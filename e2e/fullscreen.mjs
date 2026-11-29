@@ -15,7 +15,8 @@ const WIDTHS = [
   { w: 1280, h: 800, touch: false },
   { w: 1920, h: 1080, touch: false },
 ]
-const MIN_MS = 1300
+// the train: at least one whole pass (0.35 s start + 2 s crossing, lib/categories.js), never cut off halfway
+const MIN_MS = 2350
 const problems = []
 
 // Inside the page: does `selector` cover the screen, and is it what a tap at each edge would hit?
@@ -45,6 +46,16 @@ try {
     await send('Page.navigate', { url: `${WEB}/` })
     if (!(await waitFor("document.querySelector('.category-card.category--train') && document.readyState === 'complete'", 60000))) throw new Error('the home page did not load')
     await sleep(600)
+    // where is the train at the moment the page starts opening? (it must have left the screen)
+    await evaluate(`window.__trainAtLeave = null;
+      new MutationObserver((changes, watcher) => {
+        const overlay = document.querySelector('.ct-overlay--leaving')
+        const train = document.querySelector('.train-scene__train')
+        if (!overlay || !train) return
+        const r = train.getBoundingClientRect()
+        window.__trainAtLeave = { left: Math.round(r.left), right: Math.round(r.right), width: innerWidth }
+        watcher.disconnect()
+      }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] })`)
     await evaluate("window.__t0 = performance.now(); document.querySelector('.category-card.category--train').click()")
     await sleep(500)
     for (const p of await evaluate(`(${covers.toString()})('.ct-overlay')`)) problems.push(`animation @ ${size.w}: ${p}`)
@@ -54,7 +65,10 @@ try {
     else {
       const ms = Math.round(await evaluate('performance.now() - window.__t0'))
       if (ms < MIN_MS) problems.push(`animation @ ${size.w}: the page opened after ${ms} ms (the minimum is ${MIN_MS})`)
-      console.log(`  ${size.w}px: the train page opened after ${ms} ms`)
+      const at = await evaluate('window.__trainAtLeave')
+      if (!at) problems.push(`animation @ ${size.w}: never saw the scene start to leave`)
+      else if (!(at.left >= at.width - 1 || at.right <= 1)) problems.push(`animation @ ${size.w}: the page started opening with the train still on screen (${at.left}→${at.right} of ${at.width}px)`)
+      console.log(`  ${size.w}px: the train page opened after ${ms} ms${at ? `; the train was at ${at.left}→${at.right} (off screen: ${at.left >= at.width - 1 || at.right <= 1})` : ''}`)
     }
     // Coming soon (Movie), opened directly
     await send('Page.navigate', { url: `${WEB}/book/movie` })
@@ -64,7 +78,7 @@ try {
       for (const p of await evaluate(`(${covers.toString()})('.coming-soon')`)) problems.push(`coming soon @ ${size.w}: ${p}`)
     }
   }
-  console.log(problems.length ? `${problems.length} problems:\n  ${problems.join('\n  ')}` : 'full screen at every width, and never shorter than 1.3 s')
+  console.log(problems.length ? `${problems.length} problems:\n  ${problems.join('\n  ')}` : 'full screen at every width; the train always passed the whole way before the page opened')
   exitCode = problems.length ? 1 : 0
 } catch (err) {
   console.error(`ERROR: ${err.stack ?? err.message}`)

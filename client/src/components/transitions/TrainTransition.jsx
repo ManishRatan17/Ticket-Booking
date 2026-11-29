@@ -41,13 +41,19 @@ function Coach({ x }) {
   )
 }
 
-export function TrainTransition() {
+export function TrainTransition({ leaving = false, onPassEnd }) {
   return (
-    <SceneBackdrop className="train-scene">
+    <SceneBackdrop className={`train-scene${leaving ? ' train-scene--leaving' : ''}`}>
       <div className="train-scene__poles" />
       <div className="train-scene__rails" />
 
-      <div className="train-scene__train">
+      <div
+        className="train-scene__train"
+        onAnimationIteration={(e) => {
+          // the train's crossing finished (not a wheel's spin, whose events bubble up here too)
+          if (e.target === e.currentTarget && e.animationName === 'train-scene-run') onPassEnd?.()
+        }}
+      >
         <svg viewBox="0 0 960 124" fill="none" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="train-body" x1="0" y1="28" x2="0" y2="102" gradientUnits="userSpaceOnUse">

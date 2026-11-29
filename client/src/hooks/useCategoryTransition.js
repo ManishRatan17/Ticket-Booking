@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { loadCategory } from '../lib/categories.js'
 import { errorMessage } from '../lib/errorMessages.js'
-import { startTransitionRun, TRANSITION_MAX_MS, TRANSITION_MIN_MS } from '../lib/transitionRun.js'
+import { passTiming, startTransitionRun, TRANSITION_MAX_MS, TRANSITION_MIN_MS } from '../lib/transitionRun.js'
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
@@ -29,7 +29,10 @@ export function useCategoryTransition() {
       setActive({ category, phase: 'animating', error: null })
       runRef.current = startTransitionRun({
         load: () => loadCategory(category.key),
-        minMs: TRANSITION_MIN_MS,
+        // the train: at least one whole pass across the screen, and never cut off halfway
+        ...(category.pass && !reducedMotion()
+          ? { minMs: passTiming(category.pass).firstEndMs, pass: passTiming(category.pass) }
+          : { minMs: TRANSITION_MIN_MS }),
         maxMs: TRANSITION_MAX_MS,
         onPhase: (phase, error) => setActive((a) => a && { ...a, phase, error: error ? errorMessage(error) : null }),
         onReady: (data) => {
@@ -45,6 +48,8 @@ export function useCategoryTransition() {
   )
 
   const retry = useCallback(() => runRef.current?.retry(), [])
+  // the train finished a pass (its animationiteration event): the run may open the page now
+  const passEnded = useCallback(() => runRef.current?.passEnded(), [])
 
   const cancel = useCallback(() => {
     runRef.current?.cancel()
@@ -53,5 +58,5 @@ export function useCategoryTransition() {
     setActive(null)
   }, [])
 
-  return { active, start, retry, cancel }
+  return { active, start, retry, cancel, passEnded }
 }
