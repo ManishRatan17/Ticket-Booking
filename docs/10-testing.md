@@ -5,7 +5,7 @@ docker compose up -d     # the server tests use the real PostgreSQL and Redis
 npm test                 # server (node:test) then client (Vitest)
 ```
 
-Today: **421 server tests + 78 client tests**, plus an end-to-end run through the real pages (14 checks, below), all passing, none skipped.
+Today: **423 server tests + 80 client tests**, plus an end-to-end run through the real pages (14 checks, below), all passing, none skipped.
 
 ## Their own database, and CI
 
@@ -97,6 +97,7 @@ Kept outside `test/` because Node runs every file inside `test/` as a test.
 | `booking-payments.test.js` | paying for bus and train bookings (fake provider): pay → the signed webhook confirms → receipt; passengers required; not yours → 404; free trips need no payment; a failed attempt keeps the hold; the same delivery twice → duplicate; a second payment → refunded; a wrong amount → refunded, still payable; **late payment**: seats free → confirmed, seats taken → expired + refunded; cancel a paid booking → refunded + email (bus and train); a train gets its PNR on payment; bad signature / unknown kind / unknown booking; **10 deliveries + a second payment at once → confirmed once, exactly one refund** |
 | `train.test.js` | train booking: admins create trips with classes (bad input, audited); search by cities, date and class; berths allocated in order → confirm → a 10-digit PNR (twice: same PNR); not enough berths → how many left; class not offered; one hold per trip; key required; admins and guests refused; 10 identical retries → one booking; **30 people, 10 berths → exactly 10, all different**; **20 people, 2–3 each from 20 → no berth twice**; expiry; cancel; **the external provider → 503 / 501, never invented trains** |
 | `bus.test.js` | bus booking: admins create trips (seat map from rows × columns, bad input, audited); search by cities in any case and an Indian travel date; the seat map never shows who; hold → confirm with passengers → history; taken / unknown / repeated / too many seats; one hold per trip; key required; admins and guests refused; **10 identical retries at once → one booking**; **25 people, one seat → exactly one wins**; **30 people, overlapping pairs → no seat twice**; an expired hold frees its seats and can't be confirmed; cancel frees seats, twice → 409, after departure → 409 |
+| `admin-overview.test.js` | the overview is admins only (401 / 403); every count is a number; the counts are real, checked inside one REPEATABLE READ transaction that is rolled back (other test files can't change what it sees): an upcoming bus trip counts, a departed or cancelled one doesn't; a new train and an open support request count |
 | `india-date.test.js` | "today" is a day in India: just after midnight there it is already the next day (still yesterday in UTC); a date before it is past, today and later are fine |
 | `http-client.test.js` | the shared client for outside services against a local HTTP server: 2xx/4xx returned (a 404 never retried), a slow service → 504 at the timeout (never hangs), a GET failing with 5xx retried until it works, a POST never retried (it may have booked) unless marked idempotent, 429 → 503, nothing listening → 502, HTML instead of JSON → 502 |
 | `housekeeping.test.js` | the daily cleanup removes long-dead sessions (and their refresh tokens), stale reset links and old webhook records, and keeps living sessions, recently logged-out ones, fresh links and recent webhooks |
@@ -126,6 +127,7 @@ Kept outside `test/` because Node runs every file inside `test/` as a test.
 | Themes | Twilight and Comic Pop (thick borders, offset shadows: the theme that changes sizes most) at every width; the other six at 375 |
 | Measured on each page | the page scrolling sideways · content off screen · content cut off by a box that hides overflow (scroll boxes are fine) · text spilling out of its box · elements on top of each other (per line box, so wrapped text doesn't count) · on touch widths, tap targets under 44×44 px and inputs under 16 px (iPhones zoom in) · text under 12 px · stretched images · a floating button (🎨) covering a control even when scrolled to the end |
 | The phone menu | ☰ opens it, every link is on screen, and Escape, a tap outside, and choosing a link each close it; its Account group has Account & devices, Help & requests and Log out |
+| The admin console (1280) | an admin opening Home, Events, an event, Trains, a bus seat map, My bookings or Help lands on /admin; the console has its sidebar, no customer navbar and no booking parts; the account page still opens |
 | Back links (1280) | the bus seat page, the bus and the train booking page, opened directly (no browser history): the back link goes to exactly that trip's results address, and following it shows the trip |
 | The account menu (1280) | opens a panel that stays on screen, says who is signed in, has My bookings, Account & devices, Help & requests and Log out; Escape closes it and puts the focus back on the button; a tap outside closes it |
 | Output (git-ignored) | `e2e/.out/responsive/report.md` (problems grouped by kind, with the pages and widths), `report.json`, `board.html` (screenshots: one row per page, one column per width) |
@@ -224,6 +226,8 @@ A test only proves something once it has been seen to **fail for the right reaso
 | the category animation rendered inside the page again (no portal) | `check:fullscreen`: 18 problems: at 1280 / 1920 it covered only the 1080px column (e.g. 420 → 1500 of 1920), and at every width the navbar was on top |
 | responsive: the admin trips grid back to `minmax(20rem, 1fr)` | the responsive check: the page 336 px wide at 320, naming both forms |
 | responsive: the touch size for bus seats removed | the responsive check: 32 seats at 42×38 px |
+| the overview counting cancelled bus trips | admin-overview.test.js: "only the upcoming bus trip counts" |
+| the admin redirect removed from Layout | the responsive check: 7 × "an admin opening … stays on …" |
 | the bus seat page's back link pointed at `/book/bus` | the responsive check: "goes to /book/bus, not the results for this trip (…)" |
 | the account menu not wired to `useDismiss` | the responsive check: "Escape does not close the account menu" |
 | the past-date check removed from the bus search schema | bus.test.js "search": yesterday answered 200 instead of 400 |

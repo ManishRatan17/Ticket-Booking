@@ -13,6 +13,7 @@ import { ResetPasswordPage } from './pages/ResetPasswordPage.jsx'
 import { NotFoundPage } from './pages/NotFoundPage.jsx'
 import { AccountPage } from './pages/AccountPage.jsx'
 import { AdminUsersPage } from './pages/AdminUsersPage.jsx'
+import { AdminOverviewPage } from './pages/AdminOverviewPage.jsx'
 import { AdminEventsPage } from './pages/AdminEventsPage.jsx'
 import { AdminJobsPage } from './pages/AdminJobsPage.jsx'
 import { EventsPage } from './pages/EventsPage.jsx'
@@ -64,6 +65,7 @@ function App() {
 
             {/* Admins only (and the server answers 403 to anyone else anyway) */}
             <Route element={<RequireAdmin />}>
+              <Route path="admin" element={<AdminOverviewPage />} />
               <Route path="admin/users" element={<AdminUsersPage />} />
               <Route path="admin/events" element={<AdminEventsPage />} />
               <Route path="admin/events/:id" element={<AdminEventPage />} />

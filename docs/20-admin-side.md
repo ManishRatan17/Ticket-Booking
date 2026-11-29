@@ -1,5 +1,7 @@
 # 20 · The admin side
 
+> **Since 2026-11-29 admins have their own console** (docs/08 "The admin console"): a dark sidebar with every section below, an **Overview** front page (`GET /api/admin/overview`: sales, upcoming trips, today's bookings, what needs attention), and no booking pages at all (any other address sends an admin to the Overview).
+
 Admins **run** the sale; they don't take part in it. This page covers what an admin sees and can do, and the rules behind it.
 
 ```

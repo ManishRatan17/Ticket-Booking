@@ -6,6 +6,14 @@ every step, in the same commit.** Details live in `docs/` — read only the doc 
 
 ## Where we are (updated 2026-11-28)
 
+- **Admin console (2026-11-29), agreed plan:** (1) DONE: customers' bar = Home · Events · My bookings (no Trains/Buses);
+  admins get AdminConsole (Layout.jsx: dark sidebar = ADMIN_SECTIONS in lib/navigation.js, top bar + account menu,
+  no navbar/footer/picker); adminCanOpen() → any non-/admin, non-/account address redirects to /admin (Overview,
+  AdminOverviewPage.jsx, GET /api/admin/overview in modules/admin/admin.overview.js). (2) NEXT: trip management (option B):
+  split "Buses & trains" into Bus trips and Trains pages: add + list with filters (upcoming / departed / cancelled),
+  a trip detail page (seats/berths sold, revenue, bookings with passengers), CANCEL a trip → refunds every paid
+  booking (same lock order trip → booking and the refund path of booking-payments; tests + mutation).
+  (3) then the pending city autocomplete with train names.
 - **User requests (2026-11-29), agreed plan:** (1) navigation + account section DONE (lib/navigation.js: shortcuts per
   role; components/AccountMenu.jsx; phone ☰ "Account" group; AccountPage = profile header + shortcut cards + Devices &
   security). (2) future dates only DONE (server/src/lib/indiaDate.js + schema refine on both searches → 400 query.date;
@@ -44,7 +52,7 @@ every step, in the same commit.** Details live in `docs/` — read only the doc 
   saved in localStorage 'theme', applied in main.jsx before render). Twilight Indigo is the default.
   **Waiting for the user to choose a theme**, then: make it the default, and remove the others OR keep the picker (their call).
   Next after that: deploy (needs the user's accounts: Railway, Cloudflare Turnstile, Resend).
-- Tests: **421 server + 78 client** + an end-to-end page run (14 checks; see docs/10), all passing, 0 skipped. Migrations up to **018** (dev DB migrated).
+- Tests: **423 server + 80 client** + an end-to-end page run (14 checks; see docs/10), all passing, 0 skipped. Migrations up to **018** (dev DB migrated).
 - **Backend features are complete.** Done, in order: auth (+Google), holds (Redis Lua), orders +
   payments (fake + Razorpay test mode), background jobs (BullMQ), waiting room, protection (rate
   limits, cap, Turnstile, honeypot), lucky draw, support inbox, bot strikes, admin side, load test

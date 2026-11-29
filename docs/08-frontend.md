@@ -138,15 +138,23 @@ The user's choice, approved from a one-page preview: [design/](../design/README.
 
 You can't book a journey in the past. **In the browser:** the travel-date box starts at today in India (`min`); a typed past date stops the search with "That date has passed. Choose today or a later date."; a link or bookmark with a past date shows that message instead of searching. **On the server:** both searches refuse a date before today in India (`400`, field `query.date`), so it can't be bypassed; a trip that has departed can't be held or cancelled (`409`, as before); an admin can't create a trip that departs in the past (`400`, as before), and the admin form's date-and-time boxes start at now. "Today" is always a calendar day in India ([server/src/lib/indiaDate.js](../server/src/lib/indiaDate.js), [lib/booking.js](../client/src/lib/booking.js)), whatever time zone the server or the device is in.
 
+## The admin console (2026-11-29)
+
+Admins get **their own interface** (`AdminConsole` in [Layout.jsx](../client/src/components/Layout.jsx)): a dark navy sidebar with the console's sections (Overview · Events · Buses & trains · Support inbox · Refunds · Restrictions (with its "new" badge) · Users · System · Audit log; a row of tabs that scrolls sideways on phones), a slim top bar with the account menu, and the page. No customer navbar, booking boxes, search panel, footer or theme picker.
+
+- **They never see the booking side:** any address outside `/admin…` and `/account` sends an admin to the **Overview** (`adminCanOpen` in [lib/navigation.js](../client/src/lib/navigation.js), tested); after logging in they land there. The server already refuses bookings from admins (403); now the screen matches.
+- **Overview** (`/admin`, [AdminOverviewPage.jsx](../client/src/pages/AdminOverviewPage.jsx)): real counts from `GET /api/admin/overview`, refreshed every 15 s: sales open (and coming up), upcoming bus trips and trains, bookings confirmed today (event · bus · train), and **Needs attention** (refunds waiting, support requests open, new automatic restrictions; "All clear" when there are none). Quick actions: Create an event, Add a bus trip, Add a train.
+- *Checked on every responsive run: an admin opening Home, Events, an event, Trains, a bus seat map, My bookings or Help lands on /admin; the console has its sidebar and no navbar or booking parts; the account page still opens.*
+
 ## Navigation and the account section (2026-11-29)
 
 The bar holds the **shortcuts**; everything about "me" is in the **account menu** ([lib/navigation.js](../client/src/lib/navigation.js), tested).
 
 | Who | Shortcuts in the bar | Account menu |
 |---|---|---|
-| customer | Home · Trains · Buses · Events · My bookings | signed in as (email, Customer, member since) · My bookings · Account & devices · Help & requests · **Log out** |
-| admin | Home · Events · Admin | Admin console · Account & devices · **Log out** |
-| signed out | Home · Trains · Buses · Events + Log in · Register | (none) |
+| customer | Home · Events · My bookings (trains and buses: the home page's boxes and search) | signed in as (email, Customer, member since) · My bookings · Account & devices · Help & requests · **Log out** |
+| admin | (none: admins have the console, below) | Admin console · Account & devices · **Log out** |
+| signed out | Home · Events + Log in · Register | (none) |
 
 - **Laptops** ([AccountMenu.jsx](../client/src/components/AccountMenu.jsx)): the avatar and name (the part of the email before the @) with ▾ open a panel; it closes on Escape (focus back on the button), a tap outside, or a new page. **Phones:** the ☰ panel shows the shortcuts, then an "Account" group with the same pages and Log out.
 - **Account page** (`/account`): a profile header (avatar, name, email, Customer/Admin, member since), shortcut cards (My bookings, Help & requests; for admins the console), and **Devices & security** (every signed-in device with Sign out, then Sign out everywhere).

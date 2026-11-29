@@ -1,7 +1,7 @@
-// The frame around every page: the navigation bar (shortcuts + the account menu; a ☰ menu on phones), the admin sidebar on /admin
+// The frame around every page. Customers: the navigation bar (shortcuts + the account menu; a ☰ menu on phones). Admins: the admin console
 // pages, the Google sign-in result, the page itself, and the footer.
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { RestrictionBanner } from './RestrictionBanner.jsx'
 import { RestrictionsLink } from './RestrictionsLink.jsx'
 import { useAuth } from '../auth/useAuth.js'
@@ -10,20 +10,8 @@ import { ThemePicker } from './ThemePicker.jsx'
 import { useDismiss } from '../hooks/useDismiss.js'
 import { Icon } from './Icon.jsx'
 import { AccountMenu } from './AccountMenu.jsx'
-import { accountLinksFor, displayName, shortcutsFor } from '../lib/navigation.js'
+import { ADMIN_HOME, ADMIN_SECTIONS, accountLinksFor, adminCanOpen, displayName, shortcutsFor } from '../lib/navigation.js'
 import { errorMessage } from '../lib/errorMessages.js'
-
-// Admin pages, in the sidebar (admins run the sale: they don't buy or ask for help; the server refuses it too).
-const ADMIN_LINKS = [
-  { to: '/admin/events', label: 'Manage events', icon: '🎟' },
-  { to: '/admin/trips', label: 'Trips', icon: '🚆' },
-  { to: '/admin/support', label: 'Support inbox', icon: '💬' },
-  { to: '/admin/refunds', label: 'Refunds', icon: '↩️' },
-  { restrictions: true, icon: '🛡' },
-  { to: '/admin/users', label: 'Users', icon: '👥' },
-  { to: '/admin/system', label: 'System', icon: '⚙️' },
-  { to: '/admin/audit', label: 'Audit log', icon: '📜' },
-]
 
 function NavBar() {
   const { status, user, logout } = useAuth()
@@ -125,22 +113,52 @@ function NavBar() {
   )
 }
 
-function AdminSidebar() {
+// THE ADMIN CONSOLE: a different interface for admins. A dark sidebar with the console's sections (a row of
+// tabs on phones), a slim top bar with the account menu, and the page. No customer navbar, booking pages,
+// footer or theme picker.
+function AdminConsole({ user, page }) {
+  const { logout } = useAuth()
+  const navigate = useNavigate()
+  async function handleLogout() {
+    await logout()
+    navigate('/login')
+  }
   return (
-    <aside className="admin-sidebar" aria-label="Admin">
-      <p className="admin-sidebar__title">Admin</p>
-      <nav>
-        {ADMIN_LINKS.map((l) =>
-          l.restrictions ? (
-            <RestrictionsLink key="restrictions" icon={l.icon} />
-          ) : (
-            <NavLink key={l.to} to={l.to}>
-              <span aria-hidden="true">{l.icon}</span> {l.label}
-            </NavLink>
-          ),
-        )}
-      </nav>
-    </aside>
+    <div className="console">
+      <aside className="console__sidebar" aria-label="Admin console">
+        <Link to={ADMIN_HOME} className="brand console__brand">
+          <span className="brand__mark" aria-hidden="true">
+            <Icon name="ticket" />
+          </span>
+          <span className="brand__name">
+            Flash-Sale Tickets
+            <small>Admin console</small>
+          </span>
+        </Link>
+        <nav className="console__nav" aria-label="Console sections">
+          {ADMIN_SECTIONS.map((s) =>
+            s.restrictions ? (
+              <RestrictionsLink key={s.to} icon={<Icon name={s.icon} />} />
+            ) : (
+              <NavLink key={s.to} to={s.to} end={s.end}>
+                <Icon name={s.icon} />
+                <span className="admin-nav__label">{s.label}</span>
+              </NavLink>
+            ),
+          )}
+        </nav>
+      </aside>
+      <div className="console__main">
+        <header className="console__topbar">
+          <p className="console__context">
+            <Icon name="shield" />
+            Admin console
+          </p>
+          <AccountMenu user={user} onLogout={handleLogout} />
+        </header>
+        {page}
+      </div>
+    </div>
   )
 }
 
@@ -169,27 +187,23 @@ function GoogleResult() {
 export function Layout() {
   const { user } = useAuth() // for the "account restricted" banner on every page (Phase 5e)
   const location = useLocation()
-  const adminArea = user?.role === 'admin' && location.pathname.startsWith('/admin')
+  const admin = user?.role === 'admin'
+  // admins stay in their console: the booking side sends them to the Overview
+  if (admin && !adminCanOpen(location.pathname)) return <Navigate to={ADMIN_HOME} replace />
   // the home page runs edge to edge (its navy hero); every other page sits in the reading column
   const home = location.pathname === '/'
   const page = (
-    <main className={adminArea ? 'app app--admin' : home ? 'app app--home' : 'app'} key={location.pathname}>
+    <main className={admin ? 'app app--admin' : home ? 'app app--home' : 'app'} key={location.pathname}>
       <GoogleResult />
       <RestrictionBanner restriction={user?.restriction} />
       <Outlet />
     </main>
   )
+  if (admin) return <AdminConsole user={user} page={page} />
   return (
     <div className="shell">
       <NavBar />
-      {adminArea ? (
-        <div className="admin-shell">
-          <AdminSidebar />
-          {page}
-        </div>
-      ) : (
-        page
-      )}
+      {page}
       <footer className="footer">
         <div className="container">
           <div className="footer__grid">

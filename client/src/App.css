@@ -2428,87 +2428,286 @@ textarea {
   font-size: 0.82rem;
 }
 
-/* The admin area. Phones and tablets: the admin pages are a row of tabs that scrolls sideways above
-   the page. From lg (1024px): a sidebar beside it. minmax(0, 1fr): the column may be narrower than
-   the tab row (otherwise the whole page grew to the row's width: ~1,000px on a phone). */
-.admin-shell {
+/* THE ADMIN CONSOLE (Layout.jsx AdminConsole): admins' own interface. Phones and tablets: the dark bar with
+   the brand and the sections as a row of tabs that scrolls sideways, then the top bar and the page. From lg:
+   a dark sidebar beside the page. */
+.console {
   display: grid;
-  flex: 1;
   grid-template-columns: minmax(0, 1fr);
-  align-content: start; /* the rows keep their height (the shell's spare height went into the tab row) */
-  width: 100%;
-  max-width: 1400px;
-  margin: 0 auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--page);
 }
-.app--admin {
-  max-width: none;
-  margin: 0;
-}
-.admin-sidebar {
-  padding: var(--space-3) var(--space-4) 0;
-}
-.admin-sidebar__title {
-  display: none;
-  margin: 0 0 var(--space-2) var(--space-3);
-  color: var(--muted);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-.admin-sidebar nav {
+.console__sidebar {
   display: flex;
-  gap: 2px;
-  overflow-x: auto;
-  padding-bottom: var(--space-2);
-  scrollbar-width: thin;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3) max(var(--space-4), env(safe-area-inset-left)) var(--space-2);
+  background: var(--brand-950);
+  color: var(--brand-200);
 }
-.admin-sidebar a {
+.console__brand .brand__name {
+  color: var(--gray-0);
+}
+.console__brand .brand__name small {
+  color: var(--footer-text, var(--muted));
+}
+.console__nav {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+.console__nav a {
   display: flex;
   flex: none;
   align-items: center;
-  gap: var(--space-2);
+  gap: 10px;
   min-height: var(--tap-target);
-  padding: 0.55rem var(--space-3);
+  padding: 0 12px;
   border-radius: var(--radius-md);
-  color: var(--text);
-  font-weight: 500;
+  color: var(--brand-200);
+  font-size: var(--text-sm);
+  font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
-  transition: background var(--duration-fast);
+  transition: background var(--duration-fast), color var(--duration-fast);
+}
+.console__nav a .icon {
+  width: 18px;
+  height: 18px;
+  opacity: 0.85;
 }
 @media (hover: hover) {
-  .admin-sidebar a:hover {
+  .console__nav a:hover {
+    background: color-mix(in srgb, var(--gray-0) 8%, transparent);
+    color: var(--gray-0);
+  }
+}
+.console__nav a.active {
+  background: color-mix(in srgb, var(--gold-500) 16%, transparent);
+  color: var(--gold-500);
+}
+.console__nav .badge {
+  margin-left: auto;
+}
+.console__main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.console__topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 3.75rem;
+  padding: 0 max(var(--space-4), env(safe-area-inset-right));
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+/* the label repeats the dark bar on the smallest phones: shown from sm */
+.console__context {
+  display: none;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+@media (min-width: 480px) {
+  .console__context {
+    display: flex;
+  }
+}
+.console__topbar .account-menu {
+  margin-left: auto;
+}
+/* the account menu is shown at every width in the console (customers' bar shows it from lg) */
+.console .account-menu {
+  display: block;
+}
+.app.app--admin {
+  flex: 1;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+@media (min-width: 1024px) {
+  .console {
+    grid-template-columns: 15.5rem minmax(0, 1fr);
+  }
+  .console__sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+    padding: var(--space-5) var(--space-3);
+  }
+  .console__brand {
+    padding: 0 var(--space-2) var(--space-4);
+    border-bottom: 1px solid color-mix(in srgb, var(--gray-0) 8%, transparent);
+  }
+  .console__nav {
+    flex-direction: column;
+    overflow: visible;
+  }
+  .console__topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    padding: 0 var(--space-6);
+  }
+}
+
+/* the console's pages: a header with actions, stat cards, panels */
+.console-page__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+.console-page__header h1 {
+  margin: 0;
+}
+.console-page__header p {
+  margin: 4px 0 0;
+}
+.console-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.console-actions .button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: auto;
+}
+.console-actions .icon {
+  width: 18px;
+  height: 18px;
+}
+.console-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+@media (min-width: 1024px) {
+  .console-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+.console-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  color: var(--text);
+  text-decoration: none;
+  transition: transform 0.2s var(--ease-out), box-shadow 0.2s;
+}
+@media (hover: hover) {
+  .console-stat:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+}
+.console-stat__icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 6px;
+  border-radius: 12px;
+  background: var(--brand-50);
+  color: var(--brand-700);
+}
+.console-stat__label {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.console-stat__value {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.console-stat__note {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.console-panel {
+  margin-top: var(--space-5);
+  padding: var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+.app .console-panel h2 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-lg);
+}
+.console-clear {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--success);
+  font-weight: 600;
+}
+.console-todo {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.console-todo a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--tap-target);
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+@media (hover: hover) {
+  .console-todo a:hover {
     background: var(--surface-muted);
   }
 }
-.admin-sidebar a.active {
-  background: var(--brand-50);
-  color: var(--brand-700);
-  font-weight: 600;
+.console-todo__count {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: var(--radius-pill);
+  background: var(--gold-100);
+  color: var(--gold-ink);
+  font-weight: 800;
 }
-@media (min-width: 1024px) {
-  .admin-shell {
-    grid-template-columns: 236px minmax(0, 1fr);
-  }
-  .admin-sidebar {
-    position: sticky;
-    top: 3.8rem;
-    align-self: start;
-    padding: var(--space-6) var(--space-3);
-  }
-  .admin-sidebar__title {
-    display: block;
-  }
-  .admin-sidebar nav {
-    flex-direction: column;
-    overflow: visible;
-    padding-bottom: 0;
-  }
-  .admin-sidebar a {
-    min-height: 0;
-    white-space: normal;
-  }
+.console-todo__go {
+  margin-left: auto;
+  color: var(--muted);
 }
 
 /* ============================================================================================
@@ -3237,8 +3436,10 @@ button:not([class]):disabled {
     min-width: var(--tap-target);
     min-height: var(--tap-target);
   }
-  .admin-sidebar a,
   .navbar__nav > a:not(.button) {
+    min-height: var(--tap-target);
+  }
+  .account-menu__button {
     min-height: var(--tap-target);
   }
 }

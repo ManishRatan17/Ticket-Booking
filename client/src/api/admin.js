@@ -13,6 +13,8 @@ export const createEvent = (event) => api('/admin/events', { method: 'POST', bod
 
 // Background jobs (Phase 3): counts, workers, schedules, failed jobs (dead-letter queue).
 export const getJobsOverview = () => api('/admin/jobs')
+// the console's front page: real counts
+export const getOverview = () => api('/admin/overview')
 
 export const retryJob = (jobId) => api(`/admin/jobs/${encodeURIComponent(jobId)}/retry`, { method: 'POST' })
 

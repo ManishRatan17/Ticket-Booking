@@ -16,6 +16,7 @@ import { z } from 'zod';
 import { AppError } from '../../lib/errors.js';
 import { listAudit } from '../../lib/audit.js';
 import * as adminJobs from './admin.jobs.js';
+import { getOverview } from './admin.overview.js';
 import * as support from '../support/support.service.js';
 import * as moderation from '../moderation/moderation.service.js';
 import { decisionSchema, listQuerySchema, messageSchema, requestIdParamsSchema } from '../support/support.schemas.js';
@@ -62,6 +63,10 @@ router.post(
 );
 
 // Background jobs (Phase 3): overview + retrying a failed job from the dead-letter queue.
+// The console's front page: real counts (admin.overview.js).
+router.get('/overview', async (req, res) => {
+  res.json({ overview: await getOverview() });
+});
 router.get('/jobs', async (req, res) => {
   res.json(await adminJobs.getJobsOverview());
 });

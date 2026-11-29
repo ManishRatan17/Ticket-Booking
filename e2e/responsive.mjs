@@ -237,7 +237,7 @@ await new Promise((resolve, reject) => {
 const b = await openBrowser(join(OUT, 'profile'))
 const { send, evaluate, waitFor, fill, apiCall } = b
 
-const READY = "(document.querySelector('.navbar') || document.querySelector('.coming-soon__card')) && document.readyState === 'complete' && !document.querySelector('.skeleton')"
+const READY = "(document.querySelector('.navbar') || document.querySelector('.console') || document.querySelector('.coming-soon__card')) && document.readyState === 'complete' && !document.querySelector('.skeleton')"
 async function go(path, ready = READY) {
   await send('Page.navigate', { url: WEB + path })
   if (!(await waitFor(ready, 20000))) notes.push(`slow or never ready: ${path}`)
@@ -315,6 +315,7 @@ try {
     {
       who: ADMIN,
       pages: [
+        ['admin-overview', '/admin'],
         ['admin-events', '/admin/events'],
         ['admin-event', `/admin/events/${eventId}`],
         ['admin-trips', '/admin/trips'],
@@ -452,6 +453,22 @@ try {
         if (!shown) backLink('following it does not show the trip in the results', page)
       }
     }
+
+    // ---------- the admin console: admins never see the booking side; they land on the Overview
+    await login(ADMIN)
+    const consoleProblem = (msg, page) => problems.set(`console|${msg}`, { kind: 'admin console', where: msg, extra: '', hits: new Set([`${page} @ 1280`]) })
+    for (const path of ['/', '/events', `/events/${eventId}`, '/book/train', `/book/bus/trips/${t1.body.trip.id}`, '/orders', '/support']) {
+      await go(path)
+      const where = await evaluate('location.pathname')
+      if (where !== '/admin') consoleProblem(`an admin opening ${path} stays on ${where} (expected the Overview, /admin)`, path)
+    }
+    await go('/admin')
+    const shell = await evaluate("({ console: !!document.querySelector('.console__sidebar'), navbar: !!document.querySelector('.navbar'), booking: !!document.querySelector('.home-search, .category-card, .trip-search') })")
+    if (!shell.console) consoleProblem('the Overview has no console sidebar', '/admin')
+    if (shell.navbar) consoleProblem('the customer navbar shows in the console', '/admin')
+    if (shell.booking) consoleProblem('booking parts show in the console', '/admin')
+    await go('/account')
+    if ((await evaluate('location.pathname')) !== '/account') consoleProblem('an admin cannot open their account page', '/account')
     await send('Emulation.clearDeviceMetricsOverride')
   }
 

@@ -274,6 +274,15 @@ Every significant choice, the alternatives considered, and why. Newest at the bo
 | Category accent colours kept, but only on the icon tile, top bar and badge | one colour for everything | a quick recognition aid; the rest of the look is identical |
 | Building blocks as CSS classes; React components only where they remove repetition | a component for every button and card | lightweight; the existing pages already use these classes |
 
+## The admin console (2026-11-29)
+
+| Decision | Rejected | Why |
+|---|---|---|
+| A separate console frame for admins (own sidebar, top bar, no customer navbar/footer) | the customer site with an admin sidebar under /admin | the user asked for a completely different interface; admins run the sale, they don't book |
+| Admins are redirected away from every booking page (to the Overview) | hide the links only | an old link or a typed address would still show booking screens; the server refuses admin bookings anyway |
+| One overview endpoint with all the counts | the Overview calling five endpoints | one request, one consistent moment, easy to test |
+| Test the counts inside a rolled-back REPEATABLE READ transaction | before/after counts on the shared test database | other test files run in parallel and add or delete rows: before/after would be flaky |
+
 ## Back links and the trip cards (2026-11-29)
 
 | Decision | Rejected | Why |
