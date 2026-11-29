@@ -201,12 +201,17 @@ export async function cancelBooking(client, id) {
   await client.query('UPDATE train_booking_berths SET active = false WHERE booking_id = $1', [id]);
 }
 
-// Upcoming routes (from → to, with how many trips and the next departure): the search form's suggestions.
+// Upcoming routes (from → to, with how many trips and the next departure) and the TRAINS running on each
+// (each train once, soonest first): the search form's suggestions ("Pune → Mumbai: 12124 Deccan Queen").
 export async function listRoutes(client) {
   const { rows } = await client.query(
-    `SELECT origin, destination, count(*)::int AS trips, min(departs_at) AS next_departure
-       FROM train_trips WHERE departs_at > now() AND cancelled_at IS NULL
-      GROUP BY origin, destination ORDER BY min(departs_at) LIMIT 100`,
+    `WITH per_train AS (
+       SELECT origin, destination, train_number, train_name, count(*) AS trips, min(departs_at) AS next
+         FROM train_trips WHERE departs_at > now() AND cancelled_at IS NULL
+        GROUP BY origin, destination, train_number, train_name)
+     SELECT origin, destination, sum(trips)::int AS trips, min(next) AS next_departure,
+            json_agg(json_build_object('number', train_number, 'name', train_name, 'nextDeparture', next) ORDER BY next, train_number) AS trains
+       FROM per_train GROUP BY origin, destination ORDER BY min(next) LIMIT 100`,
   );
-  return rows.map((r) => ({ from: r.origin, to: r.destination, trips: r.trips, nextDeparture: r.next_departure }));
+  return rows.map((r) => ({ from: r.origin, to: r.destination, trips: r.trips, nextDeparture: r.next_departure, trains: r.trains }));
 }

@@ -31,14 +31,17 @@ every step, in the same commit.** Details live in `docs/` — read only the doc 
   (cancel_reason + refund reason); pages AdminTripListPage (/admin/bus, /admin/train, ?add=1) + AdminTripDetailPage
   (/admin/:kind/trips/:id, danger zone), forms in components/admin/TripForms.jsx, lib/adminTrips.js; AdminTripsPage
   deleted (/admin/trips → /admin/bus). e2e: fill() handles textareas; responsive.mjs cancels a trip through the page.
-  (3) NEXT: the pending city autocomplete with train names.
+  (3) IN PROGRESS: the city autocomplete with train names (option B, "choosing a train fills From AND To").
+  Step 1 DONE (2026-11-30): GET /api/train/routes → each route has trains [{number,name,nextDeparture}], bus →
+  operators [{name,nextDeparture}] (each once, soonest first, cancelled left out). Step 2 NEXT: client CitySearch ARIA
+  combobox (lib matcher tested, useDismiss, 44px options, ≤ 8), in TripSearchForm (card + home panel); e2e check.
 - **User requests (2026-11-29), agreed plan:** (1) navigation + account section DONE (lib/navigation.js: shortcuts per
   role; components/AccountMenu.jsx; phone ☰ "Account" group; AccountPage = profile header + shortcut cards + Devices &
   security). (2) future dates only DONE (server/src/lib/indiaDate.js + schema refine on both searches → 400 query.date;
   client lib/booking.js todayInIndia/isPastTravelDate, date min, past links explained; admin datetime min = now). (3)+(5) DONE: trip cards (TripSearch.jsx: head = number badge + name + TripTimes with stations;
   train classes = aligned grid rows, 2 lines on phones), CategoryPage header with Icon, BackLink.jsx everywhere with
-  resultsLink() (lib/booking.js; no navigate(-1)), booking summary sticky on lg. NEXT: (4) city autocomplete showing train names (custom ARIA
-  combobox filtering the routes list; GET /api/train/routes adds trains [{number,name}], bus adds operators).
+  resultsLink() (lib/booking.js; no navigate(-1)), booking summary sticky on lg. (4) city autocomplete with train names: IN PROGRESS (see the admin
+  console item above).
 - **REDESIGN (2026-11-28) — the user APPROVED the "Premium travel" look: see design/README.md + design/premium-travel-preview.html.**
   The 8 try-out themes and Sketchbook (doodle) were judged boring/basic. Agreed order (each its own step, tests, docs, commit):
   (A) DONE: Premium travel is the site's look (base tokens in styles/tokens.css: navy --brand-*, amber --cta for the main
@@ -67,7 +70,7 @@ every step, in the same commit.** Details live in `docs/` — read only the doc 
   fieldset min-inline-size 0, form-grid 1 col → 2 from 480, seats/swap 44 px on touch, ticket stamp wraps, badge 12 px).
   Responsive work COMPLETE. Rule for new CSS: mobile-first (min-width), tokens only, run check:responsive before committing.
 - Themes: REMOVED 2026-11-29 (Premium travel is the only look; see docs/08 "Themes (removed)").
-- Tests: **445 server + 102 client** + an end-to-end page run (14 checks; see docs/10), all passing, 0 skipped. Migrations up to **022** (dev DB migrated).
+- Tests: **446 server + 102 client** + an end-to-end page run (14 checks; see docs/10), all passing, 0 skipped. Migrations up to **022** (dev DB migrated).
 - **Backend features are complete.** Done, in order: auth (+Google), holds (Redis Lua), orders +
   payments (fake + Razorpay test mode), background jobs (BullMQ), waiting room, protection (rate
   limits, cap, Turnstile, honeypot), lucky draw, support inbox, bot strikes, admin side, load test

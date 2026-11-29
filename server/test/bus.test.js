@@ -305,6 +305,7 @@ test('routes: upcoming from → to pairs for the search suggestions; departed tr
   let routes = (await api('GET', '/api/bus/routes')).body.routes;
   const mine = routes.find((r) => r.from === t.from && r.to === t.to);
   assert.deepEqual([mine.trips, Boolean(mine.nextDeparture)], [1, true]);
+  assert.deepEqual(mine.operators.map((o) => o.name), [`${RUN} Travels`]);
   await pool.query("UPDATE bus_trips SET departs_at = now() - interval '2 hours', arrives_at = now() - interval '1 hour' WHERE id = $1", [t.id]);
   routes = (await api('GET', '/api/bus/routes')).body.routes;
   assert.ok(!routes.some((r) => r.from === t.from), 'gone once departed');

@@ -256,10 +256,32 @@ test('EXTERNAL provider: not configured → 503 on every train request, configur
   }
 });
 
+test('routes name their trains: each train once, soonest first; a cancelled trip is not offered', async () => {
+  const t = await trip(); // 12123, in 3 days
+  const add = async (trainNumber, trainName, days) => {
+    const departs = new Date(Date.now() + days * 86_400_000);
+    const res = await api('POST', '/api/admin/train/trips', {
+      as: admin,
+      body: { trainNumber, trainName, from: t.from, to: t.to, departsAt: departs.toISOString(), arrivesAt: new Date(departs.getTime() + 3_600_000).toISOString(), classes: [{ code: 'SL', farePaise: 45_000, coaches: 1, berthsPerCoach: 2 }] },
+    });
+    assert.equal(res.status, 201, JSON.stringify(res.body));
+    return res.body.trip;
+  };
+  await add('12124', `${RUN} Queen`, 5);
+  await add('12123', t.trainName, 6); // the same train again: listed once
+  const cancelled = await add('99999', `${RUN} Ghost`, 4);
+  await pool.query('UPDATE train_trips SET cancelled_at = now() WHERE id = $1', [cancelled.id]);
+  const route = (await api('GET', '/api/train/routes')).body.routes.find((r) => r.from === t.from && r.to === t.to);
+  assert.equal(route.trips, 3);
+  assert.deepEqual(route.trains.map((x) => [x.number, x.name]), [['12123', t.trainName], ['12124', `${RUN} Queen`]]);
+  assert.ok(route.trains.every((x) => new Date(x.nextDeparture) > new Date()));
+});
+
 test('routes: upcoming from → to pairs for the search suggestions (503 with the external provider)', async () => {
   const t = await trip();
   const routes = (await api('GET', '/api/train/routes')).body.routes;
   assert.equal(routes.find((r) => r.from === t.from && r.to === t.to)?.trips, 1);
+  assert.deepEqual(routes.find((r) => r.from === t.from && r.to === t.to).trains.map((x) => [x.number, x.name]), [['12123', t.trainName]]);
   const saved = env.train.provider;
   try {
     env.train.provider = 'external';
