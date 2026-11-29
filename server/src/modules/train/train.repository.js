@@ -64,13 +64,6 @@ export async function searchTrips(client, { from, to, date, timeZone, classCode 
   return rows.map(toTrip);
 }
 
-export async function listUpcomingTrips(client) {
-  const { rows } = await client.query(
-    `SELECT t.*, ${CLASSES_JSON} FROM train_trips AS t WHERE t.departs_at > now() - interval '1 day' ORDER BY t.departs_at, t.id LIMIT 200`,
-  );
-  return rows.map(toTrip);
-}
-
 // The trip with its classes' availability. { lock: true } = SELECT … FOR UPDATE on the trip row:
 // every booking change on a trip takes this lock FIRST (lock order: trip, then booking).
 export async function findTrip(client, id, { lock = false } = {}) {

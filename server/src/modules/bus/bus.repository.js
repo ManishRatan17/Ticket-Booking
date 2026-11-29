@@ -20,6 +20,7 @@ function toTrip(r) {
     berthType: r.berth_type ?? 'seater', // seats, or sleeper berths
     decks: r.decks ?? 1,
     cancelledAt: r.cancelled_at,
+    cancelReason: r.cancel_reason ?? null,
     ...(r.seats_left !== undefined && { seatsLeft: Number(r.seats_left) }),
   };
 }
@@ -49,13 +50,6 @@ export async function searchTrips(client, { from, to, date, timeZone }) {
         AND t.departs_at > now() AND t.cancelled_at IS NULL
       ORDER BY t.departs_at, t.id`,
     [from, to, date, timeZone],
-  );
-  return rows.map(toTrip);
-}
-
-export async function listUpcomingTrips(client) {
-  const { rows } = await client.query(
-    `SELECT t.*, ${SEATS_LEFT} FROM bus_trips AS t WHERE t.departs_at > now() - interval '1 day' ORDER BY t.departs_at, t.id LIMIT 200`,
   );
   return rows.map(toTrip);
 }

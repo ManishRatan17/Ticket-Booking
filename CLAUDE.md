@@ -4,7 +4,7 @@ Read this first. It is loaded automatically at the start of every Claude Code se
 session can continue without re-reading the whole project. **Update "Where we are" at the end of
 every step, in the same commit.** Details live in `docs/` — read only the doc you need.
 
-## Where we are (updated 2026-11-28)
+## Where we are (updated 2026-11-30)
 
 - **project.txt requests (2026-11-29), agreed order 6 → 1 → 5 → 4 → 2 → 3:** (6) train animation waits for a full pass
   DONE (categories.js pass {passStartMs 350, passMs 2000}; transitionRun passEnded() from the train's animationiteration
@@ -20,11 +20,14 @@ every step, in the same commit.** Details live in `docs/` — read only the doc 
 - **Admin console (2026-11-29), agreed plan:** (1) DONE: customers' bar = Home · Events · My bookings (no Trains/Buses);
   admins get AdminConsole (Layout.jsx: dark sidebar = ADMIN_SECTIONS in lib/navigation.js, top bar + account menu,
   no navbar/footer/picker); adminCanOpen() → any non-/admin, non-/account address redirects to /admin (Overview,
-  AdminOverviewPage.jsx, GET /api/admin/overview in modules/admin/admin.overview.js). (2) NEXT: trip management (option B):
-  split "Buses & trains" into Bus trips and Trains pages: add + list with filters (upcoming / departed / cancelled),
-  a trip detail page (seats/berths sold, revenue, bookings with passengers), CANCEL a trip → refunds every paid
-  booking (same lock order trip → booking and the refund path of booking-payments; tests + mutation).
-  (3) then the pending city autocomplete with train names.
+  AdminOverviewPage.jsx, GET /api/admin/overview in modules/admin/admin.overview.js). (2) DONE (2026-11-30) trip
+  management: modules/admin/admin.trips.js (one module, KINDS table for bus/train: list ?status=upcoming|departed|cancelled,
+  detail with bookings + passengers, POST …/cancel {reason} → lock trip then bookings, cancel all, refund paid ones
+  'trip_cancelled' via refundOnCancel, requestRefund after commit; audited bus/train.trip.cancel); migration 021
+  (cancel_reason + refund reason); pages AdminTripListPage (/admin/bus, /admin/train, ?add=1) + AdminTripDetailPage
+  (/admin/:kind/trips/:id, danger zone), forms in components/admin/TripForms.jsx, lib/adminTrips.js; AdminTripsPage
+  deleted (/admin/trips → /admin/bus). e2e: fill() handles textareas; responsive.mjs cancels a trip through the page.
+  (3) NEXT: the pending city autocomplete with train names.
 - **User requests (2026-11-29), agreed plan:** (1) navigation + account section DONE (lib/navigation.js: shortcuts per
   role; components/AccountMenu.jsx; phone ☰ "Account" group; AccountPage = profile header + shortcut cards + Devices &
   security). (2) future dates only DONE (server/src/lib/indiaDate.js + schema refine on both searches → 400 query.date;
@@ -60,7 +63,7 @@ every step, in the same commit.** Details live in `docs/` — read only the doc 
   fieldset min-inline-size 0, form-grid 1 col → 2 from 480, seats/swap 44 px on touch, ticket stamp wraps, badge 12 px).
   Responsive work COMPLETE. Rule for new CSS: mobile-first (min-width), tokens only, run check:responsive before committing.
 - Themes: REMOVED 2026-11-29 (Premium travel is the only look; see docs/08 "Themes (removed)").
-- Tests: **432 server + 98 client** + an end-to-end page run (14 checks; see docs/10), all passing, 0 skipped. Migrations up to **020** (dev DB migrated).
+- Tests: **439 server + 100 client** + an end-to-end page run (14 checks; see docs/10), all passing, 0 skipped. Migrations up to **021** (dev DB migrated).
 - **Backend features are complete.** Done, in order: auth (+Google), holds (Redis Lua), orders +
   payments (fake + Razorpay test mode), background jobs (BullMQ), waiting room, protection (rate
   limits, cap, Turnstile, honeypot), lucky draw, support inbox, bot strikes, admin side, load test
@@ -147,7 +150,7 @@ The user usually runs the app in a window titled "TicketBooking - npm run dev". 
 - `server/src/modules/` — auth, events (+ `events.cancel.js`), reservation (Redis Lua holds/stock),
   orders, payments (fake, razorpay, refunds), waiting-room, lottery, support, moderation, admin.
 - `server/src/jobs/` — BullMQ queue, processors, housekeeping. `server/src/lib/` — audit, mailer, rate limits, shortCache.
-- `server/migrations/001–020` · `server/test/` (one file per feature) · `server/test-support/` (fakes, helpers).
+- `server/migrations/001–021` · `server/test/` (one file per feature) · `server/test-support/` (fakes, helpers).
 - `client/src/` — pages, api, components, hooks, lib (error texts, statuses). React 19 + Vite.
 - `e2e/` — browser checks in headless Chrome (lib/browser.mjs = a tiny DevTools-protocol driver; run-test-stack.ps1
   starts/stops the :5099/:5199 test stack; responsive.mjs). Output in e2e/.out/ (git-ignored).

@@ -330,6 +330,17 @@ Every significant choice, the alternatives considered, and why. Newest at the bo
 |---|---|---|
 | Remove the picker AND the nine try-out themes, their switch, font and petals | hide the picker only | ~630 lines of CSS and a 51 KB font nobody could reach; one look is simpler to keep consistent (the history keeps them) |
 
+## Admin trip management (2026-11-30)
+
+| Decision | Rejected | Why |
+|---|---|---|
+| Separate Bus trips and Trains sections, each a list + a trip page | one "Buses & trains" page with two forms and two lists | the user's option B; each kind gets filters and room for its own numbers |
+| One server module for both kinds (`admin.trips.js`, a table of differences) | the same code twice in bus/ and train/ | the cancel rules (lock order, refunds) are written and tested once |
+| Cancel = lock the trip, then its bookings, refunds recorded in the same transaction, sent after the commit | refunds inside the transaction, or a background sweep | the order every booking change uses, so they queue instead of deadlocking (the race tests run it against holds and a second admin); a refund row can't be lost, and the payment provider is never called while rows are locked |
+| A reason is required and kept on the trip | cancel without a reason | customers and the audit log should be able to see why |
+| Cancelled trips stay (a "Cancelled" tab), nothing deleted | deleting the trip | the bookings and refunds point at it; history matters |
+| Departed trips can't be cancelled | allow it | the journey happened (or not) outside the app: refunds then are a support case, not a button |
+
 ## The admin console (2026-11-29)
 
 | Decision | Rejected | Why |

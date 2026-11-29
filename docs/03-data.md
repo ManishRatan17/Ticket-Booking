@@ -18,6 +18,7 @@ The database structure lives in numbered SQL files in [server/migrations/](../se
 | `002_auth.sql` | users get `role`, `password_changed_at`, lowercase-email check; new `sessions`, `refresh_tokens`, `password_reset_tokens` |
 | `003_google_login.sql` | `password_hash` becomes optional; users get `email_verified_at`; new `user_identities`; new revoke reason `account_linked` |
 | `005_waiting_room.sql` | events get `admission_per_second` (NULL = no waiting room) |
+| `021_trip_cancellation.sql` | `bus_trips` and `train_trips` get `cancel_reason` (≤ 500 characters; `cancelled_at` already existed); new refund reason `trip_cancelled` |
 | `018_booking_payments.sql` | bus and train bookings get `passengers_at`, `payment_provider`, `provider_order_id` (UNIQUE), `payment_id` (UNIQUE), `paid_at`; `refunds.order_id` becomes optional, with `booking_kind` + `booking_id` (exactly one target: CHECK); new refund reasons `booking_cancelled`, `seats_unavailable`, `booking_not_payable` |
 | `017_train.sql` | train booking ([24](24-train-booking.md)): `train_trips`, `train_trip_classes` (fare + berths per class), `train_bookings` (UNIQUE user + key, `pnr` UNIQUE, one held per trip and person), `train_booking_berths` (**unique (trip, berth) over active berths**) |
 | `016_bus.sql` | bus booking ([23](23-bus-booking.md)): `bus_trips`, `bus_bookings` (UNIQUE user + idempotency key; one held per trip and person), `bus_booking_seats` (**unique (trip, seat) over active seats**: never two bookings on one seat) |
@@ -179,6 +180,10 @@ Redis runs with `--appendonly yes` (every write logged to disk), which reduces b
 | `age` | INTEGER 1–120 | |
 | `gender` | TEXT female / male / other | |
 | `created_at`, `last_used_at` | TIMESTAMPTZ | the list is most recently used first; at most 20 kept per person (the least recently used go) |
+
+## Cancelling a trip (migration 021, 2026-11-30)
+
+An admin cancels a bus trip or a train: the trip row gets `cancelled_at` + `cancel_reason` (why, 3–500 characters, checked by the API; the column allows ≤ 500), its held/confirmed bookings become `cancelled` with their seats/berths freed (`active = false`), and each **paid** booking gets a `refunds` row with the reason `trip_cancelled` (`booking_kind` + `booking_id`). Nothing is deleted: the list's "Cancelled" tab and the trip page read these columns. See [20](20-admin-side.md#trips-bus-and-train).
 
 ## Bus layout (migration 020, 2026-11-29)
 

@@ -66,11 +66,11 @@ export function AdminOverviewPage() {
             <Icon name="plus" />
             Create an event
           </Link>
-          <Link to="/admin/trips" className="button button-secondary button-small">
+          <Link to="/admin/bus?add=1" className="button button-secondary button-small">
             <Icon name="bus" />
             Add a bus trip
           </Link>
-          <Link to="/admin/trips" className="button button-secondary button-small">
+          <Link to="/admin/train?add=1" className="button button-secondary button-small">
             <Icon name="train" />
             Add a train
           </Link>
@@ -80,8 +80,8 @@ export function AdminOverviewPage() {
 
       <div className="console-stats">
         <Stat to="/admin/events" icon="ticket" label="Sales open" value={o?.sales.open} note={o && `${o.sales.upcoming} coming up`} />
-        <Stat to="/admin/trips" icon="bus" label="Upcoming bus trips" value={o?.trips.bus} note="not departed, not cancelled" />
-        <Stat to="/admin/trips" icon="train" label="Upcoming trains" value={o?.trips.train} note="not departed, not cancelled" />
+        <Stat to="/admin/bus" icon="bus" label="Upcoming bus trips" value={o?.trips.bus} note="not departed, not cancelled" />
+        <Stat to="/admin/train" icon="train" label="Upcoming trains" value={o?.trips.train} note="not departed, not cancelled" />
         <Stat
           to="/admin/events"
           icon="bolt"

@@ -2623,7 +2623,9 @@ textarea {
   font-weight: 600;
 }
 .console-stat__value {
-  font-size: 2rem;
+  /* two cards side by side on a phone: a money amount (₹1,780.00) must fit, and a huge one wraps */
+  font-size: clamp(var(--text-xl), 5.5vw, 2rem);
+  overflow-wrap: anywhere;
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.1;
@@ -3968,4 +3970,49 @@ button:not([class]):disabled {
 }
 .seat-legend .seat.seat--berth {
   height: 1.5rem;
+}
+
+/* ADMIN TRIPS (AdminTripListPage / AdminTripDetailPage): the add form, the trip table, passengers, cancelling. */
+.console-form {
+  margin-bottom: var(--space-5);
+}
+.console-form .panel {
+  max-width: 48rem;
+}
+.trip-table td {
+  vertical-align: top;
+}
+.trip-table__name {
+  display: block;
+  font-weight: 700;
+}
+.trip-table td .muted {
+  display: block;
+  font-size: var(--text-sm);
+}
+.trip-table__sold {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 700;
+}
+.trip-table .availability {
+  display: block;
+  min-width: 5rem;
+}
+.place-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+.danger-zone {
+  border-color: color-mix(in srgb, var(--danger) 35%, var(--border));
+}
+.danger-zone h2 {
+  color: var(--danger);
+}
+.danger-zone .button {
+  width: auto;
 }

@@ -25,7 +25,8 @@ export function adminCanOpen(pathname) {
 export const ADMIN_SECTIONS = [
   { to: '/admin', label: 'Overview', icon: 'grid', end: true },
   { to: '/admin/events', label: 'Events', icon: 'ticket' },
-  { to: '/admin/trips', label: 'Buses & trains', icon: 'train' },
+  { to: '/admin/bus', label: 'Bus trips', icon: 'bus' },
+  { to: '/admin/train', label: 'Trains', icon: 'train' },
   { to: '/admin/support', label: 'Support inbox', icon: 'chat' },
   { to: '/admin/refunds', label: 'Refunds', icon: 'refund' },
   { to: '/admin/restrictions', label: 'Restrictions', icon: 'shield', restrictions: true },

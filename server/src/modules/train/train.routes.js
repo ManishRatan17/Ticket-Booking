@@ -51,5 +51,4 @@ trainRouter.use('/bookings', bookingPaymentRoutes('train'));
 trainRouter.get('/bookings/:id', authenticate, validate({ params: idParamsSchema }), controller.getBooking);
 
 export const trainAdminRouter = Router();
-trainAdminRouter.get('/trips', controller.listTripsForAdmin);
 trainAdminRouter.post('/trips', validate({ body: createTripSchema }), controller.createTrip);

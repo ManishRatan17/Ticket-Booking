@@ -1,117 +1,16 @@
-// Admin → Trips: add bus trips and trains (the platform's own inventory), and see what's coming up.
-import { useCallback, useEffect, useState } from 'react'
-import { adminTrips } from '../api/bookings.js'
-import { withFreshRole } from '../api/admin.js'
-import { Alert } from '../components/Alert.jsx'
-import { FormField } from '../components/FormField.jsx'
-import { errorMessage, fieldErrors } from '../lib/errorMessages.js'
-import { formatDate, formatMoney } from '../lib/format.js'
-import { CLASS_NAMES, nowForDateTimeInput } from '../lib/booking.js'
+// The admin's "add a trip" forms: a bus trip (seater or sleeper, one or two decks) and a train (classes
+// with fare, coaches and berths per coach). Used by Admin → Bus trips and Trains.
+import { useState } from 'react'
+import { adminTrips } from '../../api/bookings.js'
+import { Alert } from '../Alert.jsx'
+import { FormField } from '../FormField.jsx'
+import { errorMessage, fieldErrors } from '../../lib/errorMessages.js'
+import { CLASS_NAMES, nowForDateTimeInput } from '../../lib/booking.js'
 
 const busApi = adminTrips('bus')
 const trainApi = adminTrips('train')
 const iso = (local) => (local ? new Date(local).toISOString() : '')
 const paise = (rupees) => Math.round(Number(rupees) * 100)
-
-export function AdminTripsPage() {
-  const [buses, setBuses] = useState(null)
-  const [trains, setTrains] = useState(null)
-  const [error, setError] = useState(null)
-
-  const load = useCallback(() => {
-    withFreshRole(() => busApi.list()).then((r) => setBuses(r.trips), (err) => setError(errorMessage(err)))
-    withFreshRole(() => trainApi.list()).then((r) => setTrains(r.trips), (err) => setTrains({ error: errorMessage(err) }))
-  }, [])
-  useEffect(() => {
-    load()
-  }, [load])
-
-  return (
-    <section>
-      <h1>Trips</h1>
-      <p className="muted">The platform's own buses and trains. Customers find them under Bus and Train.</p>
-      <Alert>{error}</Alert>
-      <div className="admin-trips">
-        <BusTripForm onCreated={load} />
-        <TrainTripForm onCreated={load} />
-      </div>
-
-      <h2>Upcoming buses</h2>
-      {buses === null ? (
-        <p className="muted">Loading…</p>
-      ) : buses.length === 0 ? (
-        <p className="muted">None yet.</p>
-      ) : (
-        <div className="table-wrap">
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th>Route</th>
-                <th>Departs</th>
-                <th>Operator</th>
-                <th>Fare</th>
-                <th>Seats left</th>
-              </tr>
-            </thead>
-            <tbody>
-              {buses.map((t) => (
-                <tr key={t.id}>
-                  <td>
-                    {t.from} → {t.to}
-                  </td>
-                  <td>{formatDate(t.departsAt)}</td>
-                  <td>
-                    {t.operator} · {t.busNumber}
-                  </td>
-                  <td>{formatMoney(t.farePaise)}</td>
-                  <td>
-                    {t.seatsLeft} / {t.totalSeats}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      <h2>Upcoming trains</h2>
-      {trains === null ? (
-        <p className="muted">Loading…</p>
-      ) : trains.error ? (
-        <Alert>{trains.error}</Alert>
-      ) : trains.length === 0 ? (
-        <p className="muted">None yet.</p>
-      ) : (
-        <div className="table-wrap">
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th>Train</th>
-                <th>Route</th>
-                <th>Departs</th>
-                <th>Classes (left / total)</th>
-              </tr>
-            </thead>
-            <tbody>
-              {trains.map((t) => (
-                <tr key={t.id}>
-                  <td>
-                    {t.trainNumber} · {t.trainName}
-                  </td>
-                  <td>
-                    {t.from} → {t.to}
-                  </td>
-                  <td>{formatDate(t.departsAt)}</td>
-                  <td>{t.classes.map((c) => `${c.code} ${c.available}/${c.total}`).join(' · ')}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </section>
-  )
-}
 
 function useForm(initial) {
   const [form, setForm] = useState(initial)
@@ -119,7 +18,7 @@ function useForm(initial) {
   return [form, set, setForm]
 }
 
-function BusTripForm({ onCreated }) {
+export function BusTripForm({ onCreated }) {
   const [form, set, setForm] = useForm({ operator: '', busNumber: '', from: '', to: '', departsAt: '', arrivesAt: '', fare: '', rows: '10', seatColumns: 'ABCD', berthType: 'seater', decks: '1' })
   const [errors, setErrors] = useState({})
   const [error, setError] = useState(null)
@@ -197,7 +96,7 @@ function BusTripForm({ onCreated }) {
 
 const CLASS_DEFAULTS = { '1A': [450_000, 1, 18], '2A': [280_000, 2, 46], '3A': [190_000, 3, 64], SL: [75_000, 4, 72], CC: [95_000, 2, 78], '2S': [30_000, 2, 80] }
 
-function TrainTripForm({ onCreated }) {
+export function TrainTripForm({ onCreated }) {
   const [form, set, setForm] = useForm({ trainNumber: '', trainName: '', from: '', to: '', departsAt: '', arrivesAt: '' })
   const [classes, setClasses] = useState(() =>
     Object.fromEntries(Object.entries(CLASS_DEFAULTS).map(([code, [fare, coaches, berths]]) => [code, { on: code === '3A' || code === 'SL', fare: String(fare / 100), coaches: String(coaches), berths: String(berths) }])),

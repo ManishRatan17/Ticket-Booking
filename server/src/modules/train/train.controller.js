@@ -52,6 +52,3 @@ export async function createTrip(req, res) {
   res.status(201).json({ trip });
 }
 
-export async function listTripsForAdmin(req, res) {
-  res.json({ trips: await train.listTripsForAdmin() });
-}

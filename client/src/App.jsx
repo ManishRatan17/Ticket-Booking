@@ -21,7 +21,8 @@ import { EventPage } from './pages/EventPage.jsx'
 import { CategoryPage } from './pages/CategoryPage.jsx'
 import { BusSeatsPage } from './pages/BusSeatsPage.jsx'
 import { BookingPage } from './pages/BookingPage.jsx'
-import { AdminTripsPage } from './pages/AdminTripsPage.jsx'
+import { AdminTripListPage } from './pages/AdminTripListPage.jsx'
+import { AdminTripDetailPage } from './pages/AdminTripDetailPage.jsx'
 import { CheckoutPage } from './pages/CheckoutPage.jsx'
 import { OrdersPage } from './pages/OrdersPage.jsx'
 import { SupportPage } from './pages/SupportPage.jsx'
@@ -69,7 +70,10 @@ function App() {
               <Route path="admin/users" element={<AdminUsersPage />} />
               <Route path="admin/events" element={<AdminEventsPage />} />
               <Route path="admin/events/:id" element={<AdminEventPage />} />
-              <Route path="admin/trips" element={<AdminTripsPage />} />
+              <Route path="admin/bus" element={<AdminTripListPage kind="bus" key="bus" />} />
+              <Route path="admin/train" element={<AdminTripListPage kind="train" key="train" />} />
+              <Route path="admin/:kind/trips/:id" element={<AdminTripDetailPage />} />
+              <Route path="admin/trips" element={<Navigate to="/admin/bus" replace />} />
               <Route path="admin/system" element={<AdminJobsPage />} />
               <Route path="admin/refunds" element={<AdminRefundsPage />} />
               <Route path="admin/audit" element={<AdminAuditPage />} />

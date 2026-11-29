@@ -70,4 +70,3 @@ export async function createTrip({ classes, ...trip }, adminId) {
   return repo.findTrip(pool, id);
 }
 
-export const listTripsForAdmin = () => repo.listUpcomingTrips(pool);

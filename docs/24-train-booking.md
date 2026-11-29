@@ -59,7 +59,9 @@ Classes: `1A` (berths H1-…), `2A` (A…), `3A` (B…), `SL` (S…), `CC` (C…
 | `POST /api/train/bookings/:id/cancel` | the owner | `200 { booking }` · `409 TRAIN_BOOKING_NOT_ACTIVE` · `409 TRAIN_TRIP_DEPARTED` · `404` |
 | `GET /api/train/bookings` · `/:id` | signed in | `200 { bookings }` (newest first) · `200 { booking }` · `404 TRAIN_BOOKING_NOT_FOUND` |
 | `POST /api/admin/train/trips` | admin | `{ trainNumber (4–5 digits), trainName, from, to, departsAt, arrivesAt, classes: [{ code, farePaise, coaches (1–24), berthsPerCoach (1–80) }] }` → `201 { trip }`; audited `train.trip.create` · `400` · `409 TRAIN_INVENTORY_EXTERNAL` |
-| `GET /api/admin/train/trips` | admin | `200 { trips }` |
+| `GET /api/admin/train/trips?status=upcoming\|departed\|cancelled` | admin | `200 { trips: [{ id, kind, trainNumber, trainName, from, to, departsAt, arrivesAt, capacity (all berths), sold, activeBookings, revenuePaise, status, cancelledAt, cancelReason }] }` (default upcoming; ≤ 200) |
+| `GET /api/admin/train/trips/:id` | admin | `200 { trip, bookings }` (each with its PNR, class and berths with passengers) · `404 TRAIN_TRIP_NOT_FOUND` |
+| `POST /api/admin/train/trips/:id/cancel` | admin | `{ reason (3–500) }` → `200 { trip, bookings, refundsStarted }`: every active booking cancelled, berths freed, paid ones refunded (`trip_cancelled`); audited `train.trip.cancel` · `400` · `404` · `409 TRAIN_TRIP_ALREADY_CANCELLED` · `409 TRAIN_TRIP_DEPARTED` |
 
 A booking: `{ id, status, pnr, classCode, trip: { id, trainNumber, trainName, from, to, departsAt, arrivesAt, cancelled }, travellers: [{ berth, passenger: { name, age, gender } | null }], amountPaise, heldUntil (only while held), contactPhone, confirmedAt, cancelledAt, createdAt }`.
 

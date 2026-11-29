@@ -26,8 +26,10 @@ export function bookingApi(kind) {
   }
 }
 
-// Admins: adding trips.
+// Admins: their trips (list by status, one with its bookings), adding one, cancelling one (refunds included).
 export const adminTrips = (kind) => ({
-  list: () => api(`/admin/${kind}/trips`),
+  list: (status = 'upcoming') => api(`/admin/${kind}/trips?status=${encodeURIComponent(status)}`),
+  get: (tripId) => api(`/admin/${kind}/trips/${id(tripId)}`),
   create: (trip) => api(`/admin/${kind}/trips`, { method: 'POST', body: trip }),
+  cancel: (tripId, reason) => api(`/admin/${kind}/trips/${id(tripId)}/cancel`, { method: 'POST', body: { reason } }),
 })

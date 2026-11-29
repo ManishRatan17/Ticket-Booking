@@ -21,6 +21,8 @@ const ACTIONS = {
   'POST /restrictions/:id/lift': ['restriction.lift', 'restriction'],
   'POST /bus/trips': ['bus.trip.create', 'bus_trip'],
   'POST /train/trips': ['train.trip.create', 'train_trip'],
+  'POST /bus/trips/:id/cancel': ['bus.trip.cancel', 'bus_trip'],
+  'POST /train/trips/:id/cancel': ['train.trip.cancel', 'train_trip'],
 };
 
 // Long texts (support messages) are shortened; the full text stays where it lives.

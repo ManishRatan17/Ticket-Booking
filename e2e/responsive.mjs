@@ -272,6 +272,7 @@ try {
   const eventId = ev.body.event.id
   const t1 = await apiCall('POST', '/admin/bus/trips', { operator: 'Shivneri Travels', busNumber: 'MH12 AB 1234', from: FROM, to: TO, departsAt: soon(3), arrivesAt: soon(3, 4), farePaise: 65_000, rows: 8, seatColumns: 'ABCD' })
   const t2 = await apiCall('POST', '/admin/bus/trips', { operator: 'Neeta Volvo', busNumber: 'MH14 XY 9876', from: FROM, to: TO, departsAt: soon(3, 5), arrivesAt: soon(3, 10), farePaise: 89_000, rows: 10, seatColumns: 'ABC' })
+  const t4 = await apiCall('POST', '/admin/bus/trips', { operator: 'Cancel Me Travels', busNumber: 'MH01 CX 1111', from: FROM, to: TO, departsAt: soon(4), arrivesAt: soon(4, 6), farePaise: 50_000, rows: 4, seatColumns: 'ABCD' })
   // a sleeper bus with two decks (lower L…, upper U…), 2 + 1 berths
   const t3 = await apiCall('POST', '/admin/bus/trips', { operator: 'VRL Sleeper', busNumber: 'KA01 SL 4321', from: FROM, to: TO, departsAt: soon(3, 8), arrivesAt: soon(3, 18), farePaise: 129_900, rows: 6, seatColumns: 'ABC', berthType: 'sleeper', decks: 2 })
   const train = await apiCall('POST', '/admin/train/trips', { trainNumber: '12123', trainName: 'Deccan Queen', from: FROM, to: TO, departsAt: soon(3), arrivesAt: soon(3, 3), classes: [{ code: '3A', farePaise: 190_000, coaches: 2, berthsPerCoach: 64 }, { code: 'SL', farePaise: 75_000, coaches: 3, berthsPerCoach: 72 }, { code: 'CC', farePaise: 95_000, coaches: 1, berthsPerCoach: 4 }] })
@@ -327,7 +328,10 @@ try {
         ['admin-overview', '/admin'],
         ['admin-events', '/admin/events'],
         ['admin-event', `/admin/events/${eventId}`],
-        ['admin-trips', '/admin/trips'],
+        ['admin-bus', '/admin/bus'],
+        ['admin-train', '/admin/train'],
+        ['admin-bus-trip', `/admin/bus/trips/${t2.body.trip.id}`],
+        ['admin-train-trip', `/admin/train/trips/${train.body.trip.id}`],
         ['admin-support', '/admin/support'],
         ['admin-refunds', '/admin/refunds'],
         ['admin-restrictions', '/admin/restrictions'],
@@ -476,6 +480,22 @@ try {
     if (shell.booking) consoleProblem('booking parts show in the console', '/admin')
     await go('/account')
     if ((await evaluate('location.pathname')) !== '/account') consoleProblem('an admin cannot open their account page', '/account')
+
+    await login(ADMIN)
+    // ---------- the admin cancels a trip through its page (the server's rules are tested in admin-trips.test.js)
+    {
+      const cancelProblem = (msg) => problems.set(`cancel|${msg}`, { kind: 'admin: cancel a trip', where: msg, extra: '', hits: new Set(['admin-bus-trip @ 1280']) })
+      await go(`/admin/bus/trips/${t4.body.trip.id}`)
+      if (!(await waitFor("document.querySelector('#cancel-reason')", 15000))) cancelProblem('no cancel form on an upcoming trip')
+      else {
+        await fill('#cancel-reason', 'The bus broke down')
+        await evaluate("document.querySelector('.danger-zone button[type=submit]').click()") // the confirm() dialog answers yes (see the browser setup)
+        if (!(await waitFor("[...document.querySelectorAll('.pill')].some((p) => p.textContent === 'Cancelled')", 15000))) cancelProblem('the page does not show the trip as cancelled')
+        else if (await evaluate("!!document.querySelector('#cancel-reason')")) cancelProblem('the cancel form is still there after cancelling')
+        const reasonShown = await evaluate("document.body.innerText.includes('The bus broke down')")
+        if (!reasonShown) cancelProblem('the reason is not shown')
+      }
+    }
 
     // ---------- saved travellers: give passengers with "Remember" ticked; the next booking offers them; the account lists them
     await login(ANN)

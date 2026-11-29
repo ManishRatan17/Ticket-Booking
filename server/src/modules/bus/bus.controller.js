@@ -53,6 +53,3 @@ export async function createTrip(req, res) {
   res.status(201).json({ trip: { ...bus.toPublicTrip(trip), seatLabels: trip.seatLabels } });
 }
 
-export async function listTripsForAdmin(req, res) {
-  res.json({ trips: (await bus.listTripsForAdmin()).map(bus.toPublicTrip) });
-}

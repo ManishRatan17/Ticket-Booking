@@ -47,7 +47,9 @@ held ──confirm──► confirmed ──cancel──► cancelled
 | `POST /api/bus/bookings/:id/cancel` | the booking's owner | `200 { booking }` · `409 BUS_BOOKING_NOT_ACTIVE` · `409 BUS_TRIP_DEPARTED` · `404` |
 | `GET /api/bus/bookings` · `GET /api/bus/bookings/:id` | signed in | `200 { bookings }` newest first (100) · `200 { booking }` · `404` |
 | `POST /api/admin/bus/trips` | admin | body `{ operator, busNumber, from, to, departsAt, arrivesAt, farePaise, rows (1–15), seatColumns ("ABCD", letters A–F) }` → `201 { trip }` with `seatLabels` (`1A … 10D`); audited as `bus.trip.create` · `400` (in the past, from = to, arrives before it leaves, repeated column) |
-| `GET /api/admin/bus/trips` | admin | `200 { trips }` (upcoming, with seats left) |
+| `GET /api/admin/bus/trips?status=upcoming\|departed\|cancelled` | admin | `200 { trips: [{ id, kind, operator, busNumber, berthType, decks, farePaise, from, to, departsAt, arrivesAt, capacity, sold, activeBookings, revenuePaise, status, cancelledAt, cancelReason }] }` (default upcoming; ≤ 200) · `400` (another status) |
+| `GET /api/admin/bus/trips/:id` | admin | `200 { trip, bookings: [{ id, status, customerEmail, amountPaise, paid, refund, createdAt, places: [{ label, name, age, gender }] }] }` · `404 BUS_TRIP_NOT_FOUND` |
+| `POST /api/admin/bus/trips/:id/cancel` | admin | `{ reason (3–500) }` → `200 { trip, bookings, refundsStarted }`: every held/confirmed booking cancelled and its seats freed, every paid one refunded (`trip_cancelled`); audited `bus.trip.cancel` · `400` (no reason) · `404` · `409 BUS_TRIP_ALREADY_CANCELLED` · `409 BUS_TRIP_DEPARTED` |
 
 A booking: `{ id, status, trip: { id, operator, busNumber, from, to, departsAt, arrivesAt, cancelled }, seats: [{ label, passenger: { name, age, gender } | null }], amountPaise, heldUntil (only while held), contactPhone, confirmedAt, cancelledAt, createdAt }`.
 

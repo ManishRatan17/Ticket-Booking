@@ -285,6 +285,8 @@ All need a signed-in person and only ever touch **their own** travellers.
 | `POST /api/travellers` | `{ travellers: [{ name (2–60), age (1–120), gender: female/male/other }] }` (1–6) | `201 { travellers }` (the whole list; a name already saved, any letter case, is updated; at most 20 kept) · `400` · `401` · `429` (30 an hour) |
 | `DELETE /api/travellers/:id` | | `204` · `404 TRAVELLER_NOT_FOUND` (also for someone else's id: it doesn't exist for you) · `401` |
 
+**Admin trips (2026-11-30):** `GET /api/admin/{bus|train}/trips?status=upcoming|departed|cancelled` (sold of all, active bookings, money kept, status), `GET /api/admin/{bus|train}/trips/:id` (the trip + every booking with its passengers), `POST /api/admin/{bus|train}/trips/:id/cancel { reason }` → every active booking cancelled, paid ones refunded (`trip_cancelled`) · `409 …_TRIP_ALREADY_CANCELLED` / `…_TRIP_DEPARTED`. Admins only, audited. Full answers: [23](23-bus-booking.md#endpoints), [24](24-train-booking.md#endpoints).
+
 **Bus layout (2026-11-29):** `POST /api/admin/bus/trips` also takes `berthType` ('seater' | 'sleeper') and `decks` (1 | 2); two decks label the places `L…` / `U…`; at most 90 places per bus (400). Trips and seat maps include `berthType` and `decks`. Details: [23 · Bus booking](23-bus-booking.md#sleeper-buses-and-two-decks-2026-11-29).
 
 **Bus seat map, who sleeps where (2026-11-29):** each seat of `GET /api/bus/trips/:id` has `occupant` ('female' | 'male' | 'other' | null): the passenger's gender for a CONFIRMED booking only; held places (even with details given) are `null`; never a name, age or account.

@@ -200,7 +200,7 @@ export async function processPayment(kind, { eventId, bookingId, paymentId, amou
 
 // Called by a module's cancel, INSIDE its transaction (trip + booking already locked): a confirmed,
 // paid booking gets its money back. Returns the refund id (process it after the commit), or null.
-export async function refundOnCancel(client, kind, booking) {
+export async function refundOnCancel(client, kind, booking, reason = 'booking_cancelled') {
   if (booking.status !== 'confirmed' || !booking.paymentId || !(booking.amountPaise > 0)) return null;
   return recordRefund(client, {
     bookingKind: kind,
@@ -209,7 +209,7 @@ export async function refundOnCancel(client, kind, booking) {
     provider: booking.paymentProvider,
     paymentId: booking.paymentId,
     amountPaise: booking.amountPaise,
-    reason: 'booking_cancelled',
+    reason,
   });
 }
 export { requestRefund };

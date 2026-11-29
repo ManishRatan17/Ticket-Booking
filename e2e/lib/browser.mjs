@@ -68,7 +68,7 @@ export async function openBrowser(profileDir, port = 9335) {
   // Sets an input's value the way React notices it.
   const fill = (selector, value) =>
     evaluate(`(() => { const el = document.querySelector(${JSON.stringify(selector)});
-      const proto = el.tagName === 'SELECT' ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
+      const proto = el.tagName === 'SELECT' ? HTMLSelectElement.prototype : el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
       Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, ${JSON.stringify(String(value))});
       el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); })()`)
   // An API call from inside the page (uses the page's login cookie).

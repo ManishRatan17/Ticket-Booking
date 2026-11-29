@@ -82,7 +82,6 @@ export async function createTrip({ rows, seatColumns, ...trip }, adminId) {
   return repo.insertTrip(pool, { ...trip, seatLabels, createdBy: adminId });
 }
 
-export const listTripsForAdmin = () => repo.listUpcomingTrips(pool);
 export const listRoutes = () => repo.listRoutes(pool);
 
 // ---------- holding seats ----------

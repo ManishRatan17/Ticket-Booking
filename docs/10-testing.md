@@ -5,7 +5,7 @@ docker compose up -d     # the server tests use the real PostgreSQL and Redis
 npm test                 # server (node:test) then client (Vitest)
 ```
 
-Today: **432 server tests + 98 client tests**, plus an end-to-end run through the real pages (14 checks, below), all passing, none skipped.
+Today: **439 server tests + 100 client tests**, plus an end-to-end run through the real pages (14 checks, below), all passing, none skipped.
 
 ## Their own database, and CI
 
@@ -98,6 +98,7 @@ Kept outside `test/` because Node runs every file inside `test/` as a test.
 | `train.test.js` | train booking: admins create trips with classes (bad input, audited); search by cities, date and class; berths allocated in order → confirm → a 10-digit PNR (twice: same PNR); not enough berths → how many left; class not offered; one hold per trip; key required; admins and guests refused; 10 identical retries → one booking; **30 people, 10 berths → exactly 10, all different**; **20 people, 2–3 each from 20 → no berth twice**; expiry; cancel; **the external provider → 503 / 501, never invented trains** |
 | `bus.test.js` | the seat map shows a woman or a man only for confirmed places (held, even with details but unpaid: nobody; never a name, age or email); two-deck sleeper buses (labels L…/U…, a berth on either deck held, at most 90 per bus, defaults seater/one deck); bus booking: admins create trips (seat map from rows × columns, bad input, audited); search by cities in any case and an Indian travel date; the seat map never shows who; hold → confirm with passengers → history; taken / unknown / repeated / too many seats; one hold per trip; key required; admins and guests refused; **10 identical retries at once → one booking**; **25 people, one seat → exactly one wins**; **30 people, overlapping pairs → no seat twice**; an expired hold frees its seats and can't be confirmed; cancel frees seats, twice → 409, after departure → 409 |
 | `admin-overview.test.js` | the overview is admins only (401 / 403); every count is a number; the counts are real, checked inside one REPEATABLE READ transaction that is rolled back (other test files can't change what it sees): an upcoming bus trip counts, a departed or cancelled one doesn't; a new train and an open support request count |
+| `admin-trips.test.js` | admin trip management: customers get 403 (list, trip, cancel); the list and one trip have the right numbers (sold of all, active bookings, money kept) and every booking with its passengers; cancelling a bus trip needs a reason, cancels every booking, refunds the paid one (`trip_cancelled`), frees the seats, refuses new holds (`BUS_TRIP_CANCELLED`) and is audited; a departed trip → 409; cancelling a train refunds and frees the berths; **two admins at the same moment** → one 200, one 409, one refund; **holds racing the cancel** → no active booking left |
 | `travellers.test.js` | saved travellers: signed out → 401; saved and listed most recently used first; the same name (any letter case) updates; the passenger rules (2–60 characters, age 1–120, female/male/other, 1–6 at a time; nothing half-saved); at most 20 kept, the least recently used go; private: nobody else sees or deletes them (404) |
 | `india-date.test.js` | "today" is a day in India: just after midnight there it is already the next day (still yesterday in UTC); a date before it is past, today and later are fine |
 | `http-client.test.js` | the shared client for outside services against a local HTTP server: 2xx/4xx returned (a 404 never retried), a slow service → 504 at the timeout (never hangs), a GET failing with 5xx retried until it works, a POST never retried (it may have booked) unless marked idempotent, 429 → 503, nothing listening → 502, HTML instead of JSON → 502 |
@@ -119,7 +120,8 @@ Kept outside `test/` because Node runs every file inside `test/` as a test.
 | `lib/savedTravellers.test.js` | a saved traveller fills the first empty row; a full form is untouched; someone already in the form (any letter case) is no longer offered |
 | `lib/supportRequests.test.js` | Help & requests: where a request stands (whose turn: "The organisers replied" / "Waiting for the organisers" / the outcome), its title (kind, extra tickets, event), the order (your turn first, then waiting, then finished; newest first) |
 | `lib/myBookings.test.js` | My bookings: each booking lands in the right tab (held/confirmed and not departed → upcoming; departed → past; cancelled, expired, failed → cancelled; paid and pending event orders → upcoming); the order (soonest trip first, then event tickets; past and cancelled newest first); what a card says (route, operator or train, seats or class + travellers + PNR, ticket numbers, status, the next step: Continue booking / Pay now / View ticket); refunds spelled out |
-| `lib/navigation.test.js` | who sees which shortcut: customers Home · Trains · Buses · Events · My bookings; admins Home · Events · Admin (no booking links); signed out browsing only; the account menu's items per role; the name before the @ |
+| `lib/adminTrips.test.js` | a trip's title (the bus with its layout, or the train); before cancelling: how many bookings get cancelled, how many paid ones refunded, how much money |
+| `lib/navigation.test.js` | who sees which shortcut: customers Home · Events · My bookings; the console's sections (Bus trips and Trains separate); admins Home · Events · Admin (no booking links); signed out browsing only; the account menu's items per role; the name before the @ |
 | `lib/dismiss.test.js` | the phone menu and the theme picker close on Escape (not on other keys) and on a tap outside (not inside), and stop listening once closed |
 | `api/botCheck.test.js` | the "are you a person?" token goes in `X-Turnstile-Token` (register and queue join); no header without a token; the honeypot field is sent only when filled |
 
@@ -134,6 +136,7 @@ Kept outside `test/` because Node runs every file inside `test/` as a test.
 | The phone menu | ☰ opens it, every link is on screen, and Escape, a tap outside, and choosing a link each close it; its Account group has Account & devices, Help & requests and Log out |
 | Saved travellers (1280) | passengers given with "Remember" ticked (it is by default); the next booking offers them as chips; a tap fills the form right and the chip disappears; the account page lists them |
 | The admin console (1280) | an admin opening Home, Events, an event, Trains, a bus seat map, My bookings or Help lands on /admin; the console has its sidebar, no customer navbar and no booking parts; the account page still opens |
+| Cancelling a trip (1280) | the admin opens an upcoming bus trip, writes a reason, presses Cancel (the confirm is answered yes): the page shows the **Cancelled** pill and the reason, and the cancel form is gone. The admin pages are now Bus trips, Trains and one trip of each (36 pages in all) |
 | Back links (1280) | the bus seat page, the bus and the train booking page, opened directly (no browser history): the back link goes to exactly that trip's results address, and following it shows the trip |
 | The account menu (1280) | opens a panel that stays on screen, says who is signed in, has My bookings, Account & devices, Help & requests and Log out; Escape closes it and puts the focus back on the button; a tap outside closes it |
 | Output (git-ignored) | `e2e/.out/responsive/report.md` (problems grouped by kind, with the pages and widths), `report.json`, `board.html` (screenshots: one row per page, one column per width) |
@@ -232,6 +235,8 @@ A test only proves something once it has been seen to **fail for the right reaso
 | the category animation rendered inside the page again (no portal) | `check:fullscreen`: 18 problems: at 1280 / 1920 it covered only the 1080px column (e.g. 420 → 1500 of 1920), and at every width the navbar was on top |
 | responsive: the admin trips grid back to `minmax(20rem, 1fr)` | the responsive check: the page 336 px wide at 320, naming both forms |
 | responsive: the touch size for bus seats removed | the responsive check: 32 seats at 42×38 px |
+| cancelling a trip: the trip row's `FOR UPDATE` removed | admin-trips.test.js the race test failed (the two cancels were no longer one 200 + one 409) |
+| cancelling a trip: the refund skipped (bookings cancelled, money kept) | admin-trips.test.js: 3 tests (bus cancel, train cancel, two admins) |
 | the overview counting cancelled bus trips | admin-overview.test.js: "only the upcoming bus trip counts" |
 | the admin redirect removed from Layout | the responsive check: 7 × "an admin opening … stays on …" |
 | the seat map's occupant without "confirmed only" | bus.test.js "a booking with passenger details but NOT paid yet shows nobody": the unpaid passenger's gender appeared |

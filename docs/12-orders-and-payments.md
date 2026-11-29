@@ -141,6 +141,8 @@ Until now, four situations only printed `[refund] … refund it` in the log: mon
 | `amount_mismatch` | a different amount was paid than the order's: **what was paid** goes back |
 | `order_already_failed` | a payment for an order that had already failed |
 | `event_cancelled` | the admin cancelled the event (see below) |
+| `booking_cancelled` · `seats_unavailable` · `booking_not_payable` | bus and train bookings (see "Paying for bus and train bookings") |
+| `trip_cancelled` | an admin cancelled the whole bus trip or train: every paid booking on it ([20](20-admin-side.md#trips-bus-and-train)) |
 
 ```
 payment transaction ──► refunds row (INSIDE the same transaction, UNIQUE per payment)
@@ -214,6 +216,7 @@ A **free** trip (fare 0) is confirmed by the passenger details alone; nothing to
 | No race between payments, holds and cancels | the payment transaction locks the **trip, then the booking**, the same order as holds and cancels. Measured: without these locks, 10 deliveries + a second payment at once were not handled correctly (the race test fails) |
 | Money that buys nothing goes back, once | a refund recorded **inside** the payment transaction (`UNIQUE (payment_id)`), processed by the refund job: a second payment for a paid booking, a payment for a cancelled one (`booking_not_payable`), a wrong amount (`amount_mismatch`: the booking stays payable) |
 | A payment after the hold ran out | other run-out holds give their seats back first; if this booking's seats are still free → **confirmed**; if someone else holds them → `expired` + refunded (`seats_unavailable`) |
+| An admin cancelling the trip refunds every paid booking on it | `trip_cancelled`, one refund row per paid booking, recorded in the cancel's transaction (trip locked first, then its bookings) and processed after the commit |
 | Cancelling a paid booking refunds it | `booking_cancelled`, recorded in the cancel's transaction; the booking shows `refund`, the person gets an email |
 | A failed attempt changes nothing | the person can pay again while the hold lasts (as with Razorpay's `payment.failed`) |
 

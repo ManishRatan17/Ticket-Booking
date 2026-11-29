@@ -33,13 +33,13 @@ test('the account button shows the name before the @', () => {
 })
 
 test('admins stay in their console: the console and their account open; every booking page sends them away', () => {
-  for (const p of ['/admin', '/admin/events', '/admin/events/7', '/admin/trips', '/account']) expect(adminCanOpen(p)).toBe(true)
+  for (const p of ['/admin', '/admin/events', '/admin/events/7', '/admin/bus', '/admin/train/trips/3', '/account']) expect(adminCanOpen(p)).toBe(true)
   for (const p of ['/', '/events', '/events/7', '/book/train', '/book/bus/trips/3', '/orders', '/support', '/checkout/5', '/administrator']) {
     expect(adminCanOpen(p)).toBe(false)
   }
 })
 
 test('the console has its sections, each opening inside the console', () => {
-  expect(labels(ADMIN_SECTIONS)).toEqual(['Overview', 'Events', 'Buses & trains', 'Support inbox', 'Refunds', 'Restrictions', 'Users', 'System', 'Audit log'])
+  expect(labels(ADMIN_SECTIONS)).toEqual(['Overview', 'Events', 'Bus trips', 'Trains', 'Support inbox', 'Refunds', 'Restrictions', 'Users', 'System', 'Audit log'])
   for (const s of ADMIN_SECTIONS) expect(adminCanOpen(s.to)).toBe(true)
 })
