@@ -184,6 +184,7 @@
   --duration-slow: 450ms;
 
   /* ---------- layers ---------- */
+  --z-popover: 50; /* a suggestion list over the page (CitySearch) */
   --z-fullscreen: 900;
   --z-overlay: 1000;
 

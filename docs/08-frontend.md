@@ -117,6 +117,15 @@ The user's choice, approved from a one-page preview: [design/](../design/README.
 - **Search form** ([TripSearchForm.jsx](../client/src/components/booking/TripSearchForm.jsx), home and both booking pages): boxed fields with an icon and the label inside; the input fills the box (one 44px+ tap target); the swap button sits between From and To.
 - **Footer:** navy, in four columns (brand · Book · Account · Help).
 
+## The From / To suggestions: train names as you type (2026-11-30)
+
+The From and To boxes of every search form (the home page panel and the Train / Bus pages) are [CitySearch](../client/src/components/booking/CitySearch.jsx) boxes, which replaced the browser's `<datalist>` (it showed city names only, looked different in every browser, and hardly worked on phones).
+
+- **What it offers** ([lib/citySuggestions.js](../client/src/lib/citySuggestions.js), tested): **routes** ("Pune → Mumbai · 3 trips", with the trains on it underneath: "12124 Deccan Queen, 11008 Deccan Express +1 more") whose city starts with what was typed (the start of any word: "mum" finds Navi Mumbai); and, from 2 letters on, **trains** found by name ("deccan") or the start of their number ("121"), each with its route and next day ("Mumbai → Pune · next 3 Dec"). Buses suggest their **operators** the same way. The To box only offers routes from the chosen From city (when it's one we know). At most 8; when both kinds match, room is kept for 3 trains.
+- **Choosing a suggestion fills From AND To** (a route or a train is both places). Any other text can still be typed and searched.
+- **How it's used:** ↓ / ↑ move, Enter picks (without sending the form), Escape or Tab closes; a tap picks, a tap outside closes (`useDismiss`). The box follows the ARIA 1.2 combobox pattern (`role="combobox"`, `aria-expanded`, `aria-activedescendant`, a `listbox` of `option`s) and a hidden live line says "5 suggestions" for screen readers.
+- **Looks:** a list under the box, as wide as the box, on the `--z-popover` layer; each suggestion is at least 44 px tall (`--tap-target`); long names wrap. Data: `GET /api/{train|bus}/routes`, which lists each route's trains / operators ([09](09-api-reference.md)).
+
 ## The train and bus pages, organised; real back links (2026-11-29)
 
 - **Category page:** "← Home", then a header with the category's icon, its name and one line; the search panel; the results.
@@ -201,7 +210,7 @@ Every page sits in one shell ([Layout.jsx](../client/src/components/Layout.jsx))
 
 | Page | What it does |
 |---|---|
-| `/book/bus`, `/book/train` | the search (from / to with suggestions from `GET /api/{bus|train}/routes`, a swap button, the travel date, a class for trains) and the trips found. The search lives in the URL (`?from=…&to=…&date=…&class=…`): back button and shared links work |
+| `/book/bus`, `/book/train` | the search (from / to with suggestions, see "The From / To suggestions" above; a swap button, the travel date, a class for trains) and the trips found. The search lives in the URL (`?from=…&to=…&date=…&class=…`): back button and shared links work |
 | `/book/bus/trips/:id` | the **seat map**: rows with the aisle in the middle (`seatRows()`), free / yours / taken, up to 6 seats, the total, "Hold N seats for 10 minutes" |
 | train results | each class: fare, berths left, a travellers picker (1–6) and **Book** (the server allocates the berths) |
 | `/book/{bus|train}/bookings/:id` | one page for both: steps (Seats/Class → Passengers/Travellers → Payment → Confirmed), the hold countdown on the server's clock, the passenger form, the payment panel (the fake provider, or Razorpay when the server has it; the page asks the server until the payment is decided), then the ticket (PNR for trains) and **Cancel** (a paid booking is refunded) |

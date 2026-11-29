@@ -330,6 +330,15 @@ Every significant choice, the alternatives considered, and why. Newest at the bo
 |---|---|---|
 | Remove the picker AND the nine try-out themes, their switch, font and petals | hide the picker only | ~630 lines of CSS and a 51 KB font nobody could reach; one look is simpler to keep consistent (the history keeps them) |
 
+## Train names in the city search (2026-11-30)
+
+| Decision | Rejected | Why |
+|---|---|---|
+| Our own suggestion box (ARIA combobox) | the browser's `<datalist>` with labels; a library (Downshift, Headless UI, react-select) | the datalist can't be styled and hardly shows on phones (labels missing in Firefox and iPhones); a library is a new dependency that fights the design tokens; the box is ~120 lines and its rules are a tested pure function |
+| The trains come with the routes (`GET …/routes` lists them) | a search request per key press | one request when the page opens; nothing to wait for while typing; no extra load on the API |
+| Choosing a train or a route fills From AND To | fill only the box being typed in | a train runs between two places: the user's choice (2026-11-30) |
+| Trains are searched from 2 letters on, at most 8 suggestions, 3 kept for trains | everything that matches | one letter matches almost every name; a short list is readable on a phone |
+
 ## Fare limits (2026-11-30)
 
 | Decision | Rejected | Why |

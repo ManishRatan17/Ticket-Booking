@@ -1,16 +1,21 @@
-// From / to / date (and, for trains, a class): the search form of both booking pages. The city boxes
-// suggest the upcoming routes (GET /api/{bus|train}/routes); any text can still be typed.
+// From / to / date (and, for trains, a class): the search form of both booking pages and the home page.
+// The From / To boxes (CitySearch) suggest the upcoming routes with their trains or bus operators, and find a
+// train by its name or number (GET /api/{bus|train}/routes, lib/citySuggestions.js); any text can still be typed.
 import { useState } from 'react'
 import { CLASS_NAMES, PAST_DATE_MESSAGE, isPastTravelDate, todayInIndia, tomorrowInIndia } from '../../lib/booking.js'
+import { suggestCities } from '../../lib/citySuggestions.js'
 import { Icon } from '../Icon.jsx'
+import { CitySearch } from './CitySearch.jsx'
 
 // variant 'panel': the home page's floating search panel (no card of its own).
 export function TripSearchForm({ routes = [], initial = {}, withClass = false, busy = false, variant = 'card', onSearch }) {
   const [form, setForm] = useState({ from: '', to: '', date: tomorrowInIndia(), classCode: '', ...initial })
   const [error, setError] = useState(null)
-  const fromCities = [...new Set(routes.map((r) => r.from))]
-  const toCities = [...new Set(routes.filter((r) => !form.from || r.from.toLowerCase() === form.from.trim().toLowerCase()).map((r) => r.to))]
   const set = (name) => (e) => setForm({ ...form, [name]: e.target.value })
+  const setText = (name) => (value) => setForm((f) => ({ ...f, [name]: value }))
+  // a suggestion (a route, or a train / bus operator on one) fills both places
+  const pickRoute = (option) => setForm((f) => ({ ...f, from: option.from, to: option.to }))
+  const placeholder = withClass ? 'City or train' : 'City or operator'
 
   function submit(e) {
     e.preventDefault()
@@ -31,33 +36,30 @@ export function TripSearchForm({ routes = [], initial = {}, withClass = false, b
   return (
     <form className={`trip-search${variant === 'panel' ? ' trip-search--panel' : ''}`} onSubmit={submit} noValidate>
       <div className={`trip-search__fields${withClass ? ' trip-search__fields--class' : ''}`}>
-        <div className="field field--boxed">
-          <Icon name="pin" />
-          <div className="field__body">
-            <label htmlFor="from">From</label>
-            <input id="from" list="from-cities" value={form.from} onChange={set('from')} autoComplete="off" placeholder="City" />
-          </div>
-          <datalist id="from-cities">
-            {fromCities.map((c) => (
-              <option key={c} value={c} />
-            ))}
-          </datalist>
+        <CitySearch
+          id="from"
+          label="From"
+          icon="pin"
+          value={form.from}
+          onChange={setText('from')}
+          options={suggestCities(routes, { field: 'from', text: form.from })}
+          onPick={pickRoute}
+          placeholder={placeholder}
+        >
           <button type="button" className="trip-search__swap" onClick={swap} aria-label="Swap from and to">
             <Icon name="swap" />
           </button>
-        </div>
-        <div className="field field--boxed">
-          <Icon name="flag" />
-          <div className="field__body">
-            <label htmlFor="to">To</label>
-            <input id="to" list="to-cities" value={form.to} onChange={set('to')} autoComplete="off" placeholder="City" />
-          </div>
-          <datalist id="to-cities">
-            {toCities.map((c) => (
-              <option key={c} value={c} />
-            ))}
-          </datalist>
-        </div>
+        </CitySearch>
+        <CitySearch
+          id="to"
+          label="To"
+          icon="flag"
+          value={form.to}
+          onChange={setText('to')}
+          options={suggestCities(routes, { field: 'to', text: form.to, from: form.from })}
+          onPick={pickRoute}
+          placeholder={placeholder}
+        />
         <div className="field field--boxed">
           <Icon name="calendar" />
           <div className="field__body">

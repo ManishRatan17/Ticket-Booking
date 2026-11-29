@@ -1128,6 +1128,66 @@ textarea {
 .trip-search .field--boxed :is(input, select):focus {
   box-shadow: none;
 }
+/* the From / To suggestions (CitySearch): a list under the box, as wide as the box */
+.city-search__list {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: var(--z-popover);
+  max-height: min(26rem, 60vh);
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+}
+.city-search__option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: var(--tap-target);
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.city-search__option.is-active {
+  background: var(--surface-muted);
+}
+.city-search__option > .icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  color: var(--brand-600);
+}
+.city-search__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.city-search__label {
+  color: var(--text);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.city-search__label small {
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.city-search__detail {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
 .trip-search__swap {
   display: grid;
   flex: none;

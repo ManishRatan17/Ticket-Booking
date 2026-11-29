@@ -467,6 +467,70 @@ try {
       }
     }
 
+    // ---------- the From / To suggestions (CitySearch): a train found by its name, picked with the keyboard on a
+    // small phone (the list stays on screen, options finger-sized); a route picked with a click on a laptop;
+    // Escape and a tap outside close the list. The rules themselves are tested in citySuggestions.test.js.
+    {
+      const suggestProblem = (msg, size) => problems.set(`suggest|${msg}`, { kind: 'search suggestions', where: msg, extra: '', hits: new Set([`train @ ${size}`]) })
+      const list = "document.querySelector('#from-suggestions')"
+      const key = (k) => evaluate(`document.querySelector('#from').dispatchEvent(new KeyboardEvent('keydown', { key: '${k}', bubbles: true }))`)
+      const places = () => evaluate("[document.querySelector('#from').value, document.querySelector('#to').value]")
+
+      await setSize(SIZES[0])
+      await go('/book/train')
+      await evaluate("document.querySelector('#from').focus()")
+      await fill('#from', 'deccan')
+      if (!(await waitFor(`${list} && ${list}.textContent.includes('12123 Deccan Queen')`, 15000))) suggestProblem('typing "deccan" does not suggest the train 12123 Deccan Queen', 320)
+      else {
+        const box = await evaluate(`(() => { const r = ${list}.getBoundingClientRect(); const small = [...${list}.querySelectorAll('[role=option]')].filter((o) => o.getBoundingClientRect().height < 44).length; return { inside: r.left >= 0 && r.right <= innerWidth, small, expanded: document.querySelector('#from').getAttribute('aria-expanded') } })()`)
+        if (!box.inside) suggestProblem('the suggestion list goes off the screen', 320)
+        if (box.small) suggestProblem(`${box.small} suggestions are shorter than 44px (too small for a finger)`, 320)
+        if (box.expanded !== 'true') suggestProblem('the box does not say it is open (aria-expanded)', 320)
+        // the train for this run is the one on its own route: move to it with ↓ and pick it with Enter
+        const index = await evaluate(`[...${list}.querySelectorAll('[role=option]')].findIndex((o) => o.textContent.includes(${JSON.stringify(`${FROM} → ${TO}`)}))`)
+        if (index < 0) suggestProblem("the train's suggestion does not show its route", 320)
+        else {
+          for (let i = 0; i <= index; i++) await key('ArrowDown')
+          await sleep(100)
+          await key('Enter')
+          await sleep(200)
+          const [from, to] = await places()
+          if (from !== FROM || to !== TO) suggestProblem(`choosing the train with ↓ and Enter filled From "${from}", To "${to}" (want ${FROM} → ${TO})`, 320)
+          if (await evaluate(`!!${list}`)) suggestProblem('the list stays open after choosing', 320)
+        }
+      }
+
+      await setSize(SIZES[4])
+      await go('/book/train')
+      await evaluate("document.querySelector('#from').focus()")
+      await fill('#from', FROM)
+      if (!(await waitFor(`${list} && ${list}.textContent.includes(${JSON.stringify(`${FROM} → ${TO}`)})`, 15000))) suggestProblem(`typing the city does not suggest its route ${FROM} → ${TO}`, 1280)
+      else {
+        if (!(await evaluate(`${list}.textContent.includes('12123 Deccan Queen')`))) suggestProblem("the route's suggestion does not name its train", 1280)
+        await key('Escape')
+        await sleep(150)
+        if (await evaluate(`!!${list}`)) suggestProblem('Escape does not close the suggestions', 1280)
+        // typing the same text again is no change for React: clear the box first, so the list really reopens
+        const reopen = async () => {
+          await fill('#from', '')
+          await fill('#from', FROM)
+          return waitFor(`${list} && ${list}.textContent.includes(${JSON.stringify(`${FROM} → ${TO}`)})`, 5000)
+        }
+        if (!(await reopen())) suggestProblem('typing again does not reopen the suggestions', 1280)
+        else {
+          await evaluate("document.querySelector('main').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))")
+          await sleep(150)
+          if (await evaluate(`!!${list}`)) suggestProblem('a tap outside does not close the suggestions', 1280)
+        }
+        if (await reopen()) {
+          await evaluate(`[...${list}.querySelectorAll('[role=option]')].find((o) => o.textContent.includes(${JSON.stringify(`${FROM} → ${TO}`)})).click()`)
+          await sleep(200)
+          const [from, to] = await places()
+          if (from !== FROM || to !== TO) suggestProblem(`clicking the route filled From "${from}", To "${to}"`, 1280)
+        }
+      }
+    }
+
     // ---------- the admin console: admins never see the booking side; they land on the Overview
     await login(ADMIN)
     const consoleProblem = (msg, page) => problems.set(`console|${msg}`, { kind: 'admin console', where: msg, extra: '', hits: new Set([`${page} @ 1280`]) })

@@ -5,7 +5,7 @@ docker compose up -d     # the server tests use the real PostgreSQL and Redis
 npm test                 # server (node:test) then client (Vitest)
 ```
 
-Today: **446 server tests + 102 client tests**, plus an end-to-end run through the real pages (14 checks, below), all passing, none skipped.
+Today: **446 server tests + 109 client tests**, plus an end-to-end run through the real pages (14 checks, below), all passing, none skipped.
 
 ## Their own database, and CI
 
@@ -121,6 +121,7 @@ Kept outside `test/` because Node runs every file inside `test/` as a test.
 | `lib/savedTravellers.test.js` | a saved traveller fills the first empty row; a full form is untouched; someone already in the form (any letter case) is no longer offered |
 | `lib/supportRequests.test.js` | Help & requests: where a request stands (whose turn: "The organisers replied" / "Waiting for the organisers" / the outcome), its title (kind, extra tickets, event), the order (your turn first, then waiting, then finished; newest first) |
 | `lib/myBookings.test.js` | My bookings: each booking lands in the right tab (held/confirmed and not departed → upcoming; departed → past; cancelled, expired, failed → cancelled; paid and pending event orders → upcoming); the order (soonest trip first, then event tickets; past and cancelled newest first); what a card says (route, operator or train, seats or class + travellers + PNR, ticket numbers, status, the next step: Continue booking / Pay now / View ticket); refunds spelled out |
+| `lib/citySuggestions.test.js` | the From / To suggestions: a city matches from the start of any word ("mum" → Navi Mumbai, not "une" → Pune); nothing typed → the routes, soonest first, each with its trains ("… +1 more"), "1 trip" / "3 trips"; "pun" → the routes leaving Pune; "deccan" / "1277" → the trains with their route and next day, soonest first; one letter → no train search; To only offers routes from the chosen From (an unknown From hides nothing); buses suggest their operators; at most 8, 3 kept for trains |
 | `lib/fareLimits.test.js` | the forms' copy of the fare limits equals the server's list (the test imports both); the hints read "Up to ₹1,00,000", "Up to ₹50,000", "Up to ₹10,000" |
 | `lib/adminTrips.test.js` | a trip's title (the bus with its layout, or the train); before cancelling: how many bookings get cancelled, how many paid ones refunded, how much money |
 | `lib/navigation.test.js` | who sees which shortcut: customers Home · Events · My bookings; the console's sections (Bus trips and Trains separate); admins Home · Events · Admin (no booking links); signed out browsing only; the account menu's items per role; the name before the @ |
@@ -138,6 +139,7 @@ Kept outside `test/` because Node runs every file inside `test/` as a test.
 | The phone menu | ☰ opens it, every link is on screen, and Escape, a tap outside, and choosing a link each close it; its Account group has Account & devices, Help & requests and Log out |
 | Saved travellers (1280) | passengers given with "Remember" ticked (it is by default); the next booking offers them as chips; a tap fills the form right and the chip disappears; the account page lists them |
 | The admin console (1280) | an admin opening Home, Events, an event, Trains, a bus seat map, My bookings or Help lands on /admin; the console has its sidebar, no customer navbar and no booking parts; the account page still opens |
+| The From / To suggestions (320 and 1280) | on a small phone: typing "deccan" suggests 12123 Deccan Queen; the list stays on screen, every suggestion is at least 44 px tall, the box says it is open (`aria-expanded`); ↓ to the train and Enter fills From and To and closes the list. On a laptop: typing the city suggests its route and names the train; Escape closes; a tap outside closes; clicking the route fills From and To |
 | Cancelling a trip (1280) | the admin opens an upcoming bus trip, writes a reason, presses Cancel (the confirm is answered yes): the page shows the **Cancelled** pill and the reason, and the cancel form is gone. The admin pages are now Bus trips, Trains, their add forms (`?add=1`) and one trip of each (38 pages in all) |
 | Back links (1280) | the bus seat page, the bus and the train booking page, opened directly (no browser history): the back link goes to exactly that trip's results address, and following it shows the trip |
 | The account menu (1280) | opens a panel that stays on screen, says who is signed in, has My bookings, Account & devices, Help & requests and Log out; Escape closes it and puts the focus back on the button; a tap outside closes it |
@@ -237,6 +239,8 @@ A test only proves something once it has been seen to **fail for the right reaso
 | the category animation rendered inside the page again (no portal) | `check:fullscreen`: 18 problems: at 1280 / 1920 it covered only the 1080px column (e.g. 420 → 1500 of 1920), and at every width the navbar was on top |
 | responsive: the admin trips grid back to `minmax(20rem, 1fr)` | the responsive check: the page 336 px wide at 320, naming both forms |
 | responsive: the touch size for bus seats removed | the responsive check: 32 seats at 42×38 px |
+| suggestions: choosing one fills only From (not To) | the responsive check: "choosing the train with ↓ and Enter filled … To (empty)" (320) and "clicking the route filled … To (empty)" (1280) |
+| suggestions: the To box ignores the chosen From city | citySuggestions.test.js "To: only the routes from the chosen From city" |
 | route suggestions: cancelled train trips not left out | train.test.js "routes name their trains" (the cancelled train was offered) |
 | route suggestions: the trains ordered latest first | train.test.js "routes name their trains" |
 | fare limits: the train schema back to ₹50,000 | fare-limits.test.js "a train: every class at most ₹10,000" |
