@@ -274,6 +274,15 @@ Every significant choice, the alternatives considered, and why. Newest at the bo
 | Category accent colours kept, but only on the icon tile, top bar and badge | one colour for everything | a quick recognition aid; the rest of the look is identical |
 | Building blocks as CSS classes; React components only where they remove repetition | a component for every button and card | lightweight; the existing pages already use these classes |
 
+## Saved travellers (2026-11-29)
+
+| Decision | Rejected | Why |
+|---|---|---|
+| A separate endpoint, called after the details are accepted | save inside the bus / train confirm | the booking stays exactly as tested; remembering can fail without touching it |
+| "Remember" ticked by default, shown right above the button | always save silently | the person's data, the person's choice; ticked because that's what most people want |
+| Unique by name per person (any letter case) | a new row every time | the same person booked twice is one traveller; a birthday updates the age |
+| At most 20, the least recently used go | unlimited | a family's list, not an address book |
+
 ## Help & requests (2026-11-29)
 
 | Decision | Rejected | Why |

@@ -274,3 +274,13 @@ curl -c jar.txt -H "Content-Type: application/json" \
 curl -b jar.txt http://localhost:5000/api/auth/me
 curl -b jar.txt -H "Content-Type: application/json" -d '{"quantity":2}' http://localhost:5000/api/events/1/holds
 ```
+
+## Saved travellers (modules/travellers, 2026-11-29)
+
+All need a signed-in person and only ever touch **their own** travellers.
+
+| Endpoint | Body | Answers |
+|---|---|---|
+| `GET /api/travellers` | | `200 { travellers: [{ id, name, age, gender, lastUsedAt }] }` most recently used first · `401` |
+| `POST /api/travellers` | `{ travellers: [{ name (2–60), age (1–120), gender: female/male/other }] }` (1–6) | `201 { travellers }` (the whole list; a name already saved, any letter case, is updated; at most 20 kept) · `400` · `401` · `429` (30 an hour) |
+| `DELETE /api/travellers/:id` | | `204` · `404 TRAVELLER_NOT_FOUND` (also for someone else's id: it doesn't exist for you) · `401` |

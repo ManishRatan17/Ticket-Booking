@@ -13,6 +13,7 @@ import ordersRouter from './modules/orders/orders.routes.js';
 import { paymentsRouter, webhooksRouter } from './modules/payments/payments.routes.js';
 import waitingRoomRouter from './modules/waiting-room/waiting-room.routes.js';
 import supportRouter from './modules/support/support.routes.js';
+import { travellersRouter } from './modules/travellers/travellers.js';
 import { busRouter } from './modules/bus/bus.routes.js';
 import { trainRouter } from './modules/train/train.routes.js';
 import { bookingWebhooksRouter } from './modules/booking-payments/booking-payments.routes.js';
@@ -66,6 +67,7 @@ export function createApp() {
   app.use('/api', paymentsRouter); // /api/payments/fake/…
   app.use('/api', waitingRoomRouter); // /api/events/:id/queue
   app.use('/api', supportRouter); // /api/support/requests…
+  app.use('/api', travellersRouter); // /api/travellers: saved passengers (modules/travellers/)
   app.use('/api/bus', busRouter); // bus booking: its own module (modules/bus/)
   app.use('/api/train', trainRouter); // train booking: its own module (modules/train/)
 

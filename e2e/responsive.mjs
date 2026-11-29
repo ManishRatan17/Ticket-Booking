@@ -467,6 +467,37 @@ try {
     if (shell.booking) consoleProblem('booking parts show in the console', '/admin')
     await go('/account')
     if ((await evaluate('location.pathname')) !== '/account') consoleProblem('an admin cannot open their account page', '/account')
+
+    // ---------- saved travellers: give passengers with "Remember" ticked; the next booking offers them; the account lists them
+    await login(ANN)
+    const travellerProblem = (msg, page) => problems.set(`travellers|${msg}`, { kind: 'saved travellers', where: msg, extra: '', hits: new Set([`${page} @ 1280`]) })
+    await go(`/book/bus/bookings/${busHeld.body.booking.id}`)
+    if (!(await waitFor("document.querySelector('#p0-name')", 15000))) travellerProblem('no passenger form', 'bus-passengers')
+    else {
+      for (const [i, p] of [['0', { name: 'Ann Sharma', age: 30, gender: 'female' }], ['1', { name: 'Ravi Sharma', age: 33, gender: 'male' }]]) {
+        await fill(`#p${i}-name`, p.name)
+        await fill(`#p${i}-age`, p.age)
+        await fill(`#p${i}-gender`, p.gender)
+      }
+      const ticked = await evaluate("document.querySelector('.remember-travellers input')?.checked")
+      if (!ticked) travellerProblem('"Remember these travellers" is not ticked by default', 'bus-passengers')
+      await evaluate("document.querySelector('.passenger-form button[type=submit]').click()")
+      if (!(await waitFor("!document.querySelector('#p0-name')", 15000))) travellerProblem('the passenger details were not accepted', 'bus-passengers')
+      await sleep(800) // the save runs after the details are accepted
+      await go(`/book/train/bookings/${trainHeld.body.booking.id}`)
+      const chips = (await waitFor("document.querySelectorAll('.saved-chip').length >= 2", 10000)) ? await evaluate("[...document.querySelectorAll('.saved-chip__name')].map((c) => c.textContent)") : []
+      if (!chips.includes('Ann Sharma') || !chips.includes('Ravi Sharma')) travellerProblem(`the next booking does not offer the saved travellers (offers: ${chips.join(', ') || 'none'})`, 'train-passengers')
+      else {
+        await evaluate("[...document.querySelectorAll('.saved-chip')].find((c) => c.textContent.includes('Ravi Sharma')).click()")
+        await sleep(200)
+        const row = await evaluate("({ name: document.querySelector('#p0-name').value, age: document.querySelector('#p0-age').value, gender: document.querySelector('#p0-gender').value })")
+        if (row.name !== 'Ravi Sharma' || row.age !== '33' || row.gender !== 'male') travellerProblem(`tapping a saved traveller fills the form wrongly (${JSON.stringify(row)})`, 'train-passengers')
+        if (await evaluate("[...document.querySelectorAll('.saved-chip__name')].some((c) => c.textContent === 'Ravi Sharma')")) travellerProblem('a traveller already in the form is still offered', 'train-passengers')
+      }
+      await go('/account')
+      const listed = await evaluate("[...document.querySelectorAll('.traveller-row strong')].map((s) => s.textContent)")
+      if (!listed.includes('Ann Sharma') || !listed.includes('Ravi Sharma')) travellerProblem(`the account page does not list them (lists: ${listed.join(', ') || 'none'})`, 'account')
+    }
     await send('Emulation.clearDeviceMetricsOverride')
   }
 

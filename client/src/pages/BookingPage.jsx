@@ -5,6 +5,7 @@ import { BackLink } from '../components/BackLink.jsx'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { bookingApi } from '../api/bookings.js'
+import { listTravellers, saveTravellers } from '../api/travellers.js'
 import { useAuth } from '../auth/useAuth.js'
 import { Alert } from '../components/Alert.jsx'
 import { BookingSteps } from '../components/booking/BookingSteps.jsx'
@@ -27,6 +28,7 @@ function Booking({ kind, id }) {
   const api = useMemo(() => bookingApi(kind), [kind])
   const { user } = useAuth()
   const [page, setPage] = useState(null) // { booking, offset }
+  const [savedTravellers, setSavedTravellers] = useState([]) // to fill the passenger form
   const [error, setError] = useState(null)
   const [notice, setNotice] = useState(null)
   const [editing, setEditing] = useState(false)
@@ -49,6 +51,14 @@ function Booking({ kind, id }) {
   // When the hold runs out, ask the server what happened (it may have been paid at the last second).
   const secondsLeft = useCountdown(held ? booking.heldUntil : null, page?.offset ?? 0, reload)
 
+  useEffect(() => {
+    let active = true
+    listTravellers().then(({ travellers }) => active && setSavedTravellers(travellers), () => {})
+    return () => {
+      active = false
+    }
+  }, [])
+
   async function saveDetails(details) {
     setBusy(true)
     setError(null)
@@ -56,9 +66,12 @@ function Booking({ kind, id }) {
       // A bus names each passenger's seat; a train's travellers follow the berth order.
       const body =
         kind === 'bus' ? { ...details, passengers: details.passengers.map((p, i) => ({ seat: page.booking.seats[i].label, ...p })) } : details
-      const { booking: saved } = await api.confirm(id, body)
+      const { remember, ...confirmBody } = body
+      const { booking: saved } = await api.confirm(id, confirmBody)
       setPage((p) => ({ ...p, booking: saved }))
       setEditing(false)
+      // keep them for next time (a failure here doesn't touch the booking: it's just not remembered)
+      if (remember) saveTravellers(details.passengers).then(({ travellers }) => setSavedTravellers(travellers), () => {})
     } catch (err) {
       setError(errorMessage(err))
     } finally {
@@ -123,6 +136,7 @@ function Booking({ kind, id }) {
               slots={slots}
               initial={slots.map((s) => s.passenger ?? {})}
               initialPhone={booking.contactPhone}
+              saved={savedTravellers}
               busy={busy}
               submitLabel={booking.payment?.required ? 'Continue to payment' : 'Confirm booking'}
               onSubmit={saveDetails}

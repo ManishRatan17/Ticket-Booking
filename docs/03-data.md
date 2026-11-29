@@ -168,3 +168,14 @@ Redis runs with `--appendonly yes` (every write logged to disk), which reduces b
 | Revoked-session markers | rebuilt from `sessions.revoked_at` (last 15 minutes) on startup and on every Redis reconnect |
 | Holds | **lost** — their tickets come back on sale. Accepted: holds are temporary; paid tickets are in PostgreSQL |
 | Rate-limit counters, sign-in attempts | lost; harmless |
+
+## Saved travellers (migration 019, 2026-11-29)
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | BIGINT identity | |
+| `user_id` | BIGINT → users, ON DELETE CASCADE | whose traveller (private to that account) |
+| `name` | TEXT, 2–60 characters | **unique per person, any letter case** (`saved_travellers_name_idx` on `(user_id, lower(name))`): saving a name again updates it |
+| `age` | INTEGER 1–120 | |
+| `gender` | TEXT female / male / other | |
+| `created_at`, `last_used_at` | TIMESTAMPTZ | the list is most recently used first; at most 20 kept per person (the least recently used go) |

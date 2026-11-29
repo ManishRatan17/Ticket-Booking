@@ -2,6 +2,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { listSessions, revokeSession } from '../api/auth.js'
+import { forgetTraveller, listTravellers } from '../api/travellers.js'
+import { GENDER_SHORT } from '../lib/savedTravellers.js'
 import { useAuth } from '../auth/useAuth.js'
 import { Alert } from '../components/Alert.jsx'
 import { errorMessage } from '../lib/errorMessages.js'
@@ -15,6 +17,7 @@ export function AccountPage() {
   const [sessions, setSessions] = useState(null) // null = still loading
   const [error, setError] = useState(null)
   const [busyId, setBusyId] = useState(null) // which button is working right now
+  const [travellers, setTravellers] = useState(null) // my saved travellers
 
   const load = useCallback(async () => {
     try {
@@ -37,6 +40,26 @@ export function AccountPage() {
       active = false
     }
   }, [])
+
+  useEffect(() => {
+    let active = true
+    listTravellers().then(({ travellers: list }) => active && setTravellers(list), () => active && setTravellers([]))
+    return () => {
+      active = false
+    }
+  }, [])
+
+  async function handleForget(id) {
+    setBusyId(`t${id}`)
+    try {
+      await forgetTraveller(id)
+      setTravellers((list) => list.filter((t) => t.id !== id))
+    } catch (err) {
+      setError(errorMessage(err))
+    } finally {
+      setBusyId(null)
+    }
+  }
 
   async function handleRevoke(id) {
     setBusyId(id)
@@ -101,6 +124,39 @@ export function AccountPage() {
           </Link>
         ))}
       </div>
+
+      <section className="account-section" aria-labelledby="travellers-title">
+        <div className="account-section__head">
+          <div>
+            <h2 id="travellers-title">Saved travellers</h2>
+            <p className="muted">People you've booked for, to fill the passenger form in one tap. Only you can see them.</p>
+          </div>
+        </div>
+        {travellers === null ? (
+          <p className="muted">Loading…</p>
+        ) : travellers.length === 0 ? (
+          <p className="muted">None yet. Tick "Remember these travellers" when you give passenger details.</p>
+        ) : (
+          <ul className="traveller-list">
+            {travellers.map((t) => (
+              <li key={t.id} className="traveller-row">
+                <span className="user-chip__avatar" aria-hidden="true">
+                  {t.name[0]?.toUpperCase()}
+                </span>
+                <span className="traveller-row__who">
+                  <strong>{t.name}</strong>
+                  <span className="muted">
+                    {t.age} · {GENDER_SHORT[t.gender]}
+                  </span>
+                </span>
+                <button type="button" className="button button-secondary button-small" disabled={busyId !== null} onClick={() => handleForget(t.id)}>
+                  {busyId === `t${t.id}` ? 'Removing…' : 'Remove'}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <section className="account-section" aria-labelledby="devices-title">
         <div className="account-section__head">

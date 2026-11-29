@@ -11,8 +11,9 @@ every step, in the same commit.** Details live in `docs/` — read only the doc 
   event + safety timer; CSS gap at the START of each pass; check:fullscreen asserts the train is off screen when the
   page opens). (1) My bookings DONE (lib/myBookings.js groupBookings → tabs; OrdersPage cards; TripBookingsList deleted).
   (5) Help & requests DONE (request cards, lib/supportRequests.js; GET /api/support/requests adds lastMessage + messageCount).
-  NEXT (4) saved
-  travellers; (2) bus sleeper + upper/lower decks (admin); (3) seat map with beds, "zzz", male/female (ASK: show
+  (4) saved travellers DONE (migration 019 saved_travellers; modules/travellers/travellers.js GET/POST/DELETE /api/travellers;
+  PassengerForm chips + "Remember" checkbox; Account page list). NEXT (2) bus sleeper + upper/lower decks (admin);
+  (3) seat map with beds, "zzz", male/female (ASK: show
   gender of booked berths? recommended yes, gender only). "Ask for more tickets" already exists (event page → support).
 - **Admin console (2026-11-29), agreed plan:** (1) DONE: customers' bar = Home · Events · My bookings (no Trains/Buses);
   admins get AdminConsole (Layout.jsx: dark sidebar = ADMIN_SECTIONS in lib/navigation.js, top bar + account menu,
@@ -57,7 +58,7 @@ every step, in the same commit.** Details live in `docs/` — read only the doc 
   fieldset min-inline-size 0, form-grid 1 col → 2 from 480, seats/swap 44 px on touch, ticket stamp wraps, badge 12 px).
   Responsive work COMPLETE. Rule for new CSS: mobile-first (min-width), tokens only, run check:responsive before committing.
 - Themes: REMOVED 2026-11-29 (Premium travel is the only look; see docs/08 "Themes (removed)").
-- Tests: **424 server + 91 client** + an end-to-end page run (14 checks; see docs/10), all passing, 0 skipped. Migrations up to **018** (dev DB migrated).
+- Tests: **429 server + 94 client** + an end-to-end page run (14 checks; see docs/10), all passing, 0 skipped. Migrations up to **019** (dev DB migrated).
 - **Backend features are complete.** Done, in order: auth (+Google), holds (Redis Lua), orders +
   payments (fake + Razorpay test mode), background jobs (BullMQ), waiting room, protection (rate
   limits, cap, Turnstile, honeypot), lucky draw, support inbox, bot strikes, admin side, load test
@@ -144,7 +145,7 @@ The user usually runs the app in a window titled "TicketBooking - npm run dev". 
 - `server/src/modules/` — auth, events (+ `events.cancel.js`), reservation (Redis Lua holds/stock),
   orders, payments (fake, razorpay, refunds), waiting-room, lottery, support, moderation, admin.
 - `server/src/jobs/` — BullMQ queue, processors, housekeeping. `server/src/lib/` — audit, mailer, rate limits, shortCache.
-- `server/migrations/001–018` · `server/test/` (one file per feature) · `server/test-support/` (fakes, helpers).
+- `server/migrations/001–019` · `server/test/` (one file per feature) · `server/test-support/` (fakes, helpers).
 - `client/src/` — pages, api, components, hooks, lib (error texts, statuses). React 19 + Vite.
 - `e2e/` — browser checks in headless Chrome (lib/browser.mjs = a tiny DevTools-protocol driver; run-test-stack.ps1
   starts/stops the :5099/:5199 test stack; responsive.mjs). Output in e2e/.out/ (git-ignored).
