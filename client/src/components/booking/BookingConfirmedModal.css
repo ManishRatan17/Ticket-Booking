@@ -69,8 +69,7 @@
   z-index: 2;
   width: 100%;
   transform-style: preserve-3d;
-  transition: transform 0.72s cubic-bezier(0.34, 1.15, 0.64, 1), opacity 0.55s ease;
-  animation: bswCardPop 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 0.72s cubic-bezier(0.34, 1.15, 0.64, 1);
 }
 
 .bsw-ticket-track.is-gliding {
@@ -89,6 +88,7 @@
   padding: 1.2rem 1.3rem;
   box-shadow: 0 22px 45px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
   overflow: hidden;
+  animation: bswCardPop 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .bsw-ticket::after {
