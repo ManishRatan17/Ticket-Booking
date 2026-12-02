@@ -1,0 +1,448 @@
+.bsw-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background: rgba(9, 13, 22, 0.84);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-family: var(--font-sans, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+  color: #f8fafc;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.bsw-stage {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  perspective: 1100px;
+}
+
+.bsw-status-header {
+  text-align: center;
+  margin-bottom: 1.1rem;
+  animation: bswFadeDown 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.bsw-check-badge {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 0.6rem;
+  border-radius: 50%;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1.5px solid rgba(16, 185, 129, 0.45);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 24px rgba(16, 185, 129, 0.25);
+}
+
+.bsw-check-path {
+  stroke-dasharray: 36;
+  stroke-dashoffset: 36;
+  animation: bswDrawCheck 0.45s ease-out 0.25s forwards;
+}
+
+.bsw-title {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.bsw-subtitle {
+  margin: 0.25rem 0 0;
+  font-size: 0.82rem;
+  color: #94a3b8;
+}
+
+.bsw-ticket-track {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.72s cubic-bezier(0.34, 1.25, 0.64, 1), opacity 0.55s ease;
+  animation: bswCardPop 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.bsw-ticket-track.is-gliding {
+  transform: translateY(118px) scale(0.76) rotateX(22deg);
+}
+
+.bsw-ticket-track.is-pocketed {
+  transform: translateY(128px) scale(0.74) rotateX(12deg);
+}
+
+.bsw-ticket {
+  position: relative;
+  background: linear-gradient(160deg, #1e293b 0%, #0f172a 100%);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  border-radius: 20px;
+  padding: 1.2rem 1.3rem;
+  box-shadow: 0 22px 45px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+  overflow: hidden;
+}
+
+.bsw-ticket::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -75%;
+  width: 50%;
+  height: 200%;
+  background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.18), rgba(255, 255, 255, 0.22), transparent);
+  transform: rotate(24deg);
+  animation: bswRibbonSweep 0.85s ease-out 0.35s forwards;
+  pointer-events: none;
+}
+
+.bsw-ticket-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.95rem;
+}
+
+.bsw-mode-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.22rem 0.55rem;
+  border-radius: 99px;
+  background: rgba(16, 185, 129, 0.16);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.bsw-pnr {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.bsw-route-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.bsw-route-end {
+  min-width: 0;
+}
+
+.bsw-route-end--right {
+  text-align: right;
+}
+
+.bsw-station-code {
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: #ffffff;
+}
+
+.bsw-station-name {
+  font-size: 0.74rem;
+  color: #94a3b8;
+  margin-top: 0.15rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bsw-route-line {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #10b981;
+}
+
+.bsw-route-dash {
+  flex: 1;
+  height: 1.5px;
+  background: repeating-linear-gradient(90deg, #10b981 0, #10b981 4px, transparent 4px, transparent 8px);
+  opacity: 0.6;
+}
+
+.bsw-perforation {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin: 1rem -1.3rem;
+}
+
+.bsw-notch {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #0b101b;
+  border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+.bsw-notch-l {
+  margin-left: -9px;
+}
+
+.bsw-notch-r {
+  margin-right: -9px;
+}
+
+.bsw-perf-line {
+  flex: 1;
+  border-top: 1.5px dashed rgba(148, 163, 184, 0.28);
+}
+
+.bsw-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.bsw-meta-paid {
+  text-align: right;
+}
+
+.bsw-meta-label {
+  display: block;
+  font-size: 0.64rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #64748b;
+}
+
+.bsw-meta-val {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #e2e8f0;
+  margin-top: 0.12rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bsw-wallet-wrap {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  margin-top: -12px;
+  padding-top: 18px;
+}
+
+.bsw-wallet-pocket {
+  position: relative;
+  background: linear-gradient(180deg, #162033 0%, #0d1424 100%);
+  border: 1.5px solid rgba(148, 163, 184, 0.24);
+  border-top: 2px solid rgba(16, 185, 129, 0.55);
+  border-radius: 18px 18px 22px 22px;
+  padding: 1.15rem 1.25rem;
+  box-shadow: 0 -10px 25px rgba(0, 0, 0, 0.55), 0 18px 36px rgba(0, 0, 0, 0.5);
+  transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+}
+
+.bsw-wallet-pocket.is-pocketed {
+  border-color: #10b981;
+  box-shadow: 0 -8px 28px rgba(16, 185, 129, 0.24), 0 0 0 3px rgba(16, 185, 129, 0.14);
+  animation: bswWalletPulse 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.bsw-wallet-slot-glow {
+  position: absolute;
+  top: -2px;
+  left: 14%;
+  right: 14%;
+  height: 3px;
+  border-radius: 99px;
+  background: #10b981;
+  box-shadow: 0 0 14px #10b981;
+  opacity: 0.85;
+}
+
+.bsw-wallet-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.bsw-wallet-left {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.bsw-wallet-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: rgba(16, 185, 129, 0.14);
+  color: #34d399;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.bsw-wallet-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0;
+}
+
+.bsw-wallet-sub {
+  font-size: 0.75rem;
+  color: #94a3b8;
+  margin: 0.1rem 0 0;
+}
+
+.bsw-saved-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.28rem 0.65rem;
+  border-radius: 99px;
+  background: rgba(16, 185, 129, 0.18);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  white-space: nowrap;
+}
+
+.bsw-saved-pill.is-visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.bsw-actions {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+  margin-top: 1.15rem;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.35s ease 0.1s, transform 0.35s ease 0.1s;
+  pointer-events: none;
+}
+
+.bsw-actions.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.bsw-btn {
+  min-height: 44px;
+  padding: 0.78rem 1rem;
+  border-radius: 12px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+
+.bsw-btn:active {
+  transform: scale(0.97);
+}
+
+.bsw-btn-secondary {
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.bsw-btn-primary {
+  background: #10b981;
+  color: #052e16;
+  font-weight: 700;
+  box-shadow: 0 8px 20px -4px rgba(16, 185, 129, 0.45);
+}
+
+@keyframes bswFadeDown {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bswCardPop {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes bswDrawCheck {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes bswRibbonSweep {
+  to {
+    left: 145%;
+  }
+}
+
+@keyframes bswWalletPulse {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.035);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bsw-status-header,
+  .bsw-check-path,
+  .bsw-ticket::after,
+  .bsw-ticket-track,
+  .bsw-wallet-pocket,
+  .bsw-actions {
+    transition: none !important;
+    animation: none !important;
+  }
+  .bsw-check-path {
+    stroke-dashoffset: 0;
+  }
+  .bsw-ticket-track.is-gliding,
+  .bsw-ticket-track.is-pocketed {
+    transform: translateY(48px) scale(0.92);
+  }
+  .bsw-saved-pill,
+  .bsw-actions {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+}

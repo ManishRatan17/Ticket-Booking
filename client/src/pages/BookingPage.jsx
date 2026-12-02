@@ -3,16 +3,18 @@
 import { resultsLink } from '../lib/booking.js'
 import { BackLink } from '../components/BackLink.jsx'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { bookingApi } from '../api/bookings.js'
 import { listTravellers, saveTravellers } from '../api/travellers.js'
 import { useAuth } from '../auth/useAuth.js'
 import { Alert } from '../components/Alert.jsx'
+import { BookingConfirmedModal } from '../components/booking/BookingConfirmedModal.jsx'
 import { BookingSteps } from '../components/booking/BookingSteps.jsx'
 import { BookingTicket } from '../components/booking/BookingTicket.jsx'
 import { PassengerForm } from '../components/booking/PassengerForm.jsx'
 import { PaymentPanel } from '../components/booking/PaymentPanel.jsx'
 import { useCountdown } from '../hooks/useCountdown.js'
+import { toConfirmedProps } from '../lib/bookingConfirmed.js'
 import { errorMessage } from '../lib/errorMessages.js'
 import { clockOffset, formatCountdown } from '../lib/serverClock.js'
 import { NotFoundPage } from './NotFoundPage.jsx'
@@ -26,6 +28,7 @@ export function BookingPage() {
 
 function Booking({ kind, id }) {
   const api = useMemo(() => bookingApi(kind), [kind])
+  const navigate = useNavigate()
   const { user } = useAuth()
   const [page, setPage] = useState(null) // { booking, offset }
   const [savedTravellers, setSavedTravellers] = useState([]) // to fill the passenger form
@@ -33,6 +36,7 @@ function Booking({ kind, id }) {
   const [notice, setNotice] = useState(null)
   const [editing, setEditing] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [showConfirmed, setShowConfirmed] = useState(false)
 
   const reload = useCallback(
     () =>
@@ -70,6 +74,7 @@ function Booking({ kind, id }) {
       const { booking: saved } = await api.confirm(id, confirmBody)
       setPage((p) => ({ ...p, booking: saved }))
       setEditing(false)
+      if (saved.status === 'confirmed') setShowConfirmed(true)
       // keep them for next time (a failure here doesn't touch the booking: it's just not remembered)
       if (remember) saveTravellers(details.passengers).then(({ travellers }) => setSavedTravellers(travellers), () => {})
     } catch (err) {
@@ -152,7 +157,10 @@ function Booking({ kind, id }) {
               api={api}
               booking={booking}
               email={user?.email}
-              onSettled={(latest) => setPage((p) => ({ ...p, booking: latest }))}
+              onSettled={(latest) => {
+                setPage((p) => ({ ...p, booking: latest }))
+                if (latest.status === 'confirmed') setShowConfirmed(true)
+              }}
             />
             <p className="muted">
               <button type="button" className="button-link" onClick={() => setEditing(true)}>
@@ -178,6 +186,17 @@ function Booking({ kind, id }) {
           {booking.status === 'expired' && <Alert>Your hold ran out before payment, so the {kind === 'bus' ? 'seats' : 'berths'} went back on sale.</Alert>}
           <BookingTicket kind={kind} booking={booking} />
         </>
+      )}
+
+      {showConfirmed && booking.status === 'confirmed' && (
+        <BookingConfirmedModal
+          {...toConfirmedProps(kind, booking)}
+          onDone={() => {
+            setShowConfirmed(false)
+            navigate('/orders')
+          }}
+          onViewTicket={() => setShowConfirmed(false)}
+        />
       )}
 
       <p className="booking-page__links">

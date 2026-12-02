@@ -488,6 +488,7 @@ There was no train provider in the code: Train used the events API through Vite'
 | Route guards as convenience only | — | the server enforces 401/403 anyway |
 | Plain CSS, minimal styling for now (user's request) | Tailwind / a UI library | learning focus; styling in Phase 7 |
 | Upcoming trips loaded inside `TripSearch` (`key = '<kind>:upcoming'`) before any search | preload trips in `loadCategory()`, or separate `upcoming` state | keeps the category transition fast, works on direct `/book/train` or `/book/bus` loads, and avoids stale seat counts after returning from a booking |
+| "Ticket Slide into Wallet" confirmation overlay shown only on fresh bus/train confirmation (`BookingPage.jsx`) | replay on every visit to a confirmed booking, or adapt for events now | avoids nagging on page refresh; event confirmation in `CheckoutPage.jsx` will be designed separately later |
 
 ## Testing
 

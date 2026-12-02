@@ -74,7 +74,7 @@ every step, in the same commit.** Details live in `docs/` — read only the doc 
   fieldset min-inline-size 0, form-grid 1 col → 2 from 480, seats/swap 44 px on touch, ticket stamp wraps, badge 12 px).
   Responsive work COMPLETE. Rule for new CSS: mobile-first (min-width), tokens only, run check:responsive before committing.
 - Themes: REMOVED 2026-11-29 (Premium travel is the only look; see docs/08 "Themes (removed)").
-- Tests: **452 server + 112 client** + an end-to-end page run (15 checks; see docs/10), all passing, 0 skipped. Migrations up to **022** (dev DB migrated).
+- Tests: **452 server + 115 client** + an end-to-end page run (15 checks; see docs/10), all passing, 0 skipped. Migrations up to **022** (dev DB migrated).
 - **Backend features are complete.** Done, in order: auth (+Google), holds (Redis Lua), orders +
   payments (fake + Razorpay test mode), background jobs (BullMQ), waiting room, protection (rate
   limits, cap, Turnstile, honeypot), lucky draw, support inbox, bot strikes, admin side, load test
@@ -108,8 +108,8 @@ every step, in the same commit.** Details live in `docs/` — read only the doc 
 4. Update `docs/` in the same change (status, API `09`, data `03`, tests `10` + mutation results,
    decisions `11`, the topic doc, test counts in `docs/README.md` and root `README.md`).
 5. Tests for every feature, and **mutation-test** important protections (break it → a test must fail → restore).
-6. Git: commit + push each finished step **by file name** (never `git add .`, never `.env`), message
-   ending with the Co-Authored-By line, then explain the git commands used.
+6. Git: commit + push each finished step **by file name** (never `git add .`, never `.env`), with no
+   `Co-Authored-By` line in commit messages, then explain the git commands used.
 7. Never print secret values (Razorpay keys are in `server/.env`, git-ignored).
 
 ## Run it (PowerShell, from the repo root)
