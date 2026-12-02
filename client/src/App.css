@@ -1984,6 +1984,29 @@ textarea {
 
 /* Phones and tablets: a ☰ button opens the links as a panel under the bar (it closes on a link,
    Escape or a tap outside: Layout.jsx). From lg (1024px) the links sit in the bar. */
+.navbar__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .theme-toggle:hover {
+    background: var(--surface-muted);
+    border-color: var(--border-strong);
+  }
+}
 .navbar__toggle {
   display: grid;
   place-items: center;
@@ -2059,7 +2082,30 @@ textarea {
   }
 }
 @media (min-width: 1024px) {
-  .navbar__toggle {
+  .navbar__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .theme-toggle:hover {
+    background: var(--surface-muted);
+    border-color: var(--border-strong);
+  }
+}
+.navbar__toggle {
     display: none;
   }
   .navbar__nav {
@@ -2580,8 +2626,14 @@ textarea {
     display: flex;
   }
 }
-.console__topbar .account-menu {
+.console__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   margin-left: auto;
+}
+.console__topbar .account-menu {
+  margin-left: 0;
 }
 /* the account menu is shown at every width in the console (customers' bar shows it from lg) */
 .console .account-menu {

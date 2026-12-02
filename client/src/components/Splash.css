@@ -7,7 +7,7 @@
   align-items: center;
   justify-content: center;
   padding: 1.5rem;
-  background: var(--brand-gradient);
+  background: var(--page);
   color: var(--text);
   font-family: var(--font-sans);
   overflow: hidden;
@@ -47,7 +47,7 @@
   font-size: 1.1rem;
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: var(--on-gradient);
+  color: var(--text);
 }
 
 .wsr-grid {

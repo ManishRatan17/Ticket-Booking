@@ -10,9 +10,26 @@ import { useDismiss } from '../hooks/useDismiss.js'
 import { Icon } from './Icon.jsx'
 import { AccountMenu } from './AccountMenu.jsx'
 import { ADMIN_HOME, ADMIN_SECTIONS, accountLinksFor, adminCanOpen, displayName, shortcutsFor } from '../lib/navigation.js'
+import { applyTheme, readTheme, saveTheme, toggleTheme } from '../lib/colorScheme.js'
 import { errorMessage } from '../lib/errorMessages.js'
 
-function NavBar() {
+function ThemeToggle({ theme, onToggle }) {
+  const dark = theme === 'dark'
+  return (
+    <button
+      type="button"
+      className="theme-toggle"
+      aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
+      aria-pressed={dark}
+      title={dark ? 'Switch to light theme' : 'Switch to dark theme'}
+      onClick={onToggle}
+    >
+      <Icon name={dark ? 'sun' : 'moon'} />
+    </button>
+  )
+}
+
+function NavBar({ theme, onToggleTheme }) {
   const { status, user, logout } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
@@ -95,18 +112,21 @@ function NavBar() {
             </>
           )}
         </nav>
-        {signedIn && <AccountMenu user={user} onLogout={handleLogout} />}
-        <button
-          ref={toggle}
-          type="button"
-          className="navbar__toggle"
-          aria-expanded={open}
-          aria-controls="main-nav"
-          aria-label={open ? 'Close the menu' : 'Open the menu'}
-          onClick={() => setOpen(!open)}
-        >
-          {open ? '✕' : '☰'}
-        </button>
+        <div className="navbar__actions">
+          <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+          {signedIn && <AccountMenu user={user} onLogout={handleLogout} />}
+          <button
+            ref={toggle}
+            type="button"
+            className="navbar__toggle"
+            aria-expanded={open}
+            aria-controls="main-nav"
+            aria-label={open ? 'Close the menu' : 'Open the menu'}
+            onClick={() => setOpen(!open)}
+          >
+            {open ? '✕' : '☰'}
+          </button>
+        </div>
       </div>
     </header>
   )
@@ -115,7 +135,7 @@ function NavBar() {
 // THE ADMIN CONSOLE: a different interface for admins. A dark sidebar with the console's sections (a row of
 // tabs on phones), a slim top bar with the account menu, and the page. No customer navbar, booking pages,
 // footer.
-function AdminConsole({ user, page }) {
+function AdminConsole({ user, page, theme, onToggleTheme }) {
   const { logout } = useAuth()
   const navigate = useNavigate()
   async function handleLogout() {
@@ -153,7 +173,10 @@ function AdminConsole({ user, page }) {
             <Icon name="shield" />
             Admin console
           </p>
-          <AccountMenu user={user} onLogout={handleLogout} />
+          <div className="console__actions">
+            <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+            <AccountMenu user={user} onLogout={handleLogout} />
+          </div>
         </header>
         {page}
       </div>
@@ -186,6 +209,13 @@ function GoogleResult() {
 export function Layout() {
   const { user } = useAuth() // for the "account restricted" banner on every page (Phase 5e)
   const location = useLocation()
+  const [theme, setTheme] = useState(readTheme)
+  function handleToggleTheme() {
+    const next = toggleTheme(theme)
+    setTheme(next)
+    applyTheme(next)
+    saveTheme(next)
+  }
   const admin = user?.role === 'admin'
   // admins stay in their console: the booking side sends them to the Overview
   if (admin && !adminCanOpen(location.pathname)) return <Navigate to={ADMIN_HOME} replace />
@@ -198,10 +228,10 @@ export function Layout() {
       <Outlet />
     </main>
   )
-  if (admin) return <AdminConsole user={user} page={page} />
+  if (admin) return <AdminConsole user={user} page={page} theme={theme} onToggleTheme={handleToggleTheme} />
   return (
     <div className="shell">
-      <NavBar />
+      <NavBar theme={theme} onToggleTheme={handleToggleTheme} />
       {page}
       <footer className="footer">
         <div className="container">
