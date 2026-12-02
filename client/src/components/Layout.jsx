@@ -113,7 +113,6 @@ function NavBar({ theme, onToggleTheme }) {
           )}
         </nav>
         <div className="navbar__actions">
-          <ThemeToggle theme={theme} onToggle={onToggleTheme} />
           {signedIn && <AccountMenu user={user} onLogout={handleLogout} />}
           <button
             ref={toggle}
@@ -126,6 +125,7 @@ function NavBar({ theme, onToggleTheme }) {
           >
             {open ? '✕' : '☰'}
           </button>
+          <ThemeToggle theme={theme} onToggle={onToggleTheme} />
         </div>
       </div>
     </header>
@@ -174,8 +174,8 @@ function AdminConsole({ user, page, theme, onToggleTheme }) {
             Admin console
           </p>
           <div className="console__actions">
-            <ThemeToggle theme={theme} onToggle={onToggleTheme} />
             <AccountMenu user={user} onLogout={handleLogout} />
+            <ThemeToggle theme={theme} onToggle={onToggleTheme} />
           </div>
         </header>
         {page}

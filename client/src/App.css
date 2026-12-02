@@ -2082,37 +2082,18 @@ textarea {
   }
 }
 @media (min-width: 1024px) {
-  .navbar__actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-left: auto;
-}
-.theme-toggle {
-  display: grid;
-  place-items: center;
-  width: var(--tap-target);
-  height: var(--tap-target);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  color: var(--text);
-  cursor: pointer;
-}
-@media (hover: hover) {
-  .theme-toggle:hover {
-    background: var(--surface-muted);
-    border-color: var(--border-strong);
-  }
-}
-.navbar__toggle {
+  .navbar__toggle {
     display: none;
+  }
+  .navbar__actions {
+    margin-left: 0;
   }
   .navbar__nav {
     position: static;
     display: flex;
     flex-direction: row;
     align-items: center;
+    margin-left: auto;
     max-height: none;
     overflow: visible;
     padding: 0;
