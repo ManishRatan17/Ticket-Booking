@@ -1259,6 +1259,21 @@ textarea {
   margin: 0 0 var(--space-3);
   font-size: var(--text-lg);
 }
+.trip-day + .trip-day {
+  margin-top: var(--space-5);
+}
+.trip-day__title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.trip-results__more {
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+}
 .trip-list,
 .class-list,
 .ticket__places {

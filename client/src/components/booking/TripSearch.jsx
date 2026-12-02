@@ -1,4 +1,5 @@
-// The search on /book/bus and /book/train: the form, then the trips found. The search is kept in the
+// The search on /book/bus and /book/train: the form, then either the matching trips or (before any
+// search) the upcoming trips for the next 30 days grouped by travel day. The search is kept in the
 // URL (?from=…&to=…&date=…&class=…), so the back button and a shared link show the same results.
 import { useMemo, useRef, useState, useEffect } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
@@ -7,6 +8,7 @@ import { useAuth } from '../../auth/useAuth.js'
 import { errorMessage } from '../../lib/errorMessages.js'
 import { formatMoney } from '../../lib/format.js'
 import { CLASS_NAMES, PAST_DATE_MESSAGE, duration, isPastTravelDate, timeInIndia } from '../../lib/booking.js'
+import { UPCOMING_DAYS, groupByDay } from '../../lib/upcomingTrips.js'
 import { Alert } from '../Alert.jsx'
 import { TripSearchForm } from './TripSearchForm.jsx'
 
@@ -20,50 +22,70 @@ export function TripSearch({ kind, routes }) {
   // an old link (or a typed URL) with a past date: explained, not searched (the server would refuse it)
   const pastDate = isPastTravelDate(date)
   const searched = Boolean(from && to && date) && !pastDate
-  const key = [from, to, date, classCode].join('|')
-  const [result, setResult] = useState(null) // { key, trips } | { key, error }
+  const key = searched ? `${kind}:${[from, to, date, classCode].join('|')}` : `${kind}:upcoming`
+  const [result, setResult] = useState(null) // { key, trips, more } | { key, error }
 
   useEffect(() => {
-    if (!searched) return undefined
+    if (pastDate) return undefined
     let active = true
-    api.search({ from, to, date, classCode }).then(
-      ({ trips }) => active && setResult({ key, trips }),
+    api.search(searched ? { from, to, date, classCode } : {}).then(
+      ({ trips, more }) => active && setResult({ key, trips, more: Boolean(more) }),
       (err) => active && setResult({ key, error: errorMessage(err) }),
     )
     return () => {
       active = false
     }
-  }, [api, searched, from, to, date, classCode, key])
+  }, [api, pastDate, searched, from, to, date, classCode, key])
 
-  const loading = searched && result?.key !== key
+  const loading = !pastDate && result?.key !== key
   const search = (q) => setParams({ from: q.from, to: q.to, date: q.date, ...(q.classCode && { class: q.classCode }) })
+  const noun = kind === 'bus' ? 'bus' : 'train'
+  const plural = kind === 'bus' ? 'buses' : 'trains'
+  const renderCard = (trip) => (kind === 'bus' ? <BusTripCard key={trip.id} trip={trip} /> : <TrainTripCard key={trip.id} trip={trip} api={api} />)
 
   return (
     <div className="trip-search-section">
-      <TripSearchForm key={key} routes={routes} initial={searched || pastDate ? { from, to, ...(searched && { date }), classCode } : {}} withClass={kind === 'train'} busy={loading} onSearch={search} />
+      <TripSearchForm key={key} routes={routes} initial={searched || pastDate ? { from, to, ...(searched && { date }), classCode } : {}} withClass={kind === 'train'} busy={searched && loading} onSearch={search} />
       {pastDate && <Alert>{PAST_DATE_MESSAGE}</Alert>}
-      {searched && (
+      {!pastDate && (
         <section className="trip-results" aria-live="polite">
           {loading ? (
-            <p className="muted">Looking for {kind === 'bus' ? 'buses' : 'trains'}…</p>
+            <p className="muted">{searched ? `Looking for ${plural}…` : `Loading upcoming ${plural}…`}</p>
           ) : result.error ? (
             <Alert>{result.error}</Alert>
+          ) : searched ? (
+            result.trips.length === 0 ? (
+              <div className="panel">
+                <p>
+                  No {plural} from <strong>{from}</strong> to <strong>{to}</strong> on {date}.
+                </p>
+                <p className="muted">Try another date, or one of the popular routes above.</p>
+              </div>
+            ) : (
+              <>
+                <h2 className="trip-results__title">
+                  {result.trips.length} {result.trips.length > 1 ? plural : noun} · {from} → {to}
+                </h2>
+                <ul className="trip-list">{result.trips.map(renderCard)}</ul>
+              </>
+            )
           ) : result.trips.length === 0 ? (
             <div className="panel">
               <p>
-                No {kind === 'bus' ? 'buses' : 'trains'} from <strong>{from}</strong> to <strong>{to}</strong> on {date}.
+                No upcoming {plural} in the next {UPCOMING_DAYS} days.
               </p>
-              <p className="muted">Try another date, or one of the popular routes above.</p>
+              <p className="muted">Check back later or try another category.</p>
             </div>
           ) : (
             <>
-              <h2 className="trip-results__title">
-                {result.trips.length} {kind === 'bus' ? 'bus' : 'train'}
-                {result.trips.length > 1 && (kind === 'bus' ? 'es' : 's')} · {from} → {to}
-              </h2>
-              <ul className="trip-list">
-                {result.trips.map((trip) => (kind === 'bus' ? <BusTripCard key={trip.id} trip={trip} /> : <TrainTripCard key={trip.id} trip={trip} api={api} />))}
-              </ul>
+              <h2 className="trip-results__title">Upcoming {plural}</h2>
+              {groupByDay(result.trips).map((group) => (
+                <div key={group.day} className="trip-day">
+                  <h3 className="trip-day__title">{group.label}</h3>
+                  <ul className="trip-list">{group.trips.map(renderCard)}</ul>
+                </div>
+              ))}
+              {result.more && <p className="muted trip-results__more">Showing the next {result.trips.length} trips. Search above to narrow it down.</p>}
             </>
           )}
         </section>

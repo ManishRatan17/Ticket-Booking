@@ -5,7 +5,7 @@ docker compose up -d     # the server tests use the real PostgreSQL and Redis
 npm test                 # server (node:test) then client (Vitest)
 ```
 
-Today: **452 server tests + 109 client tests**, plus an end-to-end run through the real pages (14 checks, below), all passing, none skipped.
+Today: **452 server tests + 112 client tests**, plus an end-to-end run through the real pages (15 checks, below), all passing, none skipped.
 
 ## Their own database, and CI
 
@@ -123,6 +123,7 @@ Kept outside `test/` because Node runs every file inside `test/` as a test.
 | `lib/supportRequests.test.js` | Help & requests: where a request stands (whose turn: "The organisers replied" / "Waiting for the organisers" / the outcome), its title (kind, extra tickets, event), the order (your turn first, then waiting, then finished; newest first) |
 | `lib/myBookings.test.js` | My bookings: each booking lands in the right tab (held/confirmed and not departed → upcoming; departed → past; cancelled, expired, failed → cancelled; paid and pending event orders → upcoming); the order (soonest trip first, then event tickets; past and cancelled newest first); what a card says (route, operator or train, seats or class + travellers + PNR, ticket numbers, status, the next step: Continue booking / Pay now / View ticket); refunds spelled out |
 | `lib/citySuggestions.test.js` | the From / To suggestions: a city matches from the start of any word ("mum" → Navi Mumbai, not "une" → Pune); nothing typed → the routes, soonest first, each with its trains ("… +1 more"), "1 trip" / "3 trips"; "pun" → the routes leaving Pune; "deccan" / "1277" → the trains with their route and next day, soonest first; one letter → no train search; To only offers routes from the chosen From (an unknown From hides nothing); buses suggest their operators; at most 8, 3 kept for trains |
+| `lib/upcomingTrips.test.js` | upcoming trips grouped by travel day in India: "Today", "Tomorrow", then `Thu 3 Dec`; midnight boundary in India vs UTC; empty list → no groups |
 | `lib/fareLimits.test.js` | the forms' copy of the fare limits equals the server's list (the test imports both); the hints read "Up to ₹1,00,000", "Up to ₹50,000", "Up to ₹10,000" |
 | `lib/adminTrips.test.js` | a trip's title (the bus with its layout, or the train); before cancelling: how many bookings get cancelled, how many paid ones refunded, how much money |
 | `lib/navigation.test.js` | who sees which shortcut: customers Home · Events · My bookings; the console's sections (Bus trips and Trains separate); admins Home · Events · Admin (no booking links); signed out browsing only; the account menu's items per role; the name before the @ |

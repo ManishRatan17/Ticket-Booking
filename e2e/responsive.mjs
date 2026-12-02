@@ -531,6 +531,24 @@ try {
       }
     }
 
+    // ---------- upcoming trips before any search on /book/train and /book/bus
+    {
+      const upcomingProblem = (msg, page) => problems.set(`upcoming|${page}|${msg}`, { kind: 'upcoming trips', where: msg, extra: '', hits: new Set([`${page} @ 1280`]) })
+      for (const [page, heading] of [
+        ['/book/train', 'Upcoming trains'],
+        ['/book/bus', 'Upcoming buses'],
+      ]) {
+        await go(page)
+        if (!(await waitFor(`document.querySelector('.trip-results__title')?.textContent.includes('${heading}')`, 15000))) {
+          upcomingProblem(`does not show "${heading}" before searching`, page)
+        } else {
+          const state = await evaluate("({ days: document.querySelectorAll('.trip-day__title').length, cards: document.querySelectorAll('.trip-card').length })")
+          if (!state.days) upcomingProblem('missing day group headings', page)
+          if (!state.cards) upcomingProblem('no upcoming trip cards rendered', page)
+        }
+      }
+    }
+
     // ---------- the admin console: admins never see the booking side; they land on the Overview
     await login(ADMIN)
     const consoleProblem = (msg, page) => problems.set(`console|${msg}`, { kind: 'admin console', where: msg, extra: '', hits: new Set([`${page} @ 1280`]) })

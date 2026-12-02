@@ -487,6 +487,7 @@ There was no train provider in the code: Train used the events API through Vite'
 | Session-over 401 codes mark the user signed out without refreshing | refresh on every 401 | a refresh can't revive a revoked session |
 | Route guards as convenience only | — | the server enforces 401/403 anyway |
 | Plain CSS, minimal styling for now (user's request) | Tailwind / a UI library | learning focus; styling in Phase 7 |
+| Upcoming trips loaded inside `TripSearch` (`key = '<kind>:upcoming'`) before any search | preload trips in `loadCategory()`, or separate `upcoming` state | keeps the category transition fast, works on direct `/book/train` or `/book/bus` loads, and avoids stale seat counts after returning from a booking |
 
 ## Testing
 
