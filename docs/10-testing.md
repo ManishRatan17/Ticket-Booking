@@ -5,7 +5,7 @@ docker compose up -d     # the server tests use the real PostgreSQL and Redis
 npm test                 # server (node:test) then client (Vitest)
 ```
 
-Today: **452 server tests + 115 client tests**, plus an end-to-end run through the real pages (15 checks, below), all passing, none skipped.
+Today: **452 server tests + 120 client tests**, plus an end-to-end run through the real pages (15 checks, below), all passing, none skipped.
 
 ## Their own database, and CI
 
@@ -125,6 +125,7 @@ Kept outside `test/` because Node runs every file inside `test/` as a test.
 | `lib/citySuggestions.test.js` | the From / To suggestions: a city matches from the start of any word ("mum" → Navi Mumbai, not "une" → Pune); nothing typed → the routes, soonest first, each with its trains ("… +1 more"), "1 trip" / "3 trips"; "pun" → the routes leaving Pune; "deccan" / "1277" → the trains with their route and next day, soonest first; one letter → no train search; To only offers routes from the chosen From (an unknown From hides nothing); buses suggest their operators; at most 8, 3 kept for trains |
 | `lib/upcomingTrips.test.js` | upcoming trips grouped by travel day in India: "Today", "Tomorrow", then `Thu 3 Dec`; midnight boundary in India vs UTC; empty list → no groups |
 | `lib/bookingConfirmed.test.js` | dynamic confirmation modal props: known station/city codes + 3-letter fallback, train booking with multiple passengers and PNR, free bus booking without PNR |
+| `lib/splash.test.js` | slot-reel strip builder (`15` filler words + final category) and splash timing (`2.2 s` min, waits for `/auth/me`, `4.0 s` max cap, tap/`Escape` skip) |
 | `lib/fareLimits.test.js` | the forms' copy of the fare limits equals the server's list (the test imports both); the hints read "Up to ₹1,00,000", "Up to ₹50,000", "Up to ₹10,000" |
 | `lib/adminTrips.test.js` | a trip's title (the bus with its layout, or the train); before cancelling: how many bookings get cancelled, how many paid ones refunded, how much money |
 | `lib/navigation.test.js` | who sees which shortcut: customers Home · Events · My bookings; the console's sections (Bus trips and Trains separate); admins Home · Events · Admin (no booking links); signed out browsing only; the account menu's items per role; the name before the @ |

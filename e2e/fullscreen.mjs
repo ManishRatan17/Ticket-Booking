@@ -44,7 +44,7 @@ try {
     await send('Emulation.setDeviceMetricsOverride', { width: size.w, height: size.h, deviceScaleFactor: 1, mobile: size.touch })
     // the category animation (Train): opened from the home page, measured mid-animation
     await send('Page.navigate', { url: `${WEB}/` })
-    if (!(await waitFor("document.querySelector('.category-card.category--train') && document.readyState === 'complete'", 60000))) throw new Error('the home page did not load')
+    if (!(await waitFor("!document.querySelector('.wsr-overlay') && document.querySelector('.category-card.category--train') && document.readyState === 'complete'", 60000))) throw new Error('the home page did not load')
     await sleep(600)
     // where is the train at the moment the page starts opening? (it must have left the screen)
     await evaluate(`window.__trainAtLeave = null;

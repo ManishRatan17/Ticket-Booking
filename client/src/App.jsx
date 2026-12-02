@@ -5,6 +5,7 @@ import './App.css'
 import { AuthProvider } from './auth/AuthProvider.jsx'
 import { GuestOnly, RequireAdmin, RequireAuth } from './auth/guards.jsx'
 import { Layout } from './components/Layout.jsx'
+import { Splash } from './components/Splash.jsx'
 import { HomePage } from './pages/HomePage.jsx'
 import { LoginPage } from './pages/LoginPage.jsx'
 import { RegisterPage } from './pages/RegisterPage.jsx'
@@ -37,6 +38,7 @@ function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
+        <Splash />
         <Routes>
           <Route element={<Layout />}>
             <Route index element={<HomePage />} />

@@ -51,7 +51,7 @@ every step, in the same commit.** Details live in `docs/` — read only the doc 
   preview (HomePage.jsx: hero + ticker + e-ticket, search panel = TripSearchForm variant="panel", 4 boxes with real trip
   counts, EventCard redesigned, trust row, column footer; lib/home.js = real numbers only). The try-out themes + 🎨
   picker were REMOVED (2026-11-29, user's choice B): one look, in tokens.css; no lib/theme.js, no themes.css.
-  (B) splash with the app name on every full page load (portal, min ~1.2 s, max ~4 s, while /auth/me runs; tap/Escape skips).
+  (B) DONE (2026-12-03): 4-box slot-reel splash (`Splash.jsx`, `lib/splash.js`) in dark navy theme on every full page load (portal, 2.2 s min / 4.0 s max while `/auth/me` runs; tap/Escape skips). Also switched the whole app + confirmation modal to the dark navy theme in `tokens.css`.
   (C) signed out → login for every page but the auth pages (return to where they were going); signed in → the home page
   (its design is done in A); admins → admin area.
   (D) Train/Bus pages list upcoming trips at once. Step 1 DONE (2026-11-30): from/to/date optional on GET /api/{bus,train}/trips
@@ -74,7 +74,7 @@ every step, in the same commit.** Details live in `docs/` — read only the doc 
   fieldset min-inline-size 0, form-grid 1 col → 2 from 480, seats/swap 44 px on touch, ticket stamp wraps, badge 12 px).
   Responsive work COMPLETE. Rule for new CSS: mobile-first (min-width), tokens only, run check:responsive before committing.
 - Themes: REMOVED 2026-11-29 (Premium travel is the only look; see docs/08 "Themes (removed)").
-- Tests: **452 server + 115 client** + an end-to-end page run (15 checks; see docs/10), all passing, 0 skipped. Migrations up to **022** (dev DB migrated).
+- Tests: **452 server + 120 client** + an end-to-end page run (15 checks; see docs/10), all passing, 0 skipped. Migrations up to **022** (dev DB migrated).
 - **Backend features are complete.** Done, in order: auth (+Google), holds (Redis Lua), orders +
   payments (fake + Razorpay test mode), background jobs (BullMQ), waiting room, protection (rate
   limits, cap, Turnstile, honeypot), lucky draw, support inbox, bot strikes, admin side, load test
