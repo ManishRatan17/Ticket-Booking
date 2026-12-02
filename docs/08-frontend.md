@@ -98,7 +98,7 @@ One premium platform with four categories, not four websites. **All colours live
 
 **The shared scene.** [SceneBackdrop](../client/src/components/transitions/SceneBackdrop.jsx) draws the same twilight sky in the brand's colours, stars, a glow on the horizon, two ranges of hills and the ground (`--scene-horizon` high), for **all four animations and both Coming soon pages**. Each category only adds its moving objects: the train and its rails, the bus on its road, the curtains and open-air screen, the clouds and plane. Every vehicle wears one livery (white body, brand stripe, dark glass). The SVG drawings use tokens directly (`fill="var(--scene-object)"`: browsers resolve CSS variables in SVG presentation attributes; checked in Chrome).
 
-Shared building blocks (CSS classes in `App.css`, built only from tokens): `.button` (+ `-secondary`, `-small`, `-danger`), `.card`, `.panel`, `.badge` (+ `.badge-alert` for counts that need attention: fixes a clash where the account page's "This device" badge showed in alert red), `.alert-*`, `.field`, `.stat`, tables; plus the React components `SceneBackdrop`, `CategoryTransition`, `ComingSoon`, `Alert`, `FormField`. **A new page uses these and the tokens; never a raw colour.**
+Shared building blocks (CSS classes in `App.css`, built only from dark-navy tokens in `tokens.css`): `.button` (+ `-secondary`, `-small`, `-danger`), `.card`, `.panel`, `.badge` (+ `.badge-alert` for counts that need attention: fixes a clash where the account page's "This device" badge showed in alert red), `.alert-*`, `.field`, `.stat`, tables; plus the React components `SceneBackdrop`, `CategoryTransition`, `ComingSoon`, `Alert`, `FormField`. **A new page uses these and the tokens; never a raw colour.**
 
 ## Themes (removed 2026-11-29)
 

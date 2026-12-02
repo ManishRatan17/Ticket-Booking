@@ -48,7 +48,7 @@ export function BookingConfirmedModal({
               <path
                 className="bsw-check-path"
                 d="M5 13l4 4L19 7"
-                stroke="#10b981"
+                stroke="var(--mint-400)"
                 strokeWidth="2.8"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -114,8 +114,8 @@ export function BookingConfirmedModal({
         <div className="bsw-wallet-wrap">
           <div className={`bsw-wallet-pocket ${stage === 'pocketed' ? 'is-pocketed' : ''}`}>
             <svg className="bsw-wallet-lip" viewBox="0 0 360 18" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M0,0 Q180,16 360,0 L360,18 L0,18 Z" fill="#162033" />
-              <path d="M0,1 Q180,17 360,1" fill="none" stroke="#10b981" strokeWidth="2" />
+              <path d="M0,0 Q180,16 360,0 L360,18 L0,18 Z" fill="var(--surface-muted)" />
+              <path d="M0,1 Q180,17 360,1" fill="none" stroke="var(--mint-400)" strokeWidth="2" />
             </svg>
             <div className="bsw-wallet-row">
               <div className="bsw-wallet-left">

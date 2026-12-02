@@ -131,8 +131,8 @@ select:focus {
 
 @media (hover: hover) {
   .button-secondary:hover {
-    background: var(--brand-100);
-    border-color: transparent;
+    background: var(--surface-hover);
+    border-color: var(--border-strong);
   }
 }
 
@@ -219,8 +219,8 @@ select:focus {
   margin-left: var(--space-2);
   padding: 0.05rem 0.55rem;
   border-radius: var(--radius-pill);
-  background: var(--brand-100);
-  color: var(--brand-700);
+  background: var(--surface-muted);
+  color: var(--primary);
   font-size: var(--text-xs);
   font-weight: 700;
 }
@@ -978,7 +978,7 @@ textarea {
   padding: 20px;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background: linear-gradient(180deg, var(--surface), var(--brand-50));
+  background: linear-gradient(180deg, var(--surface), var(--surface-muted));
 }
 .trust__icon {
   display: grid;
@@ -987,8 +987,8 @@ textarea {
   width: 52px;
   height: 52px;
   border-radius: 15px;
-  background: var(--brand-50);
-  color: var(--brand-700);
+  background: var(--surface-muted);
+  color: var(--primary);
 }
 .trust__item h3 {
   margin: 2px 0 4px;
@@ -1333,8 +1333,8 @@ textarea {
 .trip-card__badge {
   padding: 2px 8px;
   border-radius: var(--radius-sm);
-  background: var(--accent-soft, var(--brand-50));
-  color: var(--accent, var(--brand-700));
+  background: var(--accent-soft, var(--surface-muted));
+  color: var(--accent, var(--primary));
   font-size: var(--text-xs);
   font-weight: 800;
   letter-spacing: 0.04em;
@@ -2033,8 +2033,8 @@ textarea {
   }
 }
 .navbar__nav > a.active:not(.button) {
-  background: var(--brand-50);
-  color: var(--brand-700);
+  background: var(--surface-muted);
+  color: var(--primary);
   font-weight: 600;
 }
 .navbar__nav .button {
@@ -2133,8 +2133,8 @@ textarea {
   color: var(--muted);
 }
 .navbar__account-group > a.active {
-  background: var(--brand-50);
-  color: var(--brand-700);
+  background: var(--surface-muted);
+  color: var(--primary);
   font-weight: 600;
 }
 .navbar__logout,
@@ -2695,8 +2695,8 @@ textarea {
   height: 40px;
   margin-bottom: 6px;
   border-radius: 12px;
-  background: var(--brand-50);
-  color: var(--brand-700);
+  background: var(--surface-muted);
+  color: var(--primary);
 }
 .console-stat__label {
   color: var(--muted);
@@ -2845,7 +2845,7 @@ h2 {
 @media (hover: hover) {
   .table tbody tr:hover,
   .admin-table tbody tr:hover {
-    background: var(--brand-50);
+    background: var(--surface-muted);
   }
 }
 
@@ -2881,7 +2881,7 @@ h2 {
   border-left-color: var(--danger);
 }
 .alert-info {
-  border-color: var(--brand-100);
+  border-color: var(--border);
   border-left-color: var(--primary);
 }
 .alert-success {
@@ -2914,8 +2914,8 @@ h2 {
   color: var(--danger);
 }
 .pill--info {
-  background: var(--brand-50);
-  color: var(--brand-700);
+  background: var(--info-bg);
+  color: var(--primary);
 }
 
 .empty-state {
@@ -3330,9 +3330,9 @@ button:not([class]):disabled {
 }
 .thread li.from-admin {
   align-self: flex-end;
-  border-color: var(--brand-100);
+  border-color: var(--border-strong);
   border-radius: var(--radius-lg) var(--radius-lg) var(--radius-sm) var(--radius-lg);
-  background: var(--brand-50);
+  background: var(--surface-muted);
 }
 
 /* 404 */
@@ -3396,7 +3396,7 @@ button:not([class]):disabled {
 }
 @media (hover: hover) {
   .app section > ul:not([class]) > li:hover {
-    background: var(--brand-50);
+    background: var(--surface-muted);
   }
 }
 
@@ -3566,8 +3566,8 @@ button:not([class]):disabled {
   }
 }
 .tab-bar__tab.is-active {
-  background: var(--brand-50);
-  color: var(--brand-800);
+  background: var(--surface-muted);
+  color: var(--primary);
 }
 .tab-bar__count {
   min-width: 1.5rem;
@@ -3796,7 +3796,7 @@ button:not([class]):disabled {
 .saved-travellers {
   margin-bottom: var(--space-4);
   padding: var(--space-3);
-  background: var(--brand-50);
+  background: var(--surface-muted);
   border-radius: var(--radius-md);
 }
 .saved-travellers__title {

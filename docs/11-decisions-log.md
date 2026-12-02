@@ -489,6 +489,7 @@ There was no train provider in the code: Train used the events API through Vite'
 | Plain CSS, minimal styling for now (user's request) | Tailwind / a UI library | learning focus; styling in Phase 7 |
 | Upcoming trips loaded inside `TripSearch` (`key = '<kind>:upcoming'`) before any search | preload trips in `loadCategory()`, or separate `upcoming` state | keeps the category transition fast, works on direct `/book/train` or `/book/bus` loads, and avoids stale seat counts after returning from a booking |
 | "Ticket Slide into Wallet" confirmation overlay shown only on fresh bus/train confirmation (`BookingPage.jsx`) | replay on every visit to a confirmed booking, or adapt for events now | avoids nagging on page refresh; event confirmation in `CheckoutPage.jsx` will be designed separately later |
+| Dark-navy theme as the single palette in `tokens.css` (with `color-scheme: dark`) | light theme, or a light/dark toggle | keeps one cohesive visual identity across pages, overlays, and animations with zero toggle state |
 
 ## Testing
 
