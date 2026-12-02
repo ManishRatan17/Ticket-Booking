@@ -113,7 +113,10 @@ export function BookingConfirmedModal({
 
         <div className="bsw-wallet-wrap">
           <div className={`bsw-wallet-pocket ${stage === 'pocketed' ? 'is-pocketed' : ''}`}>
-            <span className="bsw-wallet-slot-glow" />
+            <svg className="bsw-wallet-lip" viewBox="0 0 360 18" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0,0 Q180,16 360,0 L360,18 L0,18 Z" fill="#162033" />
+              <path d="M0,1 Q180,17 360,1" fill="none" stroke="#10b981" strokeWidth="2" />
+            </svg>
             <div className="bsw-wallet-row">
               <div className="bsw-wallet-left">
                 <div className="bsw-wallet-icon" aria-hidden="true">
