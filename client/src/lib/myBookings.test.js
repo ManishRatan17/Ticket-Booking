@@ -9,7 +9,7 @@ const train = (id, status, departsInH, extra = {}) => ({ id, status, amountPaise
 const order = (id, status, createdH, extra = {}) => ({ id, eventId: 7, eventName: 'Indie Night', quantity: 2, amountPaise: 99800, status, ticketNumbers: status === 'paid' ? [11, 12] : [], createdAt: at(createdH), ...extra })
 const keys = (list) => list.map((i) => i.key)
 
-test('each booking lands in the right tab', () => {
+test('each booking lands in the right tab (unpaid held/pending holds are excluded)', () => {
   const g = groupBookings(
     {
       bus: [bus(1, 'confirmed', 48), bus(2, 'held', 24), bus(3, 'confirmed', -24), bus(4, 'cancelled', 48), bus(5, 'expired', 2)],
@@ -18,7 +18,7 @@ test('each booking lands in the right tab', () => {
     },
     NOW,
   )
-  expect(keys(g.upcoming).sort()).toEqual(['bus-1', 'bus-2', 'event-1', 'event-2', 'train-1'].sort())
+  expect(keys(g.upcoming).sort()).toEqual(['bus-1', 'event-1', 'train-1'].sort())
   expect(keys(g.past).sort()).toEqual(['bus-3', 'train-2'].sort())
   expect(keys(g.cancelled).sort()).toEqual(['bus-4', 'bus-5', 'event-3', 'event-4', 'event-5'].sort())
 })
@@ -38,13 +38,13 @@ test('upcoming trips: soonest first, then event tickets (newest first); past and
 })
 
 test('a card says what it is: the route, the train, seats or PNR, tickets, the status and the next step', () => {
-  const g = groupBookings({ bus: [bus(1, 'held', 24)], train: [train(1, 'confirmed', -3)], orders: [order(1, 'paid', -1), order(2, 'pending', -1)] }, NOW)
-  const [held] = g.upcoming.filter((i) => i.kind === 'bus')
-  expect(held).toMatchObject({ title: 'Pune → Goa', subtitle: 'Neeta', detail: 'Seats 2A, 2B', status: { text: 'Waiting for payment' }, action: { label: 'Continue booking', to: '/book/bus/bookings/1' } })
+  const g = groupBookings({ bus: [bus(1, 'confirmed', 24)], train: [train(1, 'confirmed', -3)], orders: [order(1, 'paid', -1), order(2, 'pending', -1)] }, NOW)
+  const [confirmedBus] = g.upcoming.filter((i) => i.kind === 'bus')
+  expect(confirmedBus).toMatchObject({ title: 'Pune → Goa', subtitle: 'Neeta', detail: 'Seats 2A, 2B', status: { text: 'Confirmed' }, action: { label: 'View ticket', to: '/book/bus/bookings/1' } })
   expect(g.past[0]).toMatchObject({ title: 'Mumbai → Pune', subtitle: '12123 · Deccan Queen', detail: 'SL · 2 travellers · PNR 4821907316', status: { text: 'Travelled' } })
   const paid = g.upcoming.find((i) => i.key === 'event-1')
   expect(paid).toMatchObject({ detail: '2 tickets · #11, #12', status: { text: 'Confirmed' }, to: '/events/7' })
-  expect(g.upcoming.find((i) => i.key === 'event-2').action).toEqual({ label: 'Pay now', to: '/checkout/2' })
+  expect(g.upcoming.find((i) => i.key === 'event-2')).toBeUndefined()
 })
 
 test('refunds are spelled out; nothing loaded yet → empty tabs', () => {

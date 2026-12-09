@@ -117,7 +117,7 @@ export function OrdersPage() {
               <div className="booking-card__side">
                 <span className={`pill pill--${item.status.tone}`}>{item.status.text}</span>
                 <strong className="booking-card__price">{formatMoney(item.amountPaise)}</strong>
-                <Link to={item.action.to} className={`button button-small${item.action.label === 'View ticket' || item.action.label === 'View event' ? ' button-secondary' : ''}`}>
+                <Link to={item.action.to} className="button button-small button-secondary">
                   {item.action.label}
                 </Link>
               </div>

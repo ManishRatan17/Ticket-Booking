@@ -1,8 +1,8 @@
 // "My bookings": bus, train and event bookings as ONE list of cards, sorted into three tabs.
-//   upcoming   trips that haven't left (held or confirmed); event tickets paid or waiting for payment
-//              (events have no performance date in the data, only a sale date: active tickets count here)
-//   past       trips that have left
+//   upcoming   confirmed trips that haven't left, and paid event tickets
+//   past       confirmed trips that have left
 //   cancelled  cancelled, expired (not paid in time) or failed
+// Unpaid holds ("Waiting for payment") are excluded so Upcoming only shows confirmed tickets.
 // Upcoming: soonest first. Past and cancelled: the newest first.
 import { formatMoney } from './format.js'
 
@@ -13,13 +13,11 @@ export const TABS = [
 ]
 
 const TRIP_STATUS = {
-  held: { text: 'Waiting for payment', tone: 'warning' },
   confirmed: { text: 'Confirmed', tone: 'success' },
   cancelled: { text: 'Cancelled', tone: 'danger' },
   expired: { text: 'Expired', tone: 'danger' },
 }
 const ORDER_STATUS = {
-  pending: { text: 'Waiting for payment', tone: 'warning' },
   paid: { text: 'Confirmed', tone: 'success' },
   failed: { text: 'Payment failed', tone: 'danger' },
   expired: { text: 'Expired', tone: 'danger' },
@@ -35,9 +33,9 @@ function refundText(refund) {
 }
 
 function tripItem(kind, b, now) {
+  if (b.status === 'held') return null
   const departed = time(b.trip.departsAt) <= now
-  const active = b.status === 'held' || b.status === 'confirmed'
-  const tab = !active ? 'cancelled' : departed ? 'past' : 'upcoming'
+  const tab = b.status !== 'confirmed' ? 'cancelled' : departed ? 'past' : 'upcoming'
   const who =
     kind === 'bus'
       ? `Seats ${b.seats.map((s) => s.label).join(', ')}`
@@ -55,13 +53,14 @@ function tripItem(kind, b, now) {
     status,
     refund: refundText(b.refund),
     to: `/book/${kind}/bookings/${b.id}`,
-    action: b.status === 'held' && !departed ? { label: 'Continue booking', to: `/book/${kind}/bookings/${b.id}` } : { label: 'View ticket', to: `/book/${kind}/bookings/${b.id}` },
+    action: { label: 'View ticket', to: `/book/${kind}/bookings/${b.id}` },
     tab,
   }
 }
 
 function orderItem(o) {
-  const tab = o.status === 'paid' || o.status === 'pending' ? 'upcoming' : 'cancelled'
+  if (o.status === 'pending') return null
+  const tab = o.status === 'paid' ? 'upcoming' : 'cancelled'
   return {
     key: `event-${o.id}`,
     kind: 'event',
@@ -74,7 +73,7 @@ function orderItem(o) {
     status: ORDER_STATUS[o.status] ?? { text: o.status, tone: 'info' },
     refund: refundText(o.refund),
     to: `/events/${o.eventId}`,
-    action: o.status === 'pending' ? { label: 'Pay now', to: `/checkout/${o.id}` } : { label: 'View event', to: `/events/${o.eventId}` },
+    action: { label: 'View event', to: `/events/${o.eventId}` },
     tab,
   }
 }
@@ -83,7 +82,7 @@ function orderItem(o) {
 export function groupBookings({ bus = [], train = [], orders = [] }, now = Date.now()) {
   const items = [...bus.map((b) => tripItem('bus', b, now)), ...train.map((b) => tripItem('train', b, now)), ...orders.map(orderItem)]
   const groups = { upcoming: [], past: [], cancelled: [] }
-  for (const item of items) groups[item.tab].push(item)
+  for (const item of items) if (item) groups[item.tab].push(item)
   groups.upcoming.sort((a, b) => (a.kind === 'event') - (b.kind === 'event') || (a.kind === 'event' ? b.sortAt - a.sortAt : a.sortAt - b.sortAt))
   groups.past.sort((a, b) => b.sortAt - a.sortAt)
   groups.cancelled.sort((a, b) => b.sortAt - a.sortAt)
