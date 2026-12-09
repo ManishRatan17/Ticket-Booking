@@ -105,6 +105,7 @@ export function startSplashRun({
       tryFinish()
     },
     skip() {
+      if (!ready) return
       finish()
     },
     stop() {

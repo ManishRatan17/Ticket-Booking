@@ -100,7 +100,7 @@ One premium platform with four categories, not four websites. **All colours live
 
 Shared building blocks (CSS classes in `App.css`, built only from light + dark tokens in `tokens.css`, toggled via `Layout.jsx` and persisted in `localStorage` via [lib/colorScheme.js](../client/src/lib/colorScheme.js) — defaulting to dark, with muted event-card gradients in dark mode): `.button` (+ `-secondary`, `-small`, `-danger`), `.card`, `.panel`, `.badge` (+ `.badge-alert` for counts that need attention: fixes a clash where the account page's "This device" badge showed in alert red), `.alert-*`, `.field`, `.stat`, tables; plus the React components `Splash`, `SceneBackdrop`, `CategoryTransition`, `ComingSoon`, `Alert`, `FormField`. **A new page uses these and the tokens; never a raw colour.**
 
-- **Splash screen** ([Splash.jsx](../client/src/components/Splash.jsx), [lib/splash.js](../client/src/lib/splash.js)): on every full page load, a `createPortal` overlay spins 4 vertical slot reels (`BUS`, `TRAIN`, `MOVIES`, `PLANE`) in the dark navy + amber theme for at least `2.2 s` while `/auth/me` settles (`4.0 s` max); tapping anywhere or pressing `Escape` skips it immediately.
+- **Splash screen** ([Splash.jsx](../client/src/components/Splash.jsx), [lib/splash.js](../client/src/lib/splash.js)): on every full page load, a `createPortal` overlay spins 4 vertical slot reels (`BUS`, `TRAIN`, `MOVIES`, `PLANE`) in the active theme for at least `2.2 s` while `/auth/me` settles (`4.0 s` max); the `"Tap or press Esc to skip"` hint is hidden and skipping is blocked until `/auth/me` finishes loading.
 
 ## Themes (removed 2026-11-29)
 

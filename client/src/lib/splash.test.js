@@ -58,12 +58,19 @@ test('caps at maxMs if auth never settles', () => {
   expect(onDone).toHaveBeenCalledTimes(1)
 })
 
-test('skip exits immediately', () => {
+test('skip is ignored while loading and exits immediately once authReady', () => {
   const onExit = vi.fn()
   const onDone = vi.fn()
   const run = startSplashRun({ authReady: false, minMs: 2200, maxMs: 4000, exitMs: 400, onExit, onDone })
 
   vi.advanceTimersByTime(300)
+  run.skip()
+  expect(onExit).not.toHaveBeenCalled()
+  expect(onDone).not.toHaveBeenCalled()
+
+  run.setAuthReady(true)
+  expect(onExit).not.toHaveBeenCalled()
+
   run.skip()
   expect(onExit).toHaveBeenCalledTimes(1)
   vi.advanceTimersByTime(400)

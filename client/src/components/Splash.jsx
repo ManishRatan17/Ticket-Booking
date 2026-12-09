@@ -1,5 +1,5 @@
 // Full-screen 4-box slot-reel splash shown on every full page load while /auth/me settles.
-// Rendered into <body> via createPortal; tap/click or Escape skips it immediately.
+// Rendered into <body> via createPortal; tap/click or Escape skips it once /auth/me has loaded.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useAuth } from '../auth/useAuth.js'
@@ -107,18 +107,23 @@ export function Splash({ brandName = 'Flash-Sale Tickets' }) {
   }, [authReady])
 
   useEffect(() => {
-    if (!visible) return undefined
+    if (!visible || !authReady) return undefined
     const onKey = (e) => {
       if (e.key === 'Escape') runRef.current?.skip()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [visible])
+  }, [visible, authReady])
 
   if (!visible) return null
 
   return createPortal(
-    <div className={`wsr-overlay${exiting ? ' is-exiting' : ''}`} role="status" aria-label={`Loading ${brandName}`} onClick={() => runRef.current?.skip()}>
+    <div
+      className={`wsr-overlay${authReady ? ' is-ready' : ''}${exiting ? ' is-exiting' : ''}`}
+      role="status"
+      aria-label={`Loading ${brandName}`}
+      onClick={() => authReady && runRef.current?.skip()}
+    >
       <div className="wsr-brand">
         <div className="wsr-brand-badge" aria-hidden="true">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
@@ -157,7 +162,9 @@ export function Splash({ brandName = 'Flash-Sale Tickets' }) {
         ))}
       </div>
 
-      <p className="wsr-hint">Tap or press Esc to skip</p>
+      <p className={`wsr-hint${authReady ? '' : ' is-hidden'}`} aria-hidden={!authReady || undefined}>
+        {authReady ? 'Tap or press Esc to skip' : '\u00A0'}
+      </p>
     </div>,
     document.body,
   )

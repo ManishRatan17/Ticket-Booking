@@ -11,9 +11,12 @@
   color: var(--text);
   font-family: var(--font-sans);
   overflow: hidden;
-  cursor: pointer;
   transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
   will-change: transform, opacity;
+}
+
+.wsr-overlay.is-ready {
+  cursor: pointer;
 }
 
 .wsr-overlay.is-exiting {
@@ -167,6 +170,10 @@
   margin-top: 1.5rem;
   font-size: var(--text-xs);
   color: var(--muted);
+}
+
+.wsr-hint.is-hidden {
+  visibility: hidden;
 }
 
 @keyframes wsrBrandIn {
