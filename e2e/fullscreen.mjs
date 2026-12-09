@@ -72,7 +72,7 @@ try {
     }
     // Coming soon (Movie), opened directly
     await send('Page.navigate', { url: `${WEB}/book/movie` })
-    if (!(await waitFor("document.querySelector('.coming-soon__card')", 20000))) problems.push(`coming soon @ ${size.w}: never appeared`)
+    if (!(await waitFor("!document.querySelector('.wsr-overlay') && document.querySelector('.coming-soon__card')", 20000))) problems.push(`coming soon @ ${size.w}: never appeared`)
     else {
       await sleep(500)
       for (const p of await evaluate(`(${covers.toString()})('.coming-soon')`)) problems.push(`coming soon @ ${size.w}: ${p}`)

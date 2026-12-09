@@ -366,7 +366,7 @@ textarea {
 /* The page width used by the home page (edge-to-edge sections hold a .container). */
 .container {
   width: 100%;
-  max-width: 1200px;
+  max-width: 1400px;
   margin: 0 auto;
   padding-inline: max(var(--space-4), env(safe-area-inset-left), env(safe-area-inset-right));
 }
@@ -378,18 +378,19 @@ textarea {
 /* .app.app--home: must beat the .app width rule further down this file */
 .app.app--home {
   max-width: none;
+  margin-top: -4.5rem;
   padding: 0;
 }
 .app--home > .alert {
-  max-width: 1200px;
-  margin: var(--space-4) auto;
+  max-width: 1400px;
+  margin: 5rem auto var(--space-4);
 }
 
 /* the hero: navy, edge to edge, dotted route lines with a plane flying along one */
 .home-hero {
   position: relative;
   overflow: hidden;
-  padding: 3.5rem 0 9.5rem;
+  padding: 6.75rem 0 9.5rem;
   background: var(--brand-gradient);
   color: var(--on-gradient);
 }
@@ -1926,21 +1927,47 @@ textarea {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: color-mix(in srgb, var(--surface) 85%, transparent);
-  -webkit-backdrop-filter: saturate(1.4) blur(12px);
-  backdrop-filter: saturate(1.4) blur(12px);
-  border-bottom: 1px solid var(--border);
+  padding: var(--space-3) max(var(--space-3), env(safe-area-inset-left)) 0 max(var(--space-3), env(safe-area-inset-right));
+  background: transparent;
+  pointer-events: none;
 }
 .navbar__inner {
+  pointer-events: auto;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
-  max-width: 1200px;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 1400px;
   margin: 0 auto;
-  padding-block: var(--space-2);
-  padding-inline: max(var(--space-4), env(safe-area-inset-left), env(safe-area-inset-right));
+  padding: 6px 8px 6px 14px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  -webkit-backdrop-filter: saturate(1.5) blur(16px);
+  backdrop-filter: saturate(1.5) blur(16px);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-md);
+}
+.navbar .brand {
+  min-height: var(--tap-target);
+  gap: var(--space-2);
+}
+.navbar .brand__mark {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+}
+.navbar .brand__mark svg {
+  width: 1rem;
+  height: 1rem;
+}
+.navbar .brand__name {
+  font-size: 0.98rem;
+  white-space: nowrap;
+}
+.navbar .brand__name small {
+  display: none;
 }
 .brand {
   display: flex;
@@ -1996,14 +2023,15 @@ textarea {
   width: var(--tap-target);
   height: var(--tap-target);
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
   color: var(--text);
   cursor: pointer;
+  transition: background var(--duration-fast), border-color var(--duration-fast);
 }
 @media (hover: hover) {
   .theme-toggle:hover {
-    background: var(--surface-muted);
+    background: var(--surface-hover);
     border-color: var(--border-strong);
   }
 }
@@ -2013,28 +2041,34 @@ textarea {
   width: var(--tap-target);
   height: var(--tap-target);
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
   color: var(--text);
   font-size: 1.15rem;
   cursor: pointer;
 }
+.navbar .account-menu__button {
+  min-height: var(--tap-target);
+  padding: 4px 12px 4px 5px;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
 .navbar__nav {
   position: absolute;
-  top: 100%;
+  top: calc(100% + 8px);
   left: 0;
   right: 0;
   display: none;
   flex-direction: column;
   align-items: stretch;
   gap: var(--space-1);
-  max-height: calc(100vh - 4rem);
-  max-height: calc(100dvh - 4rem); /* a phone held sideways: the panel scrolls */
+  max-height: calc(100vh - 5rem);
+  max-height: calc(100dvh - 5rem); /* a phone held sideways: the panel scrolls */
   overflow-y: auto;
-  padding: var(--space-3) var(--space-4) var(--space-4);
+  padding: var(--space-3);
   background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  box-shadow: var(--shadow-md);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
 }
 .navbar__nav.is-open {
   display: flex;
@@ -2078,10 +2112,15 @@ textarea {
 }
 @media (min-width: 768px) {
   .navbar__inner {
-    padding-inline: max(var(--space-5), env(safe-area-inset-left), env(safe-area-inset-right));
+    padding-inline: 18px 8px;
   }
 }
 @media (min-width: 1024px) {
+  .navbar__inner {
+    width: fit-content;
+    max-width: calc(100% - 2rem);
+    gap: var(--space-5);
+  }
   .navbar__toggle {
     display: none;
   }
@@ -2093,7 +2132,8 @@ textarea {
     display: flex;
     flex-direction: row;
     align-items: center;
-    margin-left: auto;
+    gap: var(--space-1);
+    margin-left: 0;
     max-height: none;
     overflow: visible;
     padding: 0;
@@ -2103,14 +2143,14 @@ textarea {
   }
   .navbar__nav > a:not(.button) {
     min-height: 2.4rem;
+    white-space: nowrap;
   }
   .navbar__nav .button {
     width: auto;
-    margin: 0 0 0 var(--space-2);
-  }
-  /* the shortcuts sit to the right, next to the account menu */
-  .navbar__nav {
-    margin-left: auto;
+    min-height: var(--tap-target);
+    padding: 0 1.1rem;
+    border-radius: var(--radius-pill);
+    margin: 0 0 0 var(--space-1);
   }
 }
 
@@ -2431,7 +2471,7 @@ textarea {
 .app {
   flex: 1;
   width: 100%;
-  max-width: 1080px;
+  max-width: 1240px;
   margin: 0 auto;
   padding: var(--space-5) var(--space-4) var(--space-6);
   padding-inline: max(var(--space-4), env(safe-area-inset-left), env(safe-area-inset-right));
@@ -2623,7 +2663,7 @@ textarea {
 .app.app--admin {
   flex: 1;
   width: 100%;
-  max-width: 1200px;
+  max-width: 1400px;
   margin: 0 auto;
 }
 @media (min-width: 1024px) {

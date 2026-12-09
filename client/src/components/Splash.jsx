@@ -134,7 +134,7 @@ export function Splash({ brandName = 'Flash-Sale Tickets' }) {
         <span className="wsr-brand-name">{brandName}</span>
       </div>
 
-      <div className="wsr-grid">
+      <div className="wsr-grid" aria-hidden="true">
         {strips.map((strip, boxIdx) => (
           <div key={SPLASH_CATEGORIES[boxIdx].id} className={`wsr-box${lockedBoxes[boxIdx] ? ' is-locked' : ''}`}>
             <div

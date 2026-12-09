@@ -296,7 +296,7 @@ try {
   const supId = sup.body?.request?.id ?? sup.body?.id
   await sleep(1200)
   const date = indiaDate(soon(3))
-  const COMING_SOON = "document.querySelector('.coming-soon__card') && document.readyState === 'complete'"
+  const COMING_SOON = "document.querySelector('.coming-soon__card') && document.readyState === 'complete' && !document.querySelector('.wsr-overlay')"
 
   const groups = [
     {
@@ -381,33 +381,6 @@ try {
         } catch (err) {
           record([{ kind: 'page failed to load or measure', where: page, extra: err.message }], page, size, theme)
           await send('Page.stopLoading', {}, 10_000).catch(() => {})
-        }
-      }
-    }
-
-    // ---------- "Log in to book" returns the user to where they left off (not /)
-    {
-      const returnProblem = (msg) => problems.set(`login-return|${msg}`, { kind: 'login return', where: msg, extra: '', hits: new Set(['train-results @ 1280']) })
-      const target = `/book/train?from=${encodeURIComponent(FROM)}&to=${encodeURIComponent(TO)}&date=${date}`
-      await send('Network.clearBrowserCookies')
-      await go(target)
-      if (!(await waitFor("document.querySelector('a.class-row__book[href=\"/login\"]')", 15000))) {
-        returnProblem('missing "Log in to book" link while signed out')
-      } else {
-        await evaluate("document.querySelector('a.class-row__book[href=\"/login\"]').click()")
-        if (!(await waitFor("location.pathname === '/login' && document.querySelector('#email')", 15000))) {
-          returnProblem('clicking "Log in to book" did not open /login')
-        } else {
-          await fill('#email', BUYER)
-          await fill('#password', PASSWORD)
-          await evaluate("[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Log in').click()")
-          if (!(await waitFor("location.pathname !== '/login'", 15000))) {
-            returnProblem('logging in stayed on /login')
-          } else {
-            await sleep(200)
-            const landed = await evaluate('location.pathname + location.search')
-            if (landed !== target) returnProblem(`after login landed on ${landed} (expected ${target})`)
-          }
         }
       }
     }
@@ -559,33 +532,6 @@ try {
       }
     }
 
-    // ---------- "Log in to book" returns the user to where they left off (not /)
-    {
-      const returnProblem = (msg) => problems.set(`login-return|${msg}`, { kind: 'login return', where: msg, extra: '', hits: new Set(['train-results @ 1280']) })
-      const target = `/book/train?from=${encodeURIComponent(FROM)}&to=${encodeURIComponent(TO)}&date=${date}`
-      await send('Network.clearBrowserCookies')
-      await go(target)
-      if (!(await waitFor("document.querySelector('a.class-row__book[href=\"/login\"]')", 15000))) {
-        returnProblem('missing "Log in to book" link while signed out')
-      } else {
-        await evaluate("document.querySelector('a.class-row__book[href=\"/login\"]').click()")
-        if (!(await waitFor("location.pathname === '/login' && document.querySelector('#email')", 15000))) {
-          returnProblem('clicking "Log in to book" did not open /login')
-        } else {
-          await fill('#email', BUYER)
-          await fill('#password', PASSWORD)
-          await evaluate("[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Log in').click()")
-          if (!(await waitFor("location.pathname !== '/login'", 15000))) {
-            returnProblem('logging in stayed on /login')
-          } else {
-            await sleep(200)
-            const landed = await evaluate('location.pathname + location.search')
-            if (landed !== target) returnProblem(`after login landed on ${landed} (expected ${target})`)
-          }
-        }
-      }
-    }
-
     // ---------- upcoming trips before any search on /book/train and /book/bus
     {
       const upcomingProblem = (msg, page) => problems.set(`upcoming|${page}|${msg}`, { kind: 'upcoming trips', where: msg, extra: '', hits: new Set([`${page} @ 1280`]) })
@@ -617,7 +563,7 @@ try {
         if (!(await waitFor("location.pathname === '/login' && document.querySelector('#email')", 15000))) {
           returnProblem('clicking "Log in to book" did not open /login')
         } else {
-          await fill('#email', BUYER)
+          await fill('#email', ANN)
           await fill('#password', PASSWORD)
           await evaluate("[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Log in').click()")
           if (!(await waitFor("location.pathname !== '/login'", 15000))) {

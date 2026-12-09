@@ -495,6 +495,7 @@ There was no train provider in the code: Train used the events API through Vite'
 | `CitySearch` opens suggestions only when text is typed (`value.trim().length > 0`) | open on focus/click of an empty box | avoids popping up a dropdown before the user starts typing |
 | `GuestOnly` and auth links preserve `state.from` (including query string) via `safeReturnTo()` + `sessionStorage` for Google OAuth | always redirect `GuestOnly` to `/` | ensures "Log in to book" and navbar log-in return the user to the exact trip/search/event page where they left off |
 | Exclude unpaid `held`/`pending` ("Waiting for payment") holds from `My bookings` (`lib/myBookings.js`) | show unpaid holds in `Upcoming` or a separate `Pending` tab | keeps `Upcoming` strictly for confirmed/paid tickets (expired holds move to `Cancelled` after 10 minutes) |
+| Floating frosted-glass pill navbar + wider desktop containers (`1400px` / `1240px`) in `App.css` | full-width bar + `1200px` / `1080px` containers | gives a sleek floating pill header over the home hero and reduces unused side margins on wide laptop/desktop screens |
 | 4-box slot-reel `Splash` on every full page load (2.2 s min / 4.0 s max, tap/`Escape` skips) | once per tab via `sessionStorage`, or skip under `prefers-reduced-motion` | matches the agreed splash behaviour on every reload while never trapping the visitor |
 
 ## Testing
