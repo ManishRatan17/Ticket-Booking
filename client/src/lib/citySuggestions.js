@@ -7,8 +7,6 @@
 //   service  a train found by its number or name ("12123 Deccan Queen", "Mumbai → Pune · next 3 Dec"),
 //            or a bus operator by its name
 
-export const MAX_SUGGESTIONS = 8
-const SERVICES_WITH_ROUTES = 3 // when both kinds match, keep room for a few trains
 const norm = (s) => (s ?? '').trim().toLowerCase()
 
 // "pun" matches "Pune"; "mum" matches "Navi Mumbai" (the start of any word); "navi m" too.
@@ -73,6 +71,5 @@ export function suggestCities(routes, { field, text = '', from = '' }) {
       : pool
           .flatMap((r) => servicesOf(r).filter((s) => serviceMatches(s, q)).map((s) => serviceOption(r, s)))
           .sort((a, b) => new Date(a.next) - new Date(b.next))
-  const keptRoutes = routeOptions.slice(0, MAX_SUGGESTIONS - Math.min(serviceOptions.length, SERVICES_WITH_ROUTES))
-  return [...keptRoutes, ...serviceOptions.slice(0, MAX_SUGGESTIONS - keptRoutes.length)]
+  return [...routeOptions, ...serviceOptions]
 }

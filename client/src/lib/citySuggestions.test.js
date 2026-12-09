@@ -1,6 +1,6 @@
 // The search box's suggestions: which routes and trains show up for the text typed so far.
 import { test, expect } from 'vitest'
-import { MAX_SUGGESTIONS, cityMatches, servicesLine, suggestCities } from './citySuggestions.js'
+import { cityMatches, servicesLine, suggestCities } from './citySuggestions.js'
 
 const at = (day) => `2026-12-${String(day).padStart(2, '0')}T04:30:00Z` // 10:00 in India
 const train = (number, name, day) => ({ number, name, nextDeparture: at(day) })
@@ -55,11 +55,28 @@ test('bus routes suggest their operators the same way', () => {
   expect(suggestCities(bus, { field: 'from', text: 'volvo' })[0]).toMatchObject({ type: 'service', icon: 'bus', label: 'Neeta Volvo', from: 'Pune', to: 'Goa' })
 })
 
-test(`at most ${MAX_SUGGESTIONS}, keeping room for trains when routes match as well`, () => {
-  const many = Array.from({ length: 12 }, (_, i) => ({ from: `Delhi ${i}`, to: 'Agra', trips: 1, nextDeparture: at(3), trains: [train(`1200${i}`, `Delhi Express ${i}`, 3 + (i % 5))] }))
-  expect(suggestCities(many, { field: 'from', text: '' })).toHaveLength(MAX_SUGGESTIONS)
+test('shows all matching routes and services for From, To, and Bus (e.g. 10+ cities)', () => {
+  const many = Array.from({ length: 12 }, (_, i) => ({
+    from: `Delhi ${i}`,
+    to: `Agra ${i}`,
+    trips: 1,
+    nextDeparture: at(3),
+    trains: [train(`1200${i}`, `Delhi Express ${i}`, 3 + (i % 5))],
+  }))
+  expect(suggestCities(many, { field: 'from', text: '' })).toHaveLength(12)
+  expect(suggestCities(many, { field: 'to', text: '' })).toHaveLength(12)
+  expect(suggestCities(many, { field: 'to', text: 'ag' })).toHaveLength(12)
   const both = suggestCities(many, { field: 'from', text: 'delhi' }) // every city and every train matches
-  expect(both).toHaveLength(MAX_SUGGESTIONS)
-  expect(both.filter((o) => o.type === 'service')).toHaveLength(3)
+  expect(both.filter((o) => o.type === 'route')).toHaveLength(12)
+  expect(both.filter((o) => o.type === 'service')).toHaveLength(12)
+  const manyBus = Array.from({ length: 10 }, (_, i) => ({
+    from: `Pune ${i}`,
+    to: `Goa ${i}`,
+    trips: 1,
+    nextDeparture: at(3),
+    operators: [{ name: `Operator ${i}`, nextDeparture: at(3) }],
+  }))
+  expect(suggestCities(manyBus, { field: 'from', text: 'pu' })).toHaveLength(10)
+  expect(suggestCities(manyBus, { field: 'to', text: 'go' })).toHaveLength(10)
   expect(servicesLine({ trains: [] })).toBe('')
 })
