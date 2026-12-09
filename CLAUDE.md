@@ -35,7 +35,7 @@ every step, in the same commit.** Details live in `docs/` — read only the doc 
   trains [{number,name,nextDeparture}], bus → operators (each once, soonest first, cancelled left out). Client:
   components/booking/CitySearch.jsx (ARIA 1.2 combobox, useDismiss, 44px options, --z-popover) replaces the datalists
   in TripSearchForm (card + home panel); rules in lib/citySuggestions.js (routes by city word-start; trains by name /
-  number from 2 letters; To limited to the chosen From; all matching routes and services shown); a pick fills From AND To.
+  number from 2 letters; To limited to the chosen From; all matching routes and services shown only once typed); a pick fills From AND To.
   e2e responsive.mjs "search suggestions" (320 keyboard, 1280 click/Escape/outside). NOTE: pages=… skips the
   interaction checks; run without it to include them.
 - **User requests (2026-11-29), agreed plan:** (1) navigation + account section DONE (lib/navigation.js: shortcuts per

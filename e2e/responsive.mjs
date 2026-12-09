@@ -479,6 +479,7 @@ try {
       await setSize(SIZES[0])
       await go('/book/train')
       await evaluate("document.querySelector('#from').focus()")
+      if (await evaluate(`!!${list}`)) suggestProblem('suggestions opened before typing in the box', 320)
       await fill('#from', 'deccan')
       if (!(await waitFor(`${list} && ${list}.textContent.includes('12123 Deccan Queen')`, 15000))) suggestProblem('typing "deccan" does not suggest the train 12123 Deccan Queen', 320)
       else {

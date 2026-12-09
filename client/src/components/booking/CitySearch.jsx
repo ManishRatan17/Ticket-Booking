@@ -12,7 +12,8 @@ export function CitySearch({ id, label, icon, value, onChange, options, onPick, 
   const [active, setActive] = useState(-1)
   const ref = useRef(null)
   const listId = `${id}-suggestions`
-  const shown = open && options.length > 0
+  const hasText = value.trim().length > 0
+  const shown = open && hasText && options.length > 0
   const current = active < options.length ? active : -1
   const optionId = (i) => `${id}-option-${i}`
 
@@ -34,6 +35,7 @@ export function CitySearch({ id, label, icon, value, onChange, options, onPick, 
 
   function onKeyDown(e) {
     if (e.key === 'ArrowDown') {
+      if (!hasText) return
       e.preventDefault()
       setOpen(true)
       setActive(shown ? (current + 1) % options.length : 0)
@@ -65,12 +67,13 @@ export function CitySearch({ id, label, icon, value, onChange, options, onPick, 
           aria-activedescendant={shown && current >= 0 ? optionId(current) : undefined}
           value={value}
           onChange={(e) => {
-            onChange(e.target.value)
-            setOpen(true)
+            const next = e.target.value
+            onChange(next)
+            setOpen(next.trim().length > 0)
             setActive(-1)
           }}
-          onFocus={() => setOpen(true)}
-          onClick={() => setOpen(true)}
+          onFocus={() => hasText && setOpen(true)}
+          onClick={() => hasText && setOpen(true)}
           onKeyDown={onKeyDown}
           autoComplete="off"
           placeholder={placeholder}
