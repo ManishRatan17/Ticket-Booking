@@ -11,6 +11,7 @@ import { Alert } from '../components/Alert.jsx'
 import { BookingSteps } from '../components/booking/BookingSteps.jsx'
 import { errorMessage } from '../lib/errorMessages.js'
 import { formatDate, formatMoney } from '../lib/format.js'
+import { currentPath } from '../lib/returnTo.js'
 import { duration, seatDecks, seatName, resultsLink } from '../lib/booking.js'
 
 const MAX_SEATS = 6
@@ -175,7 +176,7 @@ export function BusSeatsPage() {
               {busy ? 'Holding…' : chosen.length ? `Hold ${chosen.length} ${place}${chosen.length > 1 ? 's' : ''} for 10 minutes` : `Choose ${place}s`}
             </button>
           ) : (
-            <Link className="button" to="/login" state={{ from: location.pathname }}>
+            <Link className="button" to="/login" state={{ from: currentPath(location) }}>
               Log in to book
             </Link>
           )}

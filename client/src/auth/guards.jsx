@@ -2,6 +2,7 @@
 // Security lives on the server, which checks every request again (401 / 403).
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from './useAuth.js'
+import { currentPath, safeReturnTo } from '../lib/returnTo.js'
 
 function Loading() {
   return <p className="muted">Loading…</p>
@@ -12,7 +13,7 @@ export function RequireAuth() {
   const { status } = useAuth()
   const location = useLocation()
   if (status === 'loading') return <Loading />
-  if (status !== 'signed-in') return <Navigate to="/login" replace state={{ from: location.pathname }} />
+  if (status !== 'signed-in') return <Navigate to="/login" replace state={{ from: currentPath(location) }} />
   return <Outlet />
 }
 
@@ -23,10 +24,11 @@ export function RequireAdmin() {
   return <Outlet />
 }
 
-// Login / register make no sense when already signed in.
+// Login / register make no sense when already signed in; return to where they came from.
 export function GuestOnly() {
   const { status } = useAuth()
+  const location = useLocation()
   if (status === 'loading') return <Loading />
-  if (status === 'signed-in') return <Navigate to="/" replace />
+  if (status === 'signed-in') return <Navigate to={safeReturnTo(location.state?.from)} replace />
   return <Outlet />
 }

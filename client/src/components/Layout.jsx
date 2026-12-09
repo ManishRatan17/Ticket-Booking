@@ -11,6 +11,7 @@ import { Icon } from './Icon.jsx'
 import { AccountMenu } from './AccountMenu.jsx'
 import { ADMIN_HOME, ADMIN_SECTIONS, accountLinksFor, adminCanOpen, displayName, shortcutsFor } from '../lib/navigation.js'
 import { applyTheme, readTheme, saveTheme, toggleTheme } from '../lib/colorScheme.js'
+import { consumeGoogleReturnTo, loginStateFrom } from '../lib/returnTo.js'
 import { errorMessage } from '../lib/errorMessages.js'
 
 function ThemeToggle({ theme, onToggle }) {
@@ -105,8 +106,10 @@ function NavBar({ theme, onToggleTheme }) {
           )}
           {status === 'signed-out' && (
             <>
-              <NavLink to="/login">Log in</NavLink>
-              <Link to="/register" className="button button-small">
+              <NavLink to="/login" state={loginStateFrom(location)}>
+                Log in
+              </NavLink>
+              <Link to="/register" state={loginStateFrom(location)} className="button button-small">
                 Register
               </Link>
             </>
@@ -196,12 +199,23 @@ function readGoogleResult(params) {
 // result ONCE when it's created, then tidy the address bar.
 function GoogleResult() {
   const [params, setParams] = useSearchParams()
+  const navigate = useNavigate()
   const [result] = useState(() => readGoogleResult(params))
-  const hasLoginParam = params.has('login')
+  const loginParam = params.get('login')
 
   useEffect(() => {
-    if (hasLoginParam) setParams({}, { replace: true })
-  }, [hasLoginParam, setParams])
+    if (!loginParam) return
+    if (loginParam === 'google') {
+      const target = consumeGoogleReturnTo()
+      if (target !== '/') {
+        navigate(target, { replace: true })
+        return
+      }
+    } else if (loginParam === 'cancelled') {
+      consumeGoogleReturnTo()
+    }
+    setParams({}, { replace: true })
+  }, [loginParam, navigate, setParams])
 
   return result && <Alert kind={result.kind}>{result.text}</Alert>
 }

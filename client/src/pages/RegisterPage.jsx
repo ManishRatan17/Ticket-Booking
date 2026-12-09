@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth.js'
 import { FormField } from '../components/FormField.jsx'
 import { Alert } from '../components/Alert.jsx'
@@ -7,11 +7,13 @@ import { GoogleButton } from '../components/GoogleButton.jsx'
 import { TurnstileWidget } from '../components/TurnstileWidget.jsx'
 import { useHumanCheck } from '../hooks/useHumanCheck.js'
 import { errorMessage, fieldErrors } from '../lib/errorMessages.js'
+import { safeReturnTo } from '../lib/returnTo.js'
 import { validateEmail, validateNewPassword, validateConfirmation, collectErrors } from '../lib/validation.js'
 
 export function RegisterPage() {
   const { register } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
   // website = the honeypot: hidden from people, so only bots fill it in (Phase 5d)
   const [form, setForm] = useState({ email: '', password: '', confirm: '', website: '' })
   const human = useHumanCheck()
@@ -36,7 +38,7 @@ export function RegisterPage() {
     try {
       // creates the account, then signs in
       await register(form.email, form.password, { botToken: human.token, website: form.website })
-      navigate('/', { replace: true })
+      navigate(safeReturnTo(location.state?.from), { replace: true })
     } catch (err) {
       // e.g. the server's common-password check, which the browser doesn't have
       setErrors(fieldErrors(err))
@@ -95,7 +97,10 @@ export function RegisterPage() {
       <div className="divider">or</div>
       <GoogleButton />
       <p className="muted">
-        Already have an account? <Link to="/login">Log in</Link>
+        Already have an account?{' '}
+        <Link to="/login" state={location.state}>
+          Log in
+        </Link>
       </p>
     </section>
   )

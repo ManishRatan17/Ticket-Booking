@@ -5,6 +5,7 @@ import { FormField } from '../components/FormField.jsx'
 import { Alert } from '../components/Alert.jsx'
 import { GoogleButton } from '../components/GoogleButton.jsx'
 import { errorMessage, fieldErrors } from '../lib/errorMessages.js'
+import { safeReturnTo } from '../lib/returnTo.js'
 import { validateEmail, collectErrors } from '../lib/validation.js'
 
 export function LoginPage() {
@@ -30,8 +31,8 @@ export function LoginPage() {
     setSubmitting(true)
     try {
       await login(email, password)
-      // Back to the page that sent us here (RequireAuth puts it in state), or home.
-      navigate(location.state?.from ?? '/', { replace: true })
+      // Back to the page that sent us here (RequireAuth / "Log in to book" puts it in state), or home.
+      navigate(safeReturnTo(location.state?.from), { replace: true })
     } catch (err) {
       setErrors(fieldErrors(err))
       setFormError(errorMessage(err))
@@ -76,7 +77,10 @@ export function LoginPage() {
       <div className="divider">or</div>
       <GoogleButton />
       <p className="muted">
-        New here? <Link to="/register">Create an account</Link>
+        New here?{' '}
+        <Link to="/register" state={location.state}>
+          Create an account
+        </Link>
       </p>
     </section>
   )

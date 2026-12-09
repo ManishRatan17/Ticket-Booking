@@ -9,6 +9,7 @@ import { useAuth } from '../auth/useAuth.js'
 import { Alert } from '../components/Alert.jsx'
 import { useCountdown } from '../hooks/useCountdown.js'
 import { errorMessage } from '../lib/errorMessages.js'
+import { currentPath } from '../lib/returnTo.js'
 import { clockOffset, formatCountdown } from '../lib/serverClock.js'
 import { useQueueStatus } from '../hooks/useQueueStatus.js'
 import { WaitingRoom } from '../components/WaitingRoom.jsx'
@@ -244,7 +245,7 @@ export function EventPage() {
         </div>
       ) : !signedIn ? (
         <p>
-          <Link to="/login" state={{ from: location.pathname }}>
+          <Link to="/login" state={{ from: currentPath(location) }}>
             Log in
           </Link>{' '}
           {hasRoom ? 'to join the queue.' : 'to hold tickets.'}
