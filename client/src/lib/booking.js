@@ -1,3 +1,13 @@
+export function confirmationContacts(booking) {
+  const email = booking.contactEmail
+  const channels = booking.confirmationChannels ?? []
+  const phone = normalizePhone(booking.contactPhone)
+  const contacts = []
+  if (channels.includes('email') && email) contacts.push(email.replace(/^(.).*@/, '$1***@'))
+  if (channels.includes('sms') && phone) contacts.push('+91 ******' + phone.slice(-4))
+  return contacts.join(' · ')
+}
+
 // Pure helpers for the bus and train booking pages (tested in booking.test.js).
 
 // Bus seat labels ("1A", "1B", … "10D") → rows for the seat map, with the aisle in the middle:
@@ -59,7 +69,10 @@ export function passengerErrors(passengers) {
   return errors
 }
 
-export const PHONE = /^\+?[0-9 -]{8,16}$/
+export function normalizePhone(input) {
+  const digits = input?.trim().replace(/[ -]/g, '').replace(/^\+91/, '')
+  return /^[6-9]\d{9}$/.test(digits) ? '+91' + digits : null
+}
 
 // "3h 25m" between two times.
 export function duration(from, to) {

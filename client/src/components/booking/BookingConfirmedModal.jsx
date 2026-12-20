@@ -1,6 +1,6 @@
-// Full-screen "Ticket Slide into Wallet" confirmation overlay shown right after a bus or train
-// booking is confirmed (paid or free). Rendered into <body> via createPortal so parent transforms
-// never clip it. Escape or the buttons close it.
+// Full-screen "Ticket Slide into Wallet" confirmation overlay shown right after a bus, train, or
+// event booking is confirmed (paid or free). Rendered into <body> via createPortal so parent
+// transforms never clip it. Escape or the buttons close it.
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import './BookingConfirmedModal.css'
@@ -16,11 +16,22 @@ export function BookingConfirmedModal({
   seat,
   passenger,
   amount,
+  eventName,
+  ticketNumbers,
+  pill,
+  pool,
   mode = 'train',
+  contacts,
   onViewTicket,
   onDone,
 }) {
   const [stage, setStage] = useState('card-in') // 'card-in' | 'gliding' | 'pocketed'
+  const isEvent = mode === 'event'
+  const modeLabel = isEvent
+    ? (pill ?? (pool === 'lottery' ? 'Lucky Draw' : 'Event Ticket'))
+    : mode === 'bus'
+      ? 'Express Bus'
+      : 'Express Train'
 
   useEffect(() => {
     const glideTimer = setTimeout(() => setStage('gliding'), 1050)
@@ -56,35 +67,45 @@ export function BookingConfirmedModal({
             </svg>
           </div>
           <h2 className="bsw-title">Booking Confirmed!</h2>
-          <p className="bsw-subtitle">Pass tucked into your trips wallet</p>
+          <p className="bsw-subtitle" style={{ overflowWrap: 'anywhere' }}>{contacts || 'Pass tucked into your trips wallet'}</p>
         </div>
 
         <div className={`bsw-ticket-track ${stage === 'gliding' ? 'is-gliding' : stage === 'pocketed' ? 'is-pocketed' : ''}`}>
           <div className="bsw-ticket">
             <div className="bsw-ticket-top">
-              <span className="bsw-mode-pill">{mode === 'bus' ? 'Express Bus' : 'Express Train'}</span>
+              <span className="bsw-mode-pill">{modeLabel}</span>
               <span className="bsw-pnr">{pnr}</span>
             </div>
 
-            <div className="bsw-route-row">
-              <div className="bsw-route-end">
-                <div className="bsw-station-code">{fromCode}</div>
-                <div className="bsw-station-name">{fromCity}</div>
+            {isEvent ? (
+              <div className="bsw-event-body">
+                <div className="bsw-event-name">{eventName}</div>
+                <div className="bsw-event-tickets">
+                  <span className="bsw-event-tickets-label">Tickets</span>
+                  <span className="bsw-event-tickets-val">{ticketNumbers}</span>
+                </div>
               </div>
+            ) : (
+              <div className="bsw-route-row">
+                <div className="bsw-route-end">
+                  <div className="bsw-station-code">{fromCode}</div>
+                  <div className="bsw-station-name">{fromCity}</div>
+                </div>
 
-              <div className="bsw-route-line" aria-hidden="true">
-                <span className="bsw-route-dash" />
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                  <path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                <span className="bsw-route-dash" />
-              </div>
+                <div className="bsw-route-line" aria-hidden="true">
+                  <span className="bsw-route-dash" />
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                    <path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  <span className="bsw-route-dash" />
+                </div>
 
-              <div className="bsw-route-end bsw-route-end--right">
-                <div className="bsw-station-code">{toCode}</div>
-                <div className="bsw-station-name">{toCity}</div>
+                <div className="bsw-route-end bsw-route-end--right">
+                  <div className="bsw-station-code">{toCode}</div>
+                  <div className="bsw-station-name">{toCity}</div>
+                </div>
               </div>
-            </div>
+            )}
 
             <div className="bsw-perforation" aria-hidden="true">
               <span className="bsw-notch bsw-notch-l" />
@@ -94,13 +115,11 @@ export function BookingConfirmedModal({
 
             <div className="bsw-meta-grid">
               <div>
-                <span className="bsw-meta-label">Departure</span>
-                <span className="bsw-meta-val">
-                  {date} · {time}
-                </span>
+                <span className="bsw-meta-label">{isEvent ? 'Booked' : 'Departure'}</span>
+                <span className="bsw-meta-val">{isEvent ? date : `${date} · ${time}`}</span>
               </div>
               <div>
-                <span className="bsw-meta-label">{mode === 'bus' ? 'Seat' : 'Berth'}</span>
+                <span className="bsw-meta-label">{isEvent ? 'Tickets' : mode === 'bus' ? 'Seat' : 'Berth'}</span>
                 <span className="bsw-meta-val">{seat}</span>
               </div>
               <div className="bsw-meta-paid">
@@ -125,7 +144,7 @@ export function BookingConfirmedModal({
                     <path d="M16 12h.01" strokeWidth="3" strokeLinecap="round" />
                   </svg>
                 </div>
-                <div>
+                <div className="bsw-wallet-text">
                   <p className="bsw-wallet-title">My Trips Wallet</p>
                   <p className="bsw-wallet-sub">{passenger} · Ready offline</p>
                 </div>

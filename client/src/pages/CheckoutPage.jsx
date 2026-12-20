@@ -1,14 +1,16 @@
 // /checkout/:id — pay for an order (Razorpay when the server has it, else the fake provider), then
 // see the result.
-import { useCallback, useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getOrder } from '../api/orders.js'
 import { startFakePayment, startRazorpayPayment, verifyRazorpayPayment } from '../api/payments.js'
 import { getPublicConfig } from '../api/config.js'
 import { openRazorpayCheckout } from '../lib/razorpayCheckout.js'
 import { useAuth } from '../auth/useAuth.js'
 import { Alert } from '../components/Alert.jsx'
+import { BookingConfirmedModal } from '../components/booking/BookingConfirmedModal.jsx'
 import { useCountdown } from '../hooks/useCountdown.js'
+import { didTransitionToPaid, toEventConfirmedProps } from '../lib/bookingConfirmed.js'
 import { errorMessage } from '../lib/errorMessages.js'
 import { formatMoney } from '../lib/format.js'
 import { clockOffset, formatCountdown } from '../lib/serverClock.js'
@@ -25,11 +27,25 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 export function CheckoutPage() {
   const { id } = useParams()
+  return <CheckoutView key={id} id={id} />
+}
+
+function CheckoutView({ id }) {
+  const navigate = useNavigate()
   const [page, setPage] = useState(null) // { order, offset }
   const [error, setError] = useState(null)
   const [paying, setPaying] = useState(false)
+  const [showConfirmed, setShowConfirmed] = useState(false)
   const [provider, setProvider] = useState(null) // 'razorpay' | 'fake' (from the server)
   const { user } = useAuth()
+  const mountedRef = useRef(true)
+
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -45,9 +61,11 @@ export function CheckoutPage() {
   const reload = useCallback(async () => {
     try {
       const { order, serverTime } = await getOrder(id)
+      if (!mountedRef.current) return null
       setPage({ order, offset: clockOffset(serverTime) })
       return order
     } catch (err) {
+      if (!mountedRef.current) return null
       setError(errorMessage(err))
       return null
     }
@@ -69,35 +87,48 @@ export function CheckoutPage() {
   const secondsLeft = useCountdown(order?.status === 'pending' ? order.expiresAt : null, page?.offset ?? 0, reload)
 
   // The result is decided on the SERVER (signature check or webhook): ask it until the order isn't pending.
-  async function waitForResult() {
+  async function waitForResult(prevStatus) {
     for (let attempt = 0; attempt < 30; attempt++) {
+      if (!mountedRef.current) return
       const latest = await reload()
-      if (!latest || latest.status !== 'pending') return
+      if (!mountedRef.current) return
+      if (!latest || latest.status !== 'pending') {
+        if (didTransitionToPaid(prevStatus, latest)) setShowConfirmed(true)
+        return
+      }
       await sleep(500)
     }
   }
 
   async function payWithRazorpay() {
+    const prevStatus = order?.status
     setPaying(true)
     setError(null)
     try {
       const details = await startRazorpayPayment(id)
+      if (!mountedRef.current) return
       const answer = await openRazorpayCheckout(details, {
         email: user?.email,
-        onAttemptFailed: (reason) => setError(`That payment attempt failed${reason ? `: ${reason}` : ''}. You can try again.`),
+        onAttemptFailed: (reason) => {
+          if (mountedRef.current) {
+            setError(`That payment attempt failed${reason ? `: ${reason}` : ''}. You can try again.`)
+          }
+        },
       })
-      if (!answer) return // window closed without paying: nothing changed, the order is still pending
+      if (!mountedRef.current || !answer) return // window closed without paying: nothing changed, the order is still pending
       setError(null)
       await verifyRazorpayPayment(id, answer)
-      await waitForResult()
+      if (!mountedRef.current) return
+      await waitForResult(prevStatus)
     } catch (err) {
-      setError(errorMessage(err))
+      if (mountedRef.current) setError(errorMessage(err))
     } finally {
-      setPaying(false)
+      if (mountedRef.current) setPaying(false)
     }
   }
 
   async function pay(outcome) {
+    const prevStatus = order?.status
     setPaying(true)
     setError(null)
     try {
@@ -106,13 +137,18 @@ export function CheckoutPage() {
       // times, until the order is no longer pending (polling; Phase 4 brings live updates).
       for (let attempt = 0; attempt < 30; attempt++) {
         await sleep(500)
+        if (!mountedRef.current) return
         const latest = await reload()
-        if (!latest || latest.status !== 'pending') break
+        if (!mountedRef.current) return
+        if (!latest || latest.status !== 'pending') {
+          if (didTransitionToPaid(prevStatus, latest)) setShowConfirmed(true)
+          break
+        }
       }
     } catch (err) {
-      setError(errorMessage(err))
+      if (mountedRef.current) setError(errorMessage(err))
     } finally {
-      setPaying(false)
+      if (mountedRef.current) setPaying(false)
     }
   }
 
@@ -181,6 +217,17 @@ export function CheckoutPage() {
       )}
       {order.status === 'failed' && <Alert>{FAILURE_TEXT[order.failureReason] ?? 'The payment did not go through.'}</Alert>}
       {order.status === 'expired' && <Alert>This order expired before it was paid. The tickets went back on sale.</Alert>}
+
+      {showConfirmed && order.status === 'paid' && (
+        <BookingConfirmedModal
+          {...toEventConfirmedProps(order, user?.email)}
+          onDone={() => {
+            setShowConfirmed(false)
+            navigate('/orders')
+          }}
+          onViewTicket={() => setShowConfirmed(false)}
+        />
+      )}
     </section>
   )
 }

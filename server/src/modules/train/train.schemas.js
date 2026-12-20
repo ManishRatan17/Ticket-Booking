@@ -1,3 +1,5 @@
+import { emailSchema } from '../auth/auth.schemas.js';
+import { contactPhone } from '../../lib/contactPhone.js';
 // Validation for the train module.
 import { z } from 'zod';
 import { isPastTravelDate } from '../../lib/indiaDate.js';
@@ -36,11 +38,8 @@ export const confirmBodySchema = z.object({
     )
     .min(1)
     .max(MAX_TRAVELLERS),
-  contactPhone: z
-    .string()
-    .trim()
-    .regex(/^\+?[0-9 -]{8,16}$/, 'A phone number, e.g. +91 98765 43210')
-    .optional(),
+  contactPhone,
+  contactEmail: emailSchema,
 });
 
 // Admins: a new trip. Each class: its fare, how many coaches, berths per coach.

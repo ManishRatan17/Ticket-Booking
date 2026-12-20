@@ -10,8 +10,14 @@ export function currentPath(location) {
 export function safeReturnTo(from) {
   if (typeof from !== 'string') return '/'
   if (!from.startsWith('/') || from.startsWith('//')) return '/'
-  const pathOnly = from.split(/[?#]/)[0]
+  const [pathAndQuery] = from.split('#')
+  const qIndex = pathAndQuery.indexOf('?')
+  const pathOnly = qIndex === -1 ? pathAndQuery : pathAndQuery.slice(0, qIndex)
   if (AUTH_PATHS.includes(pathOnly)) return '/'
+  if (pathOnly === '/' && qIndex !== -1) {
+    const params = new URLSearchParams(pathAndQuery.slice(qIndex + 1))
+    if (params.has('login')) return '/'
+  }
   return from
 }
 

@@ -27,7 +27,7 @@ search  GET /api/train/trips?from=Mumbai&to=Pune&date=2026-12-01[&classCode=3A]
             → trips with each class: fare, total, available
 hold    POST /api/train/trips/:id/holds  { classCode: "3A", travellers: 2 }  + Idempotency-Key
             → 'held' 10 min, berths allocated in order: B1-1, B1-2
-confirm POST /api/train/bookings/:id/confirm  { passengers: [{ name, age, gender }, …], contactPhone? }
+confirm POST /api/train/bookings/:id/confirm  { passengers: [{ name, age, gender }, …], contactPhone, contactEmail }
             → 'confirmed' + a 10-digit PNR (traveller 1 → the first berth, …)
 cancel  POST /api/train/bookings/:id/cancel  → 'cancelled', the berths are free again
 history GET /api/train/bookings  ·  GET /api/train/bookings/:id

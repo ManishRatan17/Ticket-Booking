@@ -61,15 +61,7 @@ function NavBar({ theme, onToggleTheme }) {
   return (
     <header className="navbar" ref={bar}>
       <div className="navbar__inner">
-        <Link to="/" className="brand">
-          <span className="brand__mark" aria-hidden="true">
-            <Icon name="ticket" />
-          </span>
-          <span className="brand__name">
-            Flash-Sale Tickets
-            <small>Travel &amp; events</small>
-          </span>
-        </Link>
+
         <nav id="main-nav" aria-label="Main" className={open ? 'navbar__nav is-open' : 'navbar__nav'}>
           {shortcuts.map((link) => (
             <NavLink

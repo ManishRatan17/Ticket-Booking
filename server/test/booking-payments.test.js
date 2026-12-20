@@ -1,3 +1,4 @@
+import { processNotifications, sendSms } from '../src/jobs/bookingNotifications.js';
 // Paying for bus and train bookings (modules/booking-payments) with the fake provider: a booking with a
 // fare is confirmed only by a signed payment webhook; every payment that buys nothing is refunded once;
 // late payments; cancelling a paid booking refunds it. (Razorpay: razorpay.test.js.) Requires Docker.
@@ -18,8 +19,18 @@ const RUN = `test-bpay-${randomUUID().slice(0, 8)}`;
 let server, baseUrl, admin, releaseAdminsLock;
 let n = 0;
 const mails = [];
+const messages = [];
+async function drain() {
+  const sms = async (phone, message) => {
+    messages.push({ phone, message });
+    return ['accepted'];
+  };
+  while ((await processNotifications({ sms })).processed) { /* drain all due batches */ }
+}
 
 before(async () => {
+  Object.assign(env.bookingNotifications, { enabled: true, email: true, sms: true });
+  env.mail.resendApiKey = 'mock';
   await runMigrations({ log: () => {} });
   server = createApp().listen(0);
   baseUrl = `http://localhost:${server.address().port}`;
@@ -31,6 +42,7 @@ before(async () => {
 after(async () => {
   try {
     setMailTransport(null);
+    await pool.query("DELETE FROM booking_notifications WHERE (kind = 'bus' AND booking_id IN (SELECT b.id FROM bus_bookings b JOIN bus_trips t ON t.id = b.trip_id WHERE t.operator LIKE $1)) OR (kind = 'train' AND booking_id IN (SELECT b.id FROM train_bookings b JOIN train_trips t ON t.id = b.trip_id WHERE t.train_name LIKE $1))", [RUN + '%']);
     // Refunds point at bookings without a foreign key: delete them first.
     await pool.query(
       `DELETE FROM refunds WHERE (booking_kind = 'bus' AND booking_id IN (SELECT b.id FROM bus_bookings b JOIN bus_trips t ON t.id = b.trip_id WHERE t.operator LIKE $1))
@@ -84,12 +96,12 @@ const people = (k) => Array.from({ length: k }, (_, i) => ({ name: `Rider ${i + 
 // A bus booking with its passengers given, ready to pay.
 async function readyBus(as, trip, seats = ['1A']) {
   const b = (await api('POST', `/api/bus/trips/${trip.id}/holds`, { as, body: { seats }, key: randomUUID() })).body.booking;
-  await api('POST', `/api/bus/bookings/${b.id}/confirm`, { as, body: { passengers: seats.map((seat, i) => ({ seat, ...people(seats.length)[i] })) } });
+  await api('POST', `/api/bus/bookings/${b.id}/confirm`, { as, body: { contactEmail: 'friend@example.com', contactPhone: '9876543210', passengers: seats.map((seat, i) => ({ seat, ...people(seats.length)[i] })) } });
   return b;
 }
 async function readyTrain(as, trip, travellers = 2) {
   const b = (await api('POST', `/api/train/trips/${trip.id}/holds`, { as, body: { classCode: 'CC', travellers }, key: randomUUID() })).body.booking;
-  await api('POST', `/api/train/bookings/${b.id}/confirm`, { as, body: { passengers: people(travellers) } });
+  await api('POST', `/api/train/bookings/${b.id}/confirm`, { as, body: { contactEmail: 'friend@example.com', contactPhone: '9876543210', passengers: people(travellers) } });
   return b;
 }
 // A signed delivery from the fake provider, sent directly (to control ids, amounts, timing).
@@ -122,7 +134,15 @@ test('the fake provider end to end: pay → its signed webhook confirms → a re
     return x.status === 'confirmed' && x;
   });
   assert.deepEqual([paid.payment.paid, paid.payment.provider, paid.amountPaise], [true, 'fake', 100_000]);
-  const mail = await eventually(() => mails.find((m) => m.to === ann.email && /Bus booked/.test(m.subject)));
+  await drain();
+  await drain();
+  assert.equal(paid.contactEmail, 'friend@example.com');
+  assert.equal(mails.some(m => m.to === ann.email), false);
+  assert.equal(messages.length, 1);
+  assert.equal(messages[0].phone, '+919876543210');
+  assert.ok(messages[0].message.includes('Bus booking ' + b.id));
+  const mail = await eventually(() => mails.find((m) => m.to === 'friend@example.com' && /Bus booked/.test(m.subject)));
+  assert.equal(Buffer.from(mail.attachments[0].content, 'base64').toString('ascii', 0, 5), '%PDF-');
   assert.match(mail.text, /Seats: 1A, 1B/);
   assert.match(mail.text, /₹1,000\.00/);
 });
@@ -132,7 +152,7 @@ test('paying needs the passengers first; not your booking → 404; a free trip c
   const [ann, bob] = await users(2);
   const b = (await api('POST', `/api/bus/trips/${trip.id}/holds`, { as: ann, body: { seats: ['2A'] }, key: randomUUID() })).body.booking;
   assert.equal((await api('POST', `/api/bus/bookings/${b.id}/pay/fake`, { as: ann, body: { outcome: 'success' } })).body.error.code, 'PASSENGERS_REQUIRED');
-  await api('POST', `/api/bus/bookings/${b.id}/confirm`, { as: ann, body: { passengers: [{ seat: '2A', ...people(1)[0] }] } });
+  await api('POST', `/api/bus/bookings/${b.id}/confirm`, { as: ann, body: { contactEmail: 'friend@example.com', contactPhone: '9876543210', passengers: [{ seat: '2A', ...people(1)[0] }] } });
   assert.equal((await api('POST', `/api/bus/bookings/${b.id}/pay/fake`, { as: bob, body: { outcome: 'success' } })).body.error.code, 'BUS_BOOKING_NOT_FOUND');
 
   assert.equal((await webhook('bus', b.id, { type: 'payment.failed', amountPaise: 50_000 })).body.outcome, 'attempt_failed');
@@ -141,7 +161,7 @@ test('paying needs the passengers first; not your booking → 404; a free trip c
 
   const free = await busTrip(0);
   const f = (await api('POST', `/api/bus/trips/${free.id}/holds`, { as: ann, body: { seats: ['1A'] }, key: randomUUID() })).body.booking;
-  const confirmed = await api('POST', `/api/bus/bookings/${f.id}/confirm`, { as: ann, body: { passengers: [{ seat: '1A', ...people(1)[0] }] } });
+  const confirmed = await api('POST', `/api/bus/bookings/${f.id}/confirm`, { as: ann, body: { contactEmail: 'friend@example.com', contactPhone: '9876543210', passengers: [{ seat: '1A', ...people(1)[0] }] } });
   assert.deepEqual([confirmed.body.booking.status, confirmed.body.booking.payment], ['confirmed', null]);
   assert.equal((await api('POST', `/api/bus/bookings/${f.id}/pay/fake`, { as: ann, body: { outcome: 'success' } })).body.error.code, 'BOOKING_ALREADY_PAID');
 });
@@ -202,7 +222,9 @@ test('cancelling a PAID booking refunds it (bus and train), shown on the booking
   assert.equal((await webhook('train', t.id, { amountPaise: 160_000 })).body.outcome, 'paid');
   const paid = await get('train', ann, t.id);
   assert.match(paid.pnr, /^\d{10}$/);
-  assert.ok(await eventually(() => mails.find((m) => m.to === ann.email && m.subject === `Train booked: PNR ${paid.pnr}`)));
+  await drain();
+  assert.ok(messages.some(m => m.message.includes(paid.pnr)));
+  assert.ok(await eventually(() => mails.find((m) => m.to === 'friend@example.com' && m.subject === `Train booked: PNR ${paid.pnr}`)));
   await api('POST', `/api/train/bookings/${t.id}/cancel`, { as: ann });
   assert.deepEqual((await refundsOf('train', t.id)).map((x) => [x.reason, x.amount_paise]), [['booking_cancelled', 160_000]]);
 
@@ -231,4 +253,64 @@ test('RACE: 10 deliveries of one payment + a second payment, all at once → con
   const refunds = await refundsOf('bus', b.id);
   assert.equal(refunds.length, 1, 'exactly one payment refunded');
   assert.notEqual(refunds[0].payment_id, booking.payment_id, 'the one that did NOT confirm the booking');
+});
+
+test('free trips, phone validation, channel switches and disabling a queued notification', async () => {
+  const [ann] = await users(1);
+  const trip = await busTrip(0);
+  const b = (await api('POST', `/api/bus/trips/${trip.id}/holds`, { as: ann, body: { seats: ['1B'] }, key: randomUUID() })).body.booking;
+  const confirm = (contactPhone, contactEmail = 'friend@example.com') => api('POST', `/api/bus/bookings/${b.id}/confirm`, {
+    as: ann, body: { passengers: [{ seat: '1B', ...people(1)[0] }], contactPhone, contactEmail },
+  });
+  for (const email of ['', 'bad-email', null]) assert.equal((await confirm('9876543210', email)).status, 400);
+  for (const phone of [undefined, '', '1234567890', '9876543210x']) assert.equal((await confirm(phone)).status, 400);
+  const config = env.bookingNotifications;
+  const records = async (kind, id) => (await pool.query(
+    'SELECT channel, status FROM booking_notifications WHERE kind=$1 AND booking_id=$2', [kind, id])).rows;
+  try {
+    config.email = false;
+    assert.equal((await confirm('+91 98765 43210')).body.booking.status, 'confirmed');
+    assert.deepEqual(await records('bus', b.id), [{ channel: 'sms', status: 'pending' }]);
+    config.enabled = false;
+    await drain();
+    assert.deepEqual(await records('bus', b.id), [{ channel: 'sms', status: 'skipped' }]);
+    const t = await readyTrain(ann, await trainTrip(0), 1);
+    assert.equal((await get('train', ann, t.id)).status, 'confirmed');
+    assert.deepEqual(await records('train', t.id), []);
+  } finally {
+    config.enabled = config.email = true;
+  }
+});
+
+test('TextBee payload, missing key, rate limiting and ambiguous failures', async () => {
+  const c = env.bookingNotifications;
+  c.apiKey = '';
+  assert.deepEqual(await sendSms('9876543210', 'Ticket'), ['failed', 'missing TextBee key']);
+  c.apiKey = 'fake';
+  c.deviceId = 'device';
+  let sent;
+  const result = await sendSms('9876543210', 'Ticket', async (url, options) => {
+    sent = { url, ...options };
+    return { ok: true };
+  });
+  assert.deepEqual(result, ['accepted']);
+  assert.equal(sent.headers['x-api-key'], 'fake');
+  assert.deepEqual(JSON.parse(sent.body), { recipients: ['+919876543210'], message: 'Ticket', deviceId: 'device' });
+  assert.equal((await sendSms('9876543210', 'Ticket', async () => ({ status: 429 })))[0], 'pending');
+  assert.equal((await sendSms('9876543210', 'Ticket', async () => { throw Error(); }))[0], 'unknown');
+});
+
+test('free train confirmation retries only the rate-limited channel and does not repeat the email', async () => {
+  const [ann] = await users(1);
+  const b = await readyTrain(ann, await trainTrip(0), 1);
+  const statuses = async () => (await pool.query(
+    "SELECT status FROM booking_notifications WHERE kind='train' AND booking_id=$1 ORDER BY channel", [b.id],
+  )).rows.map(r => r.status);
+  await processNotifications({ sms: async () => ['pending', 'rate limited'] });
+  assert.deepEqual(await statuses(), ['accepted', 'pending']);
+  await pool.query("UPDATE booking_notifications SET next_attempt_at=now() WHERE kind='train' AND booking_id=$1", [b.id]);
+  await Promise.all([drain(), drain()]);
+  assert.deepEqual(await statuses(), ['accepted', 'accepted']);
+  assert.equal(mails.filter(m => m.idempotencyKey === 'confirmation-train-' + b.id && m.to === 'friend@example.com').length, 1);
+  assert.equal(mails.filter(m => m.to === ann.email).length, 0);
 });

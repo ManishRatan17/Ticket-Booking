@@ -9,3 +9,14 @@ loadtest/.data/
 
 # Browser checks: reports, screenshots, logs (e2e/)
 e2e/.out/
+
+
+.env.local
+.env.production
+.env.development
+.env.*.local
+
+
+.antigravity/
+project.txt
+.agents/

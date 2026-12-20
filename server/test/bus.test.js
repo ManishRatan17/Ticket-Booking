@@ -161,7 +161,7 @@ test('the seat map shows who sleeps where as a woman or a man ONLY for confirmed
   const b = (await hold(ann, t1.id, ['L1A', 'U2C'])).body.booking;
   const confirmed = await api('POST', `/api/bus/bookings/${b.id}/confirm`, {
     as: ann,
-    body: { passengers: [{ seat: 'L1A', name: 'Ann Sharma', age: 30, gender: 'female' }, { seat: 'U2C', name: 'Ravi Sharma', age: 33, gender: 'male' }] },
+    body: { contactEmail: 'friend@example.com', contactPhone: '9876543210', passengers: [{ seat: 'L1A', name: 'Ann Sharma', age: 30, gender: 'female' }, { seat: 'U2C', name: 'Ravi Sharma', age: 33, gender: 'male' }] },
   });
   assert.equal(confirmed.body.booking.status, 'confirmed', 'a free trip is confirmed by the passenger details');
   await hold(bob, t1.id, ['L2B']); // held, not confirmed
@@ -179,7 +179,7 @@ test('a booking with passenger details but NOT paid yet shows nobody: only a con
   const paidTrip = await trip({ rows: 2, seatColumns: 'AB', farePaise: 50_000 });
   const [cara] = await users(1);
   const b = (await hold(cara, paidTrip.id, ['1A'])).body.booking;
-  const given = await api('POST', `/api/bus/bookings/${b.id}/confirm`, { as: cara, body: { passengers: [{ seat: '1A', name: 'Cara', age: 25, gender: 'female' }] } });
+  const given = await api('POST', `/api/bus/bookings/${b.id}/confirm`, { as: cara, body: { contactEmail: 'friend@example.com', contactPhone: '9876543210', passengers: [{ seat: '1A', name: 'Cara', age: 25, gender: 'female' }] } });
   assert.equal(given.body.booking.status, 'held', 'a trip with a fare waits for the payment');
   const unpaid = (await api('GET', `/api/bus/trips/${paidTrip.id}`)).body.trip.seats.find((s) => s.label === '1A');
   assert.deepEqual(unpaid, { label: '1A', taken: true, occupant: null });
@@ -198,17 +198,17 @@ test('hold → passengers → PAY → confirmed → in my history; the price com
   const minutesLeft = (new Date(b.heldUntil) - Date.now()) / 60_000;
   assert.ok(minutesLeft > 9 && minutesLeft <= 10, `held for 10 minutes (${minutesLeft})`);
 
-  const wrong = await api('POST', `/api/bus/bookings/${b.id}/confirm`, { as: ann, body: { passengers: passengers(['2C']) } });
+  const wrong = await api('POST', `/api/bus/bookings/${b.id}/confirm`, { as: ann, body: { contactEmail: 'friend@example.com', contactPhone: '9876543210', passengers: passengers(['2C']) } });
   assert.equal(wrong.body.error.code, 'PASSENGERS_MISMATCH');
 
-  const ok = await api('POST', `/api/bus/bookings/${b.id}/confirm`, { as: ann, body: { passengers: passengers(['2D', '2C']), contactPhone: '+91 98765 43210' } });
+  const ok = await api('POST', `/api/bus/bookings/${b.id}/confirm`, { as: ann, body: { passengers: passengers(['2D', '2C']), contactEmail: 'friend@example.com', contactPhone: '+91 98765 43210' } });
   assert.equal(ok.status, 200, JSON.stringify(ok.body));
   // A trip with a fare: the details are saved, and the booking waits for payment.
   assert.deepEqual([ok.body.booking.status, ok.body.booking.passengersGiven, ok.body.booking.payment.paid], ['held', true, false]);
   const paid = await payAndWait(ann, b.id);
   assert.deepEqual([paid.status, paid.payment.paid, paid.payment.provider, paid.heldUntil], ['confirmed', true, 'fake', null]);
   assert.deepEqual(paid.seats.find((s) => s.label === '2D').passenger, { name: 'Passenger 1', age: 30, gender: 'female' });
-  const again = await api('POST', `/api/bus/bookings/${b.id}/confirm`, { as: ann, body: { passengers: passengers(['2C', '2D']) } });
+  const again = await api('POST', `/api/bus/bookings/${b.id}/confirm`, { as: ann, body: { contactEmail: 'friend@example.com', contactPhone: '9876543210', passengers: passengers(['2C', '2D']) } });
   assert.deepEqual([again.status, again.body.booking.status], [200, 'confirmed'], 'confirming twice is harmless');
 
   const history = (await api('GET', '/api/bus/bookings', { as: ann })).body.bookings;
@@ -278,7 +278,7 @@ test('a hold that runs out gives its seats back, and can no longer be confirmed'
   const b = (await hold(ann, t.id, ['3C'])).body.booking;
   await pool.query("UPDATE bus_bookings SET held_until = now() - interval '1 second' WHERE id = $1", [b.id]);
   assert.equal((await api('GET', `/api/bus/trips/${t.id}`)).body.trip.seatsLeft, 12, 'free again at once');
-  const late = await api('POST', `/api/bus/bookings/${b.id}/confirm`, { as: ann, body: { passengers: passengers(['3C']) } });
+  const late = await api('POST', `/api/bus/bookings/${b.id}/confirm`, { as: ann, body: { contactEmail: 'friend@example.com', contactPhone: '9876543210', passengers: passengers(['3C']) } });
   assert.equal(late.body.error.code, 'BUS_HOLD_EXPIRED');
   assert.equal((await hold(bob, t.id, ['3C'])).status, 201, 'someone else can take the seat');
   assert.equal((await api('GET', `/api/bus/bookings/${b.id}`, { as: ann })).body.booking.status, 'expired');
@@ -288,7 +288,7 @@ test('cancel: the seats go back; twice → 409; after departure → 409', async 
   const t = await trip();
   const [ann, bob] = await users(2);
   const b = (await hold(ann, t.id, ['1D'])).body.booking;
-  await api('POST', `/api/bus/bookings/${b.id}/confirm`, { as: ann, body: { passengers: passengers(['1D']) } });
+  await api('POST', `/api/bus/bookings/${b.id}/confirm`, { as: ann, body: { contactEmail: 'friend@example.com', contactPhone: '9876543210', passengers: passengers(['1D']) } });
   const cancelled = await api('POST', `/api/bus/bookings/${b.id}/cancel`, { as: ann });
   assert.deepEqual([cancelled.status, cancelled.body.booking.status], [200, 'cancelled']);
   assert.equal((await api('POST', `/api/bus/bookings/${b.id}/cancel`, { as: ann })).body.error.code, 'BUS_BOOKING_NOT_ACTIVE');

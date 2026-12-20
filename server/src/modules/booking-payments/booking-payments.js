@@ -13,12 +13,13 @@
 import { pool, withTransaction } from '../../config/db.js';
 import { env } from '../../config/env.js';
 import { AppError } from '../../lib/errors.js';
-import { sendMail } from '../../lib/mailer.js';
+import { recordConfirmation } from '../../lib/bookingOutbox.js';
+import { normalizePhone } from '../../lib/contactPhone.js';
 import { startPayment } from '../payments/fake-provider.js';
 import * as razorpay from '../payments/razorpay.js';
 import { recordRefund, requestRefund } from '../payments/refunds.js';
 
-// kind ('bus' | 'train') → { bookings, seats, seatColumn, trips, onPaid?(client, id), receipt?(client, id) }
+// kind ('bus' | 'train') → { bookings, seats, seatColumn, trips, onPaid?(client, id) }
 const targets = new Map();
 export function registerPaymentTarget(kind, adapter) {
   targets.set(kind, { kind, ...adapter });
@@ -29,7 +30,7 @@ function target(kind) {
   return t;
 }
 
-const BOOKING_COLUMNS = 'id, trip_id, user_id, status, amount_paise, held_until, passengers_at, payment_provider, provider_order_id, payment_id';
+const BOOKING_COLUMNS = 'id, trip_id, user_id, status, amount_paise, held_until, contact_email, contact_phone, passengers_at, payment_provider, provider_order_id, payment_id';
 const code = (kind, suffix) => `${kind.toUpperCase()}_${suffix}`;
 
 async function findOwnBooking(client, t, bookingId, userId) {
@@ -43,7 +44,7 @@ function checkPayable(t, b) {
   if (b.status === 'confirmed') throw new AppError(409, 'BOOKING_ALREADY_PAID', 'This booking is already confirmed');
   if (b.status !== 'held') throw new AppError(409, 'BOOKING_NOT_PAYABLE', `This booking is ${b.status}`, { status: b.status });
   if (!(b.amount_paise > 0)) throw new AppError(409, 'NOTHING_TO_PAY', 'This booking is free: confirm it with the passenger details');
-  if (!b.passengers_at) throw new AppError(409, 'PASSENGERS_REQUIRED', 'Give the passenger details first, then pay');
+  if (!b.passengers_at || !b.contact_email || !normalizePhone(b.contact_phone)) throw new AppError(409, 'PASSENGERS_REQUIRED', 'Give the passenger details first, then pay');
   if (new Date(b.held_until) <= new Date()) {
     throw new AppError(409, code(t.kind, 'HOLD_EXPIRED'), 'The 10 minutes your seats were held are up; please book again');
   }
@@ -182,16 +183,11 @@ export async function processPayment(kind, { eventId, bookingId, paymentId, amou
       [bookingId, paymentId, provider],
     );
     await t.onPaid?.(client, bookingId);
+    await recordConfirmation(client, kind, bookingId);
     return { outcome: 'paid' };
   });
 
   if (result.refundId) await requestRefund(result.refundId);
-  if (result.outcome === 'paid' && t.receipt) {
-    // Not awaited: the provider gets its answer at once; a mail problem can't undo a payment.
-    t.receipt(pool, bookingId)
-      .then((mail) => mail && sendMail(mail))
-      .catch((err) => console.warn(`[mail] ${kind} receipt for booking ${bookingId}: ${err.message}`));
-  }
   const { refundId: _, ...answer } = result;
   return answer;
 }

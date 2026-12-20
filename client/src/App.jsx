@@ -1,6 +1,7 @@
 // The app's pages and who may see them. Everything about HOW we talk to the server lives
 // in src/api/; everything about WHO is signed in lives in src/auth/.
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { useLayoutEffect } from 'react'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import './App.css'
 import { AuthProvider } from './auth/AuthProvider.jsx'
 import { GuestOnly, RequireAdmin, RequireAuth } from './auth/guards.jsx'
@@ -34,21 +35,27 @@ import { AdminEventPage } from './pages/AdminEventPage.jsx'
 import { AdminRefundsPage } from './pages/AdminRefundsPage.jsx'
 import { AdminAuditPage } from './pages/AdminAuditPage.jsx'
 
+function PageScroll() {
+  const { pathname, hash } = useLocation()
+
+  // Keep in-page filters and form edits in place. Explicit section links take priority.
+  useLayoutEffect(() => {
+    const target = hash && document.getElementById(hash.slice(1))
+    if (target) target.scrollIntoView({ block: 'start', behavior: 'instant' })
+    else window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  }, [pathname, hash])
+
+  return null
+}
+
 function App() {
   return (
     <BrowserRouter>
+      <PageScroll />
       <AuthProvider>
         <Splash />
         <Routes>
           <Route element={<Layout />}>
-            <Route index element={<HomePage />} />
-
-            {/* Anyone can browse; the event page asks you to log in before holding */}
-            <Route path="events" element={<EventsPage />} />
-            <Route path="events/:id" element={<EventPage />} />
-            <Route path="book/:category" element={<CategoryPage />} />
-            <Route path="book/bus/trips/:id" element={<BusSeatsPage />} />
-
             {/* Only for signed-out visitors */}
             <Route element={<GuestOnly />}>
               <Route path="login" element={<LoginPage />} />
@@ -58,6 +65,11 @@ function App() {
 
             {/* Signed-in users only (the server checks again on every request) */}
             <Route element={<RequireAuth />}>
+              <Route index element={<HomePage />} />
+              <Route path="events" element={<EventsPage />} />
+              <Route path="events/:id" element={<EventPage />} />
+              <Route path="book/:category" element={<CategoryPage />} />
+              <Route path="book/bus/trips/:id" element={<BusSeatsPage />} />
               <Route path="account" element={<AccountPage />} />
               <Route path="checkout/:id" element={<CheckoutPage />} />
               <Route path="orders" element={<OrdersPage />} />

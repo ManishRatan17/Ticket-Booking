@@ -5,7 +5,7 @@
 // With several worker processes, BullMQ still hands each job to exactly ONE of them.
 import { env } from './config/env.js';
 import { createWorker } from './jobs/worker.js';
-import { scheduleSweep, scheduleAdmissions, scheduleLottery, scheduleHousekeeping } from './jobs/queue.js';
+import { getQueue, scheduleSweep, scheduleAdmissions, scheduleLottery, scheduleHousekeeping } from './jobs/queue.js';
 import { indexAllHolds } from './modules/reservation/holds.js';
 import { closeConnections } from './config/connections.js';
 
@@ -18,6 +18,7 @@ console.log(`[worker] listening for jobs (queue "expirations", prefix "${env.job
 try {
   const indexed = await indexAllHolds();
   await scheduleSweep();
+  await getQueue().upsertJobScheduler('booking-notifications', { every: 5000 }, { name: 'booking-notifications', data: {} });
   await scheduleAdmissions();
   await scheduleLottery();
   await scheduleHousekeeping();

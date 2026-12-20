@@ -237,7 +237,7 @@ await new Promise((resolve, reject) => {
 const b = await openBrowser(join(OUT, 'profile'))
 const { send, evaluate, waitFor, fill, apiCall } = b
 
-const READY = "(document.querySelector('.navbar') || document.querySelector('.console') || document.querySelector('.coming-soon__card')) && document.readyState === 'complete' && !document.querySelector('.skeleton') && !document.querySelector('.wsr-overlay')"
+const READY = "(document.querySelector('.navbar') || document.querySelector('.console') || document.querySelector('.coming-soon__card')) && document.readyState === 'complete' && !document.querySelector('.skeleton') && !document.querySelector('.wsr-overlay') && document.querySelector('main')?.textContent.trim() !== 'Loading…'"
 async function go(path, ready = READY) {
   await send('Page.navigate', { url: WEB + path })
   if (!(await waitFor(ready, 20000))) notes.push(`slow or never ready: ${path}`)
@@ -282,12 +282,12 @@ try {
   const hold = await apiCall('POST', `/events/${eventId}/holds`, { quantity: 2 })
   const order = await apiCall('POST', '/orders', { holdId: hold.body.hold.id }, crypto.randomUUID())
   const paid = await apiCall('POST', `/bus/trips/${t2.body.trip.id}/holds`, { seats: ['2A', '2B'] }, crypto.randomUUID())
-  await apiCall('POST', `/bus/bookings/${paid.body.booking.id}/confirm`, { passengers: [{ seat: '2A', name: 'Ann Sharma', age: 30, gender: 'female' }, { seat: '2B', name: 'Ravi Sharma', age: 33, gender: 'male' }] })
+  await apiCall('POST', `/bus/bookings/${paid.body.booking.id}/confirm`, { contactEmail: 'friend@example.com', contactPhone: '9876543210', passengers: [{ seat: '2A', name: 'Ann Sharma', age: 30, gender: 'female' }, { seat: '2B', name: 'Ravi Sharma', age: 33, gender: 'male' }] })
   await apiCall('POST', `/bus/bookings/${paid.body.booking.id}/pay/fake`, { outcome: 'success' })
   const busHeld = await apiCall('POST', `/bus/trips/${t1.body.trip.id}/holds`, { seats: ['1A', '1B'] }, crypto.randomUUID())
   // the sleeper bus: a paid booking (a woman on the lower deck, a man upstairs), then an unpaid hold
   const sleeperPaid = await apiCall('POST', `/bus/trips/${t3.body.trip.id}/holds`, { seats: ['L1A', 'U2C'] }, crypto.randomUUID())
-  await apiCall('POST', `/bus/bookings/${sleeperPaid.body.booking.id}/confirm`, { passengers: [{ seat: 'L1A', name: 'Ann Sharma', age: 30, gender: 'female' }, { seat: 'U2C', name: 'Ravi Sharma', age: 33, gender: 'male' }] })
+  await apiCall('POST', `/bus/bookings/${sleeperPaid.body.booking.id}/confirm`, { contactEmail: 'friend@example.com', contactPhone: '9876543210', passengers: [{ seat: 'L1A', name: 'Ann Sharma', age: 30, gender: 'female' }, { seat: 'U2C', name: 'Ravi Sharma', age: 33, gender: 'male' }] })
   await apiCall('POST', `/bus/bookings/${sleeperPaid.body.booking.id}/pay/fake`, { outcome: 'success' })
   await sleep(1200)
   await apiCall('POST', `/bus/trips/${t3.body.trip.id}/holds`, { seats: ['L2B'] }, crypto.randomUUID())
@@ -478,6 +478,7 @@ try {
 
       await setSize(SIZES[0])
       await go('/book/train')
+      await waitFor("document.querySelector('#from')", 15000)
       await evaluate("document.querySelector('#from').focus()")
       if (await evaluate(`!!${list}`)) suggestProblem('suggestions opened before typing in the box', 320)
       await fill('#from', 'deccan')
@@ -503,6 +504,7 @@ try {
 
       await setSize(SIZES[4])
       await go('/book/train')
+      await waitFor("document.querySelector('#from')", 15000)
       await evaluate("document.querySelector('#from').focus()")
       await fill('#from', FROM)
       if (!(await waitFor(`${list} && ${list}.textContent.includes(${JSON.stringify(`${FROM} → ${TO}`)})`, 15000))) suggestProblem(`typing the city does not suggest its route ${FROM} → ${TO}`, 1280)
@@ -550,28 +552,26 @@ try {
       }
     }
 
-    // ---------- "Log in to book" returns the user to where they left off (not /)
+    // ---------- visiting a gated page while signed out redirects to /login and returns after login
     {
       const returnProblem = (msg) => problems.set(`login-return|${msg}`, { kind: 'login return', where: msg, extra: '', hits: new Set(['train-results @ 1280']) })
       const target = `/book/train?from=${encodeURIComponent(FROM)}&to=${encodeURIComponent(TO)}&date=${date}`
       await send('Network.clearBrowserCookies')
       await go(target)
-      if (!(await waitFor("document.querySelector('a.class-row__book[href=\"/login\"]')", 15000))) {
-        returnProblem('missing "Log in to book" link while signed out')
+      if (!(await waitFor("location.pathname === '/login' && document.querySelector('#email')", 15000))) {
+        returnProblem(`visiting ${target} while signed out did not redirect to /login`)
       } else {
-        await evaluate("document.querySelector('a.class-row__book[href=\"/login\"]').click()")
-        if (!(await waitFor("location.pathname === '/login' && document.querySelector('#email')", 15000))) {
-          returnProblem('clicking "Log in to book" did not open /login')
+        await fill('#email', ANN)
+        await fill('#password', PASSWORD)
+        await evaluate("[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Log in').click()")
+        if (!(await waitFor("location.pathname !== '/login'", 15000))) {
+          returnProblem('logging in stayed on /login')
         } else {
-          await fill('#email', ANN)
-          await fill('#password', PASSWORD)
-          await evaluate("[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Log in').click()")
-          if (!(await waitFor("location.pathname !== '/login'", 15000))) {
-            returnProblem('logging in stayed on /login')
-          } else {
-            await sleep(200)
-            const landed = await evaluate('location.pathname + location.search')
-            if (landed !== target) returnProblem(`after login landed on ${landed} (expected ${target})`)
+          await sleep(200)
+          const landed = await evaluate('location.pathname + location.search')
+          if (landed !== target) returnProblem(`after login landed on ${landed} (expected ${target})`)
+          else if (!(await waitFor("!document.querySelector('.wsr-overlay') && document.querySelector('.trip-card')", 15000))) {
+            returnProblem('returned search results did not load after login')
           }
         }
       }
@@ -620,6 +620,8 @@ try {
         await fill(`#p${i}-age`, p.age)
         await fill(`#p${i}-gender`, p.gender)
       }
+      await fill('#bookingEmail', 'friend@example.com')
+      await fill('#contactPhone', '9876543210')
       const ticked = await evaluate("document.querySelector('.remember-travellers input')?.checked")
       if (!ticked) travellerProblem('"Remember these travellers" is not ticked by default', 'bus-passengers')
       await evaluate("document.querySelector('.passenger-form button[type=submit]').click()")

@@ -304,7 +304,7 @@ test('a BUS booking paid through Razorpay: one Razorpay order for the exact fare
     const b = (await api('POST', `/api/bus/trips/${trip.id}/holds`, { as: ann, body: { seats: ['1A', '1B'] }, headers: { 'Idempotency-Key': randomUUID() } })).body.booking;
     await api('POST', `/api/bus/bookings/${b.id}/confirm`, {
       as: ann,
-      body: { passengers: [{ seat: '1A', name: 'Ann One', age: 30, gender: 'female' }, { seat: '1B', name: 'Ann Two', age: 31, gender: 'female' }] },
+      body: { contactEmail: 'friend@example.com', contactPhone: '9876543210', passengers: [{ seat: '1A', name: 'Ann One', age: 30, gender: 'female' }, { seat: '1B', name: 'Ann Two', age: 31, gender: 'female' }] },
     });
     const rzp = (await api('POST', `/api/bus/bookings/${b.id}/pay/razorpay`, { as: ann })).body;
     assert.equal(rzp.amountPaise, 90_000);
@@ -328,7 +328,7 @@ test("a TRAIN booking confirmed by Razorpay's webhook alone (the tab was closed)
   try {
     const [ann] = await users(1);
     const b = (await api('POST', `/api/train/trips/${trip.id}/holds`, { as: ann, body: { classCode: '3A', travellers: 1 }, headers: { 'Idempotency-Key': randomUUID() } })).body.booking;
-    await api('POST', `/api/train/bookings/${b.id}/confirm`, { as: ann, body: { passengers: [{ name: 'Ann Rider', age: 30, gender: 'female' }] } });
+    await api('POST', `/api/train/bookings/${b.id}/confirm`, { as: ann, body: { contactEmail: 'friend@example.com', contactPhone: '9876543210', passengers: [{ name: 'Ann Rider', age: 30, gender: 'female' }] } });
     const rzp = (await api('POST', `/api/train/bookings/${b.id}/pay/razorpay`, { as: ann })).body;
     const delivery = razorpay.webhook('payment.captured', rzp.razorpayOrderId);
     assert.equal((await sendWebhook(delivery)).body.outcome, 'paid');

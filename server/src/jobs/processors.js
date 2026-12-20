@@ -1,3 +1,4 @@
+import { processNotifications } from './bookingNotifications.js';
 // What each kind of job DOES. Plain async functions: the worker calls them, and tests can too.
 //
 // Every job here is IDEMPOTENT — running it twice does no more than running it once — because
@@ -115,6 +116,7 @@ export async function admitWaiting({ eventIds } = {}) {
 }
 
 export const processors = {
+  'booking-notifications': () => processNotifications(),
   'expire-hold': expireHold,
   'sweep-expired': sweepExpired,
   'admit-waiting': admitWaiting,

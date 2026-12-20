@@ -188,7 +188,14 @@ export const env = {
   },
   // Train booking: where trains come from (local inventory, or a licensed partner).
   train: trainSettings(),
-  // Email (Phase 7). Without a Resend key, emails are printed in the console (development).
+  // The API and worker must both opt in to bus/train booking confirmations.
+  bookingNotifications: {
+    enabled: process.env.BOOKING_NOTIFICATIONS_ENABLED === 'true',
+    email: (process.env.BOOKING_EMAIL_ENABLED ?? 'true') === 'true',
+    sms: (process.env.BOOKING_SMS_ENABLED ?? 'true') === 'true',
+    apiKey: process.env.TEXTBEE_API_KEY?.trim(),
+    deviceId: process.env.TEXTBEE_DEVICE_ID?.trim() || undefined,
+  },
   mail: {
     resendApiKey: process.env.RESEND_API_KEY || null,
     // Resend's shared test sender works without your own domain, but only delivers to YOUR address.

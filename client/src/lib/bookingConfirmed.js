@@ -76,3 +76,26 @@ export function toConfirmedProps(kind, booking) {
     amount: booking.amountPaise > 0 ? formatMoney(booking.amountPaise) : 'Free',
   }
 }
+
+function formatTicketNumbers(ticketNumbers) {
+  if (!Array.isArray(ticketNumbers) || ticketNumbers.length === 0) return 'Issued'
+  return ticketNumbers.map((n) => `#${n}`).join(', ')
+}
+
+export function toEventConfirmedProps(order, userEmail) {
+  return {
+    mode: 'event',
+    pill: order.pool === 'lottery' ? 'Lucky Draw' : 'Event Ticket',
+    pnr: `Order #${order.id}`,
+    eventName: order.eventName,
+    ticketNumbers: formatTicketNumbers(order.ticketNumbers),
+    date: dateInIndia(order.paidAt ?? order.createdAt ?? Date.now()),
+    seat: String(order.quantity),
+    passenger: userEmail?.trim() || 'Confirmed buyer',
+    amount: formatMoney(order.amountPaise),
+  }
+}
+
+export function didTransitionToPaid(previousStatus, latestOrder) {
+  return previousStatus === 'pending' && latestOrder?.status === 'paid'
+}

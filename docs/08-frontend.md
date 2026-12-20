@@ -6,14 +6,16 @@ Everything lives in [client/src/](../client/src/). Styling is deliberately minim
 
 | URL | Page | Access | Backend used |
 |---|---|---|---|
-| `/` | [HomePage](../client/src/pages/HomePage.jsx) | anyone | `/api/health`, `GET /api/events` (lists events; with none, explains how to create some) |
-| `/events` | [EventsPage](../client/src/pages/EventsPage.jsx) | anyone | `GET /api/events` |
-| `/events/:id` | [EventPage](../client/src/pages/EventPage.jsx) | anyone (holding needs login) | event, hold, my hold, release; waiting room: join, status, `queue/stream` (SSE) |
+| `/` | [HomePage](../client/src/pages/HomePage.jsx) | signed in | `/api/health`, `GET /api/events` (lists events; with none, explains how to create some) |
+| `/events` | [EventsPage](../client/src/pages/EventsPage.jsx) | signed in | `GET /api/events` |
+| `/events/:id` | [EventPage](../client/src/pages/EventPage.jsx) | signed in | event, hold, my hold, release; waiting room: join, status, `queue/stream` (SSE) |
+| `/book/:category` | [CategoryPage](../client/src/pages/CategoryPage.jsx) | signed in | `GET /api/{bus,train}/routes`, `GET /api/{bus,train}/trips`, `POST /api/train/trips/:id/holds` (`movie`/`flight` show Coming soon) |
+| `/book/bus/trips/:id` | [BusSeatsPage](../client/src/pages/BusSeatsPage.jsx) | signed in | `GET /api/bus/trips/:id`, `POST /api/bus/trips/:id/holds` |
 | `/login` | [LoginPage](../client/src/pages/LoginPage.jsx) | signed-out only | login, Google |
 | `/register` | [RegisterPage](../client/src/pages/RegisterPage.jsx) | signed-out only | register → login |
 | `/forgot-password` | [ForgotPasswordPage](../client/src/pages/ForgotPasswordPage.jsx) | signed-out only | forgot-password |
 | `/reset-password#token=…` | [ResetPasswordPage](../client/src/pages/ResetPasswordPage.jsx) | anyone (link from email) | reset-password |
-| `/checkout/:id` | [CheckoutPage](../client/src/pages/CheckoutPage.jsx) | signed in | `GET /api/orders/:id`, `POST /api/payments/fake/:id`, then polls the order until the webhook has settled it |
+| `/checkout/:id` | [CheckoutPage](../client/src/pages/CheckoutPage.jsx) | signed in | `GET /api/orders/:id`, `POST /api/payments/{fake,razorpay}/:id`, `POST /api/payments/razorpay/:id/verify`, polls until settled, plays `BookingConfirmedModal` (`mode: 'event'`) on fresh `pending → paid` |
 | `/support`, `/support/:id` | [SupportPage](../client/src/pages/SupportPage.jsx), [SupportRequestPage](../client/src/pages/SupportRequestPage.jsx) | signed in | ask the organisers (more tickets / question), my requests, the conversation |
 | `/admin/events/:id` | [AdminEventPage](../client/src/pages/AdminEventPage.jsx) | admin | one event's live numbers; edit (name any time; price, time, waiting room before the sale) |
 | `/admin/system` (was `/admin/jobs`, which redirects) | [AdminJobsPage](../client/src/pages/AdminJobsPage.jsx) | admin | the background worker: a green/red light, what it does, failed jobs with Retry |
@@ -51,7 +53,15 @@ Holds `{ status: 'loading' | 'signed-in' | 'signed-out', user }` and `login`, `r
 
 ### Route guards — [auth/guards.jsx](../client/src/auth/guards.jsx)
 
-`RequireAuth` (→ `/login`, remembering where you were), `RequireAdmin` (→ `/`), `GuestOnly` (signed-in users → `/`). **They are convenience, not security**: anyone can bypass the browser; the server answers 401/403 regardless.
+`RequireAuth` (→ `/login`, remembering where you were via `currentPath(location)`), `RequireAdmin` (→ `/`), `GuestOnly` (redirects signed-in users via `safeReturnTo(location.state?.from)`). **They are convenience, not security**: anyone can bypass the browser; the server answers 401/403 regardless.
+
+### Login-first gate (Redesign C)
+
+Every browsing and booking route (`/`, `/events`, `/events/:id`, `/book/:category`, `/book/bus/trips/:id`, `/book/:kind/bookings/:id`, `/checkout/:id`, `/orders`, `/account`, `/support`, `/support/:id`) sits inside `<RequireAuth />` in [App.jsx](../client/src/App.jsx); only `<GuestOnly />` (`/login`, `/register`, `/forgot-password`), `/reset-password`, and `*` (`NotFoundPage`) are reachable while signed out.
+
+- **Signed-out redirect & return:** `RequireAuth` sends signed-out visitors to `/login` with `state={{ from: currentPath(location) }}` (preserving pathname and query string, e.g. `/book/train?from=…&to=…&date=…`). After signing in or registering (`LoginPage` also forwards `location.state` to `/register`), or if an already signed-in user hits a `GuestOnly` route, the app returns to `safeReturnTo(location.state?.from)`.
+- **Google OAuth return & callback cleanup:** [GoogleButton](../client/src/components/GoogleButton.jsx) saves `location.state?.from` in `sessionStorage` (`auth.returnTo`) before leaving for Google, and `GoogleResult` in [Layout.jsx](../client/src/components/Layout.jsx) consumes it on `/?login=google`. In [lib/returnTo.js](../client/src/lib/returnTo.js), `safeReturnTo()` blocks external/protocol-relative/auth URLs and strips Google `/?login=…` callback query params on `/` while keeping normal query strings on other routes.
+- **Admin isolation:** signed-in admins opening any route outside `/admin…` and `/account` are redirected to `/admin` by `Layout.jsx` (`adminCanOpen()`).
 
 ## Validation and error messages
 
@@ -83,6 +93,10 @@ A laptop 3 minutes fast or 10 minutes slow still shows 5:00 for a new hold (unit
 9. **Lucky draw**: [LuckyDrawPanel](../client/src/components/LuckyDrawPanel.jsx) shows the draw (entered, odds, "You won!", "Not this time", closed) and, after the draw, the seed, your draw number and a "Verify the draw in my browser" button ([lib/verifyDraw.js](../client/src/lib/verifyDraw.js), Web Crypto). A winner gets the hold form for lucky-draw tickets (max per winner). My orders marks lucky-draw orders. Details: [16-lucky-draw.md](16-lucky-draw.md).
 10. **Restricted accounts**: [RestrictionBanner](../client/src/components/RestrictionBanner.jsx) on every page ("Unusual, automated activity was detected … booking paused until … appeal"), from `user.restriction` (login and `/me`). A refused booking with `ACCOUNT_RESTRICTED` reloads "who am I" so the banner appears at once. Help offers "Appeal" while restricted. Details: [18-bot-strikes.md](18-bot-strikes.md).
 11. **Admins**: the nav shows only admin pages (Manage events · Support inbox · Restrictions with a "2 new" badge · Users · System); the event page tells an admin they can't buy; `/support` sends admins to the inbox. Details: [20-admin-side.md](20-admin-side.md).
+
+### Event checkout (`/checkout/:id`)
+
+[CheckoutPage.jsx](../client/src/pages/CheckoutPage.jsx) supports both Razorpay test mode and the built-in fake provider, polling `/api/orders/:id` until the webhook/verification settles the order. Right when `pay()` or `payWithRazorpay()` transitions an order from `pending` to `paid` (checked via `didTransitionToPaid()` in [lib/bookingConfirmed.js](../client/src/lib/bookingConfirmed.js), tested), it opens [BookingConfirmedModal.jsx](../client/src/components/booking/BookingConfirmedModal.jsx) with `mode="event"` and props from `toEventConfirmedProps(order, userEmail)` — displaying the `Event Ticket` (or `Lucky Draw` when `order.pool === 'lottery'`) pill, `Order #${order.id}`, event name, ticket numbers (`#1, #2`), and the `Booked` (date in India) / `Tickets` / `Paid` meta row in the 3-stage Slide into My Trips Wallet animation (`Done` → `/orders`, `View E-Ticket` → closes the overlay). Refreshing an already-paid `/checkout/:id` page or letting the countdown expire never opens the overlay.
 
 ## Design system: one visual identity
 

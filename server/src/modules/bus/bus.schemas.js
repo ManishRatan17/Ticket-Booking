@@ -1,3 +1,5 @@
+import { emailSchema } from '../auth/auth.schemas.js';
+import { contactPhone } from '../../lib/contactPhone.js';
 // Validation for the bus module: what every request must look like before it reaches the service.
 import { z } from 'zod';
 import { isPastTravelDate } from '../../lib/indiaDate.js';
@@ -42,11 +44,8 @@ export const confirmBodySchema = z.object({
     )
     .min(1)
     .max(MAX_SEATS_PER_BOOKING),
-  contactPhone: z
-    .string()
-    .trim()
-    .regex(/^\+?[0-9 -]{8,16}$/, 'A phone number, e.g. +91 98765 43210')
-    .optional(),
+  contactPhone,
+  contactEmail: emailSchema,
 });
 
 // Admins: a new trip. The seat map is rows × columns: 10 rows of "ABCD" → 1A, 1B, … 10D.

@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest'
-import { cityCode, toConfirmedProps } from './bookingConfirmed.js'
+import { cityCode, didTransitionToPaid, toConfirmedProps, toEventConfirmedProps } from './bookingConfirmed.js'
 
 test('cityCode uses known station/city codes and falls back to 3 letters', () => {
   expect(cityCode('Bengaluru')).toBe('BLR')
@@ -67,4 +67,116 @@ test('toConfirmedProps formats a free bus booking without PNR', () => {
     passenger: 'Priya Nair',
     amount: 'Free',
   })
+})
+
+test('toEventConfirmedProps formats a main-pool paid order with India date and trimmed email', () => {
+  const props = toEventConfirmedProps(
+    {
+      id: 51,
+      eventId: 7,
+      eventName: 'Acoustic Night Live',
+      quantity: 2,
+      amountPaise: 99800,
+      status: 'paid',
+      pool: 'main',
+      paidAt: '2026-12-03T19:00:00Z', // 00:30 Fri 4 Dec in Asia/Kolkata (Thu 3 Dec in UTC)
+      createdAt: '2026-12-03T18:50:00Z',
+      ticketNumbers: [12, 13],
+    },
+    '  ann@example.com  ',
+  )
+
+  expect(props).toEqual({
+    mode: 'event',
+    pill: 'Event Ticket',
+    pnr: 'Order #51',
+    eventName: 'Acoustic Night Live',
+    ticketNumbers: '#12, #13',
+    date: 'Fri 4 Dec',
+    seat: '2',
+    passenger: 'ann@example.com',
+    amount: '₹998.00',
+  })
+})
+
+test('toEventConfirmedProps formats a lucky draw order and falls back to createdAt when paidAt is null', () => {
+  const props = toEventConfirmedProps(
+    {
+      id: 88,
+      eventId: 9,
+      eventName: 'Indie Fest',
+      quantity: 1,
+      amountPaise: 49900,
+      status: 'paid',
+      pool: 'lottery',
+      paidAt: null,
+      createdAt: '2026-12-05T18:45:00Z', // 00:15 Sun 6 Dec in Asia/Kolkata
+      ticketNumbers: [4],
+    },
+    'bob@example.com',
+  )
+
+  expect(props).toEqual({
+    mode: 'event',
+    pill: 'Lucky Draw',
+    pnr: 'Order #88',
+    eventName: 'Indie Fest',
+    ticketNumbers: '#4',
+    date: 'Sun 6 Dec',
+    seat: '1',
+    passenger: 'bob@example.com',
+    amount: '₹499.00',
+  })
+})
+
+test('toEventConfirmedProps handles zero-amount events, missing ticket numbers, and blank emails', () => {
+  const withEmptyTickets = toEventConfirmedProps(
+    {
+      id: 102,
+      eventName: 'Community Meetup',
+      quantity: 3,
+      amountPaise: 0,
+      pool: 'main',
+      paidAt: '2026-12-04T10:00:00Z',
+      ticketNumbers: [],
+    },
+    '   ',
+  )
+
+  expect(withEmptyTickets).toEqual({
+    mode: 'event',
+    pill: 'Event Ticket',
+    pnr: 'Order #102',
+    eventName: 'Community Meetup',
+    ticketNumbers: 'Issued',
+    date: 'Fri 4 Dec',
+    seat: '3',
+    passenger: 'Confirmed buyer',
+    amount: '₹0.00',
+  })
+
+  const withMissingTickets = toEventConfirmedProps(
+    {
+      id: 103,
+      eventName: 'Open Mic',
+      quantity: 1,
+      amountPaise: 0,
+      paidAt: '2026-12-04T10:00:00Z',
+    },
+    undefined,
+  )
+
+  expect(withMissingTickets.ticketNumbers).toBe('Issued')
+  expect(withMissingTickets.passenger).toBe('Confirmed buyer')
+  expect(withMissingTickets.pill).toBe('Event Ticket')
+})
+
+test('didTransitionToPaid returns true only on pending -> paid transitions', () => {
+  expect(didTransitionToPaid('pending', { status: 'paid' })).toBe(true)
+  expect(didTransitionToPaid('paid', { status: 'paid' })).toBe(false)
+  expect(didTransitionToPaid('pending', { status: 'failed' })).toBe(false)
+  expect(didTransitionToPaid('pending', { status: 'expired' })).toBe(false)
+  expect(didTransitionToPaid(null, { status: 'paid' })).toBe(false)
+  expect(didTransitionToPaid(undefined, { status: 'paid' })).toBe(false)
+  expect(didTransitionToPaid('pending', null)).toBe(false)
 })

@@ -1,3 +1,4 @@
+import { recordConfirmation, confirmationChannels } from '../../lib/bookingOutbox.js';
 // Bus booking rules. No HTTP in here.
 //
 //   search trips (from, to, date) ──► a trip's seat map ──► HOLD seats (10 min, Idempotency-Key)
@@ -36,6 +37,8 @@ export function toPublicBooking(b) {
     amountPaise: b.amountPaise,
     heldUntil: b.status === 'held' ? b.heldUntil : null,
     contactPhone: b.contactPhone,
+    contactEmail: b.contactEmail,
+    confirmationChannels: confirmationChannels(),
     passengersGiven: Boolean(b.passengersAt),
     // A trip with a fare is confirmed by paying (POST /api/bus/bookings/:id/pay/…); free trips need no payment.
     payment: b.amountPaise > 0 ? { required: true, paid: Boolean(b.paidAt), provider: b.paymentProvider, paidAt: b.paidAt } : null,
@@ -158,7 +161,7 @@ async function lockOwnBooking(client, bookingId, userId) {
   return { trip, booking };
 }
 
-export async function confirmBooking({ bookingId, userId, passengers, contactPhone }) {
+export async function confirmBooking({ bookingId, userId, passengers, contactEmail, contactPhone }) {
   return withTransaction(async (client) => {
     const { trip, booking } = await lockOwnBooking(client, bookingId, userId);
     if (booking.status === 'confirmed') return booking; // confirmed already (a retry): same answer
@@ -175,7 +178,8 @@ export async function confirmBooking({ bookingId, userId, passengers, contactPho
       throw new AppError(400, 'PASSENGERS_MISMATCH', `Give one passenger for each held seat: ${held.join(', ')}`, { seats: held });
     }
     // A free trip is confirmed now; otherwise the passengers are saved and the booking waits for payment.
-    await repo.confirmBooking(client, { id: bookingId, passengers, contactPhone, confirm: booking.amountPaise === 0 });
+    await repo.confirmBooking(client, { id: bookingId, passengers, contactEmail, contactPhone, confirm: booking.amountPaise === 0 });
+    if (booking.amountPaise === 0) await recordConfirmation(client, 'bus', bookingId);
     return repo.findBooking(client, bookingId, userId);
   });
 }

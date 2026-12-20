@@ -10,7 +10,7 @@ A booking system of its own, next to the flash-sale events: [server/src/modules/
 search  GET /api/bus/trips?from=Pune&to=Goa&date=2026-12-01   (any letter case; the date is a day in India)
 seats   GET /api/bus/trips/:id                                 seat map: each seat taken or free (never who)
 hold    POST /api/bus/trips/:id/holds  { seats: ["1A","1B"] }  + Idempotency-Key  → booking 'held' for 10 min
-confirm POST /api/bus/bookings/:id/confirm  { passengers: [{ seat, name, age, gender }], contactPhone? }
+confirm POST /api/bus/bookings/:id/confirm  { passengers: [{ seat, name, age, gender }], contactPhone, contactEmail }
                                                                → 'confirmed'
 cancel  POST /api/bus/bookings/:id/cancel                      → 'cancelled', the seats are free again
 history GET /api/bus/bookings  ·  GET /api/bus/bookings/:id

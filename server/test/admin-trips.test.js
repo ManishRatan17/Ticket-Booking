@@ -79,7 +79,7 @@ async function busWithBookings() {
   const t = await busTrip();
   const [ann, bob] = await users(2);
   const paid = (await api('POST', `/api/bus/trips/${t.id}/holds`, { as: ann, body: { seats: ['1A', '1B'] }, key: randomUUID() })).body.booking;
-  await api('POST', `/api/bus/bookings/${paid.id}/confirm`, { as: ann, body: { passengers: [{ seat: '1A', name: 'Ann Sharma', age: 30, gender: 'female' }, { seat: '1B', name: 'Ravi Sharma', age: 33, gender: 'male' }] } });
+  await api('POST', `/api/bus/bookings/${paid.id}/confirm`, { as: ann, body: { contactEmail: 'friend@example.com', contactPhone: '9876543210', passengers: [{ seat: '1A', name: 'Ann Sharma', age: 30, gender: 'female' }, { seat: '1B', name: 'Ravi Sharma', age: 33, gender: 'male' }] } });
   assert.equal((await payAndWait('bus', ann, paid.id)).status, 'confirmed');
   const held = (await api('POST', `/api/bus/trips/${t.id}/holds`, { as: bob, body: { seats: ['2C'] }, key: randomUUID() })).body.booking;
   return { t, ann, bob, paid, held };
@@ -147,7 +147,7 @@ test('cancel a train: the paid booking is refunded (trip_cancelled) and its bert
   const t = await trainTrip();
   const [ann] = await users(1);
   const b = (await api('POST', `/api/train/trips/${t.id}/holds`, { as: ann, body: { classCode: 'SL', travellers: 2 }, key: randomUUID() })).body.booking;
-  await api('POST', `/api/train/bookings/${b.id}/confirm`, { as: ann, body: { passengers: [{ name: 'Ann Sharma', age: 30, gender: 'female' }, { name: 'Ravi Sharma', age: 33, gender: 'male' }] } });
+  await api('POST', `/api/train/bookings/${b.id}/confirm`, { as: ann, body: { contactEmail: 'friend@example.com', contactPhone: '9876543210', passengers: [{ name: 'Ann Sharma', age: 30, gender: 'female' }, { name: 'Ravi Sharma', age: 33, gender: 'male' }] } });
   assert.equal((await payAndWait('train', ann, b.id)).status, 'confirmed');
   const detail = (await api('GET', `/api/admin/train/trips/${t.id}`, { as: admin })).body;
   assert.deepEqual([detail.trip.sold, detail.bookings[0].places.length, detail.bookings[0].places[0].name], [2, 2, 'Ann Sharma']);

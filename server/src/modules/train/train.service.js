@@ -1,3 +1,4 @@
+import { confirmationChannels } from '../../lib/bookingOutbox.js';
 // Train booking: picks the provider (TRAIN_PROVIDER: local inventory, or a licensed partner),
 // shapes what the API shows, and lets admins add the platform's own trains.
 import { pool, withTransaction } from '../../config/db.js';
@@ -26,6 +27,8 @@ export function toPublicBooking(b) {
     amountPaise: b.amountPaise,
     heldUntil: b.status === 'held' ? b.heldUntil : null,
     contactPhone: b.contactPhone,
+    contactEmail: b.contactEmail,
+    confirmationChannels: confirmationChannels(),
     passengersGiven: Boolean(b.passengersAt),
     // A trip with a fare is confirmed by paying (POST /api/train/bookings/:id/pay/…), which gives the PNR.
     payment: b.amountPaise > 0 ? { required: true, paid: Boolean(b.paidAt), provider: b.paymentProvider, paidAt: b.paidAt } : null,

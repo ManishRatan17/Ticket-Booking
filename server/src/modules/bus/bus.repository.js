@@ -129,6 +129,7 @@ function toBooking(r) {
     idempotencyKey: r.idempotency_key,
     heldUntil: r.held_until,
     contactPhone: r.contact_phone,
+    contactEmail: r.contact_email,
     passengersAt: r.passengers_at,
     paymentProvider: r.payment_provider,
     paymentId: r.payment_id,
@@ -170,7 +171,7 @@ export async function listBookings(client, userId) {
 
 // Saves the passengers; confirms too when `confirm` (a free trip). A paid trip is confirmed by its
 // payment (modules/booking-payments).
-export async function confirmBooking(client, { id, passengers, contactPhone, confirm = true }) {
+export async function confirmBooking(client, { id, passengers, contactEmail, contactPhone, confirm = true }) {
   await client.query(
     `UPDATE bus_booking_seats AS s SET passenger_name = p.name, passenger_age = p.age, passenger_gender = p.gender
        FROM json_to_recordset($2::json) AS p(seat text, name text, age int, gender text)
@@ -179,9 +180,9 @@ export async function confirmBooking(client, { id, passengers, contactPhone, con
   );
   await client.query(
     confirm
-      ? `UPDATE bus_bookings SET status = 'confirmed', contact_phone = $2, passengers_at = now(), confirmed_at = now(), updated_at = now() WHERE id = $1`
-      : `UPDATE bus_bookings SET contact_phone = $2, passengers_at = now(), updated_at = now() WHERE id = $1`,
-    [id, contactPhone ?? null],
+      ? `UPDATE bus_bookings SET status = 'confirmed', contact_phone = $2, contact_email = $3, passengers_at = now(), confirmed_at = now(), updated_at = now() WHERE id = $1`
+      : `UPDATE bus_bookings SET contact_phone = $2, contact_email = $3, passengers_at = now(), updated_at = now() WHERE id = $1`,
+    [id, contactPhone, contactEmail],
   );
 }
 

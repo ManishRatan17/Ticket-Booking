@@ -17,11 +17,11 @@ function consoleTransport({ to, subject, text }) {
 }
 
 // Resend's REST API: https://resend.com/docs/api-reference/emails/send-email
-async function resendTransport({ to, subject, text }) {
+async function resendTransport({ to, subject, text, attachments, idempotencyKey }) {
   const res = await fetch(env.mail.resendUrl, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${env.mail.resendApiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: env.mail.from, to: [to], subject, text }),
+    headers: { ...(idempotencyKey && { 'Idempotency-Key': idempotencyKey }), Authorization: `Bearer ${env.mail.resendApiKey}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from: env.mail.from, to: [to], subject, text, attachments }),
     signal: AbortSignal.timeout(10_000),
   });
   // An error makes the job fail → BullMQ retries it (and keeps it in the dead-letter queue at the end).

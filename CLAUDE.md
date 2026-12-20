@@ -4,7 +4,9 @@ Read this first. It is loaded automatically at the start of every Claude Code se
 session can continue without re-reading the whole project. **Update "Where we are" at the end of
 every step, in the same commit.** Details live in `docs/` — read only the doc you need.
 
-## Where we are (updated 2026-11-30)
+## Where we are (updated 2026-12-17)
+
+- **Event Confirmation Animation (Step 1) DONE (2026-12-09):** `lib/bookingConfirmed.js` (`toEventConfirmedProps`, `didTransitionToPaid`), `components/booking/BookingConfirmedModal.jsx` + `.css` (`mode === 'event'` with `Event Ticket` / `Lucky Draw` pill, `Order #id`, event name, ticket numbers, `Booked` / `Tickets` / `Paid` meta row, 320px/slide-geometry guards), and `pages/CheckoutPage.jsx` (`pending -> paid` transition guard from `pay()` / `payWithRazorpay()`, `:id`-change reset & unmount guards, `Done` -> `/orders`, `View E-Ticket` -> closes overlay). Tested in `bookingConfirmed.test.js` (7 tests) + 3 mutation checks.
 
 - **project.txt requests (2026-11-29), agreed order 6 → 1 → 5 → 4 → 2 → 3:** (6) train animation waits for a full pass
   DONE (categories.js pass {passStartMs 350, passMs 2000}; transitionRun passEnded() from the train's animationiteration
@@ -52,8 +54,7 @@ every step, in the same commit.** Details live in `docs/` — read only the doc 
   counts, EventCard redesigned, trust row, column footer; lib/home.js = real numbers only). The try-out themes + 🎨
   picker were REMOVED (2026-11-29, user's choice B): one look, in tokens.css; no lib/theme.js, no themes.css.
   (B) DONE (2026-12-03): 4-box slot-reel splash (`Splash.jsx`, `lib/splash.js`) in dark navy theme on every full page load (portal, 2.2 s min / 4.0 s max while `/auth/me` runs; tap/Escape skips). Also switched the whole app + confirmation modal to the dark navy theme in `tokens.css`.
-  (C) signed out → login for every page but the auth pages (return to where they were going); signed in → the home page
-  (its design is done in A); admins → admin area.
+  (C) DONE (2026-12-17): login-first gate — `App.jsx` moved `/`, `/events`, `/events/:id`, `/book/:category`, and `/book/bus/trips/:id` inside `<RequireAuth />` (signed-out visitors redirect to `/login` with `state.from` and return after sign-in; signed-in users see the home page; admins redirect to `/admin` via `Layout.jsx`); `returnTo.js` strips Google `/?login=...` callback params on `/` (`returnTo.test.js`, 4 tests); `e2e/fullscreen.mjs` registers/signs in with a temporary customer account and deletes it afterwards, and `e2e/responsive.mjs` adds the `login-return` check.
   (D) Train/Bus pages list upcoming trips at once. Step 1 DONE (2026-11-30): from/to/date optional on GET /api/{bus,train}/trips
   (server/src/lib/tripListing.js: TRIP_FILTERS_SQL shared, no date = next 30 days, ≤ 50 soonest first, answer { trips, more });
   trip-listing.test.js. Step 2 DONE (2026-12-03): client "Upcoming" list grouped by day under the search (TripSearch.jsx
@@ -74,7 +75,7 @@ every step, in the same commit.** Details live in `docs/` — read only the doc 
   fieldset min-inline-size 0, form-grid 1 col → 2 from 480, seats/swap 44 px on touch, ticket stamp wraps, badge 12 px).
   Responsive work COMPLETE. Rule for new CSS: mobile-first (min-width), tokens only, run check:responsive before committing.
 - Themes: REMOVED 2026-11-29 (Premium travel is the only look; see docs/08 "Themes (removed)").
-- Tests: **452 server + 126 client** + an end-to-end page run (16 checks; see docs/10), all passing, 0 skipped. Migrations up to **022** (dev DB migrated).
+- Tests: **452 server + 131 client** + an end-to-end page run (16 checks; see docs/10), all passing, 0 skipped. Migrations up to **022** (dev DB migrated).
 - **Backend features are complete.** Done, in order: auth (+Google), holds (Redis Lua), orders +
   payments (fake + Razorpay test mode), background jobs (BullMQ), waiting room, protection (rate
   limits, cap, Turnstile, honeypot), lucky draw, support inbox, bot strikes, admin side, load test

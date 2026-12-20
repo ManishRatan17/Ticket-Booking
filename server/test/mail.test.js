@@ -15,7 +15,7 @@ fake.post('/emails', (req, res) => {
     failNext = false;
     return res.status(500).json({ message: 'temporarily down' });
   }
-  received.push({ auth: req.get('authorization'), body: req.body });
+  received.push({ ...(req.get('idempotency-key') && { key: req.get('idempotency-key') }), auth: req.get('authorization'), body: req.body });
   res.json({ id: randomUUID() });
 });
 const fakeServer = fake.listen(0);
@@ -72,4 +72,11 @@ test('sendMail with jobs on → a "send-email" job (not sent yet); the worker\'s
 
   assert.deepEqual(await processors['send-email'](job.data), { sent: true });
   assert.equal(received.at(-1).body.subject, 'Queued');
+});
+
+test('booking email forwards PDF and idempotency key to Resend', async () => {
+  const attachments = [{ filename: 'ticket.pdf', content: 'JVBERg==' }];
+  await deliverMail({ ...message, attachments, idempotencyKey: 'confirmation-bus-42' });
+  assert.equal(received.at(-1).key, 'confirmation-bus-42');
+  assert.deepEqual(received.at(-1).body.attachments, attachments);
 });

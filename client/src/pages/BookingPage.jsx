@@ -1,6 +1,6 @@
 // /book/bus/bookings/:id and /book/train/bookings/:id: one page for both. While the booking is held:
 // the countdown, the passenger details, then payment. Afterwards: the ticket (and Cancel).
-import { resultsLink } from '../lib/booking.js'
+import { confirmationContacts, normalizePhone, resultsLink } from '../lib/booking.js'
 import { BackLink } from '../components/BackLink.jsx'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -116,7 +116,7 @@ function Booking({ kind, id }) {
     kind === 'bus'
       ? booking.seats.map((s) => ({ key: s.label, label: `Seat ${s.label}`, passenger: s.passenger }))
       : booking.travellers.map((t, i) => ({ key: t.berth, label: `Traveller ${i + 1} · berth ${t.berth}`, passenger: t.passenger }))
-  const askDetails = held && (!booking.passengersGiven || editing)
+  const askDetails = held && (!booking.passengersGiven || !booking.contactEmail || !normalizePhone(booking.contactPhone) || editing)
   const step = booking.status === 'confirmed' ? 'done' : askDetails ? 'details' : held ? 'pay' : 'done'
   const departed = new Date(booking.trip.departsAt) <= new Date()
 
@@ -140,6 +140,7 @@ function Booking({ kind, id }) {
             <PassengerForm
               slots={slots}
               initial={slots.map((s) => s.passenger ?? {})}
+              initialEmail={booking.contactEmail}
               initialPhone={booking.contactPhone}
               saved={savedTravellers}
               busy={busy}
@@ -153,6 +154,7 @@ function Booking({ kind, id }) {
         <div className="booking-page__grid">
           <div className="panel">
             <h2>Payment</h2>
+            <p className="muted" style={{ overflowWrap: 'anywhere' }}>Ticket recipient: <strong>{booking.contactEmail}</strong></p>
             <PaymentPanel
               api={api}
               booking={booking}
@@ -164,7 +166,7 @@ function Booking({ kind, id }) {
             />
             <p className="muted">
               <button type="button" className="button-link" onClick={() => setEditing(true)}>
-                Change the {kind === 'bus' ? 'passenger' : 'traveller'} details
+                Change passenger or contact details
               </button>
             </p>
           </div>
@@ -179,7 +181,7 @@ function Booking({ kind, id }) {
               </span>
               <div>
                 <h1>You're booked!</h1>
-                <p className="muted">{kind === 'train' ? `Your PNR is ${booking.pnr}. ` : ''}We've emailed your ticket.</p>
+                <p className="muted">{kind === 'train' ? `Your PNR is ${booking.pnr}. ` : ''}Your ticket is available below.</p>
               </div>
             </div>
           )}
@@ -191,6 +193,7 @@ function Booking({ kind, id }) {
       {showConfirmed && booking.status === 'confirmed' && (
         <BookingConfirmedModal
           {...toConfirmedProps(kind, booking)}
+          contacts={confirmationContacts(booking)}
           onDone={() => {
             setShowConfirmed(false)
             navigate('/orders')

@@ -1,3 +1,4 @@
+import { recordConfirmation } from '../../../lib/bookingOutbox.js';
 // The LOCAL train provider: the platform's own trains (added by admins), booked in our database.
 //
 //   search ──► a trip's classes with berths available ──► HOLD (class + travellers, 10 min,
@@ -98,7 +99,7 @@ async function lockOwnBooking(client, bookingId, userId) {
   return { trip, booking };
 }
 
-export async function confirmBooking({ bookingId, userId, passengers, contactPhone }) {
+export async function confirmBooking({ bookingId, userId, passengers, contactEmail, contactPhone }) {
   // A PNR is random; if one ever repeats (1 in 9 billion), the unique index refuses it: try again.
   for (let attempt = 1; ; attempt++) {
     try {
@@ -119,7 +120,8 @@ export async function confirmBooking({ bookingId, userId, passengers, contactPho
         }
         // A free trip is confirmed now (with its PNR); otherwise the travellers are saved and the
         // booking waits for payment, which gives the PNR (train.payments.js).
-        await repo.confirmBooking(client, { id: bookingId, passengers, contactPhone, pnr: booking.amountPaise === 0 ? newPnr() : null });
+        await repo.confirmBooking(client, { id: bookingId, passengers, contactEmail, contactPhone, pnr: booking.amountPaise === 0 ? newPnr() : null });
+        if (booking.amountPaise === 0) await recordConfirmation(client, 'train', bookingId);
         return repo.findBooking(client, bookingId, userId);
       });
     } catch (err) {

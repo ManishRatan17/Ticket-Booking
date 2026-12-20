@@ -1,6 +1,6 @@
 // Helpers of the bus and train booking pages.
 import { test, expect } from 'vitest'
-import { duration, passengerErrors, seatRows, tomorrowInIndia, isPastTravelDate, nowForDateTimeInput, resultsLink, todayInIndia, seatDecks, seatName } from './booking.js'
+import { confirmationContacts, normalizePhone, duration, passengerErrors, seatRows, tomorrowInIndia, isPastTravelDate, nowForDateTimeInput, resultsLink, todayInIndia, seatDecks, seatName } from './booking.js'
 
 test('seatRows: rows in order, the aisle in the middle (2 + 2), numbers sorted as numbers', () => {
   const labels = ['10A', '10B', '10C', '10D', '1A', '1B', '1C', '1D', '2A', '2B', '2C', '2D']
@@ -73,4 +73,16 @@ test('one deck: a single map with no title (as before)', () => {
 
 test('seat names for people: the deck spelled out', () => {
   expect([seatName('U2A'), seatName('L1C'), seatName('7C')]).toEqual(['Upper 2A', 'Lower 1C', '7C'])
+})
+
+test('booking requires an Indian mobile number', () => {
+  for (const value of ['9876543210', '+91 98765-43210']) expect(normalizePhone(value)).toBe('+919876543210')
+  for (const value of [undefined, '', '1234567890', '+1 9876543210', '98765432100']) expect(normalizePhone(value)).toBeNull()
+})
+
+test('confirmation shows masked contacts for enabled channels only', () => {
+  const booking = { contactEmail: 'ann@example.com', contactPhone: '+919876543210' }
+  expect(confirmationContacts(booking)).toBe('')
+  booking.confirmationChannels = ['sms', 'email']
+  expect(confirmationContacts(booking)).toBe('a***@example.com · +91 ******3210')
 })

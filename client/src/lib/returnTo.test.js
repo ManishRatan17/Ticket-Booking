@@ -33,3 +33,10 @@ test('saveGoogleReturnTo and consumeGoogleReturnTo store and clear once', () => 
   expect(consumeGoogleReturnTo(storage)).toBe('/book/train?from=Pune&to=Goa')
   expect(consumeGoogleReturnTo(storage)).toBe('/')
 })
+
+test('safeReturnTo strips Google login callback query params on / while keeping normal queries', () => {
+  expect(safeReturnTo('/?login=cancelled')).toBe('/')
+  expect(safeReturnTo('/?login=failed&reason=GOOGLE_EXCHANGE_FAILED')).toBe('/')
+  expect(safeReturnTo('/?login=google')).toBe('/')
+  expect(safeReturnTo('/book/train?from=Pune&to=Mumbai&date=2026-12-10')).toBe('/book/train?from=Pune&to=Mumbai&date=2026-12-10')
+})

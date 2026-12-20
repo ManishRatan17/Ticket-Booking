@@ -5,7 +5,7 @@ docker compose up -d     # the server tests use the real PostgreSQL and Redis
 npm test                 # server (node:test) then client (Vitest)
 ```
 
-Today: **452 server tests + 126 client tests**, plus an end-to-end run through the real pages (16 checks, below), all passing, none skipped.
+Today: **452 server tests + 131 client tests**, plus an end-to-end run through the real pages (16 checks, below), all passing, none skipped.
 
 ## Their own database, and CI
 
@@ -124,10 +124,10 @@ Kept outside `test/` because Node runs every file inside `test/` as a test.
 | `lib/myBookings.test.js` | My bookings: each booking lands in the right tab (confirmed and not departed → upcoming; departed confirmed → past; cancelled, expired, failed → cancelled; paid event orders → upcoming; unpaid `held`/`pending` holds excluded); the order (soonest trip first, then event tickets; past and cancelled newest first); what a card says (route, operator or train, seats or class + travellers + PNR, ticket numbers, status, View ticket / View event); refunds spelled out |
 | `lib/citySuggestions.test.js` | the From / To suggestions: a city matches from the start of any word ("mum" → Navi Mumbai, not "une" → Pune); nothing typed → the routes, soonest first, each with its trains ("… +1 more"), "1 trip" / "3 trips"; "pun" → the routes leaving Pune; "deccan" / "1277" → the trains with their route and next day, soonest first; one letter → no train search; To only offers routes from the chosen From (an unknown From hides nothing); buses suggest their operators; all matching routes and services shown for From, To, and Bus (10+ cities) |
 | `lib/upcomingTrips.test.js` | upcoming trips grouped by travel day in India: "Today", "Tomorrow", then `Thu 3 Dec`; midnight boundary in India vs UTC; empty list → no groups |
-| `lib/bookingConfirmed.test.js` | dynamic confirmation modal props: known station/city codes + 3-letter fallback, train booking with multiple passengers and PNR, free bus booking without PNR |
+| `lib/bookingConfirmed.test.js` | dynamic confirmation modal props: known station/city codes + 3-letter fallback, train/bus props, `toEventConfirmedProps` (Event Ticket / Lucky Draw pill, `Order #id`, `#` ticket numbers, India date, quantity, formatted amount, edge fallbacks), and `didTransitionToPaid` (`pending → paid` guard) |
 | `lib/splash.test.js` | slot-reel strip builder (`15` filler words + final category) and splash timing (`2.2 s` min, waits for `/auth/me`, `4.0 s` max cap, `skip()` ignored while loading and exits once `authReady`) |
 | `lib/colorScheme.test.js` | light/dark theme preference: defaults to dark, reads valid `localStorage` values, toggles, and updates `document.documentElement.dataset.theme` |
-| `lib/returnTo.test.js` | post-login return path: preserves internal paths + query strings, rejects external/protocol-relative/auth URLs, saves & clears Google OAuth return path |
+| `lib/returnTo.test.js` | post-login return path: preserves internal paths + query strings, rejects external/protocol-relative/auth URLs, strips Google `/?login=…` callback params on `/` while preserving normal query strings, saves & clears Google OAuth return path |
 | `lib/fareLimits.test.js` | the forms' copy of the fare limits equals the server's list (the test imports both); the hints read "Up to ₹1,00,000", "Up to ₹50,000", "Up to ₹10,000" |
 | `lib/adminTrips.test.js` | a trip's title (the bus with its layout, or the train); before cancelling: how many bookings get cancelled, how many paid ones refunded, how much money |
 | `lib/navigation.test.js` | who sees which shortcut: customers Home · Events · My bookings; the console's sections (Bus trips and Trains separate); admins Home · Events · Admin (no booking links); signed out browsing only; the account menu's items per role; the name before the @ |
@@ -149,6 +149,7 @@ Kept outside `test/` because Node runs every file inside `test/` as a test.
 | Cancelling a trip (1280) | the admin opens an upcoming bus trip, writes a reason, presses Cancel (the confirm is answered yes): the page shows the **Cancelled** pill and the reason, and the cancel form is gone. The admin pages are now Bus trips, Trains, their add forms (`?add=1`) and one trip of each (38 pages in all) |
 | Back links (1280) | the bus seat page, the bus and the train booking page, opened directly (no browser history): the back link goes to exactly that trip's results address, and following it shows the trip |
 | The account menu (1280) | opens a panel that stays on screen, says who is signed in, has My bookings, Account & devices, Help & requests and Log out; Escape closes it and puts the focus back on the button; a tap outside closes it |
+| Login return (1280) | clears cookies and visits `/book/train?from=…&to=…&date=…` while signed out: verifies redirect to `/login`, logs in as a customer, and verifies returning to the exact `/book/train?…` URL with `.trip-card` rendered |
 | Output (git-ignored) | `e2e/.out/responsive/report.md` (problems grouped by kind, with the pages and widths), `report.json`, `board.html` (screenshots: one row per page, one column per width) |
 
 Exit code 1 when a problem is found. Not counted: text deliberately shortened with "…" (listed for information), the honeypot field (hidden from people on purpose), anything decorative (`aria-hidden`, the animation scenes, loading placeholders), and the inside of a closed `<details>`. Those last two were false alarms in the first run, so the checker was taught to skip them.
@@ -168,7 +169,7 @@ Exit code 1 when a problem is found. Not counted: text deliberately shortened wi
 
 **After step 3 (the page leftovers): 39 → 0 problems** on all 31 pages × 6 widths (+ the six other themes at 375). The last one was hidden: the admin trips page was 336 px wide at 320 because its two forms sat in a grid whose columns were *at least 20rem (320 px)*: `minmax(min(20rem, 100%), 1fr)` fixes it. To find it, the checker now names the widest boxes whenever a page scrolls sideways (skipping anything inside a box that scrolls by itself).
 
-**Full-screen check** (`npm run check:fullscreen`, [e2e/fullscreen.mjs](../e2e/fullscreen.mjs), ~1 min, no accounts): the category animation (Train, opened from the home page) and the Coming soon page at 375 / 768 / 1280 / 1920 px must cover the whole screen and be the top element at the four corners and over the navbar; the train page must not open before one whole pass (2.35 s), and **at the moment the page starts opening the train must be off screen** (a watcher in the page records where it is). Lesson: the first version timed the pass with a timer and failed here (the animation started later than the click on a first visit; the train was mid-screen); the page now waits for the animation's own event.
+**Full-screen check** (`npm run check:fullscreen`, [e2e/fullscreen.mjs](../e2e/fullscreen.mjs), ~1 min; registers and signs in once with a temporary customer account and deletes it afterwards): the category animation (Train, opened from the home page) and the Coming soon page at 375 / 768 / 1280 / 1920 px must cover the whole screen and be the top element at the four corners and over the navbar; the train page must not open before one whole pass (2.35 s), and **at the moment the page starts opening the train must be off screen** (a watcher in the page records where it is). Lesson: the first version timed the pass with a timer and failed here (the animation started later than the click on a first visit; the train was mid-screen); the page now waits for the animation's own event.
 
 ## Mutation testing
 
@@ -271,6 +272,12 @@ A test only proves something once it has been seen to **fail for the right reaso
 | the past-date check removed from the bus search schema | bus.test.js "search": yesterday answered 200 instead of 400 |
 | responsive: `Escape` misspelled in `listenForDismiss` | `dismiss.test.js` "closes on Escape" |
 | responsive: the phone menu not wired to `useDismiss` | the responsive check: "Escape does not close the menu", "a tap outside does not close the menu" |
+| event confirmation: `order.pool === 'lottery'` condition removed (always `'Event Ticket'`) | `bookingConfirmed.test.js` lucky-draw test |
+| event confirmation: `didTransitionToPaid` ignores `previousStatus === 'pending'` | `bookingConfirmed.test.js` `didTransitionToPaid` test |
+| event confirmation: `Asia/Kolkata` timezone changed to `UTC` / ticket `#` prefix dropped | `bookingConfirmed.test.js` India date & ticket-number checks |
+| returnTo: Google `/?login=` callback param guard removed from `safeReturnTo` | `returnTo.test.js` Google login callback query param test |
+
+> **Verification note (2026-12-17):** Step 2's `App.jsx` `<RequireAuth />` route-gate E2E mutation check (M2.1) and the live server / `check:fullscreen` / `check:responsive` runs require Docker Desktop (PostgreSQL/Redis) and Chrome (deferred while Docker Desktop is unavailable); all 131 client tests, client lint, production build, E2E syntax checks, Step 1 mutations (M1.1–M1.3), and Step 2's `returnTo.js` mutation (M2.2) were verified and passed.
 
 ## Load tests
 

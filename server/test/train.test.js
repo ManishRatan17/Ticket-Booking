@@ -132,17 +132,17 @@ test('hold: the server allocates berths in order → travellers → PAY → conf
   const b = held.body.booking;
   assert.deepEqual([b.status, b.classCode, b.amountPaise, b.travellers.map((x) => x.berth), b.pnr], ['held', '3A', 250_000, ['B1-1', 'B1-2'], null]);
 
-  const wrong = await api('POST', `/api/train/bookings/${b.id}/confirm`, { as: ann, body: { passengers: people(3) } });
+  const wrong = await api('POST', `/api/train/bookings/${b.id}/confirm`, { as: ann, body: { contactEmail: 'friend@example.com', contactPhone: '9876543210', passengers: people(3) } });
   assert.deepEqual([wrong.body.error.code, wrong.body.error.details.travellers], ['PASSENGERS_MISMATCH', 2]);
 
-  const ok = await api('POST', `/api/train/bookings/${b.id}/confirm`, { as: ann, body: { passengers: people(2), contactPhone: '+91 98765 43210' } });
+  const ok = await api('POST', `/api/train/bookings/${b.id}/confirm`, { as: ann, body: { passengers: people(2), contactEmail: 'friend@example.com', contactPhone: '+91 98765 43210' } });
   assert.equal(ok.status, 200, JSON.stringify(ok.body));
   assert.deepEqual([ok.body.booking.status, ok.body.booking.pnr, ok.body.booking.passengersGiven], ['held', null, true], 'waits for payment');
   const c = await payAndWait(ann, b.id);
   assert.equal(c.status, 'confirmed');
   assert.match(c.pnr, /^\d{10}$/);
   assert.deepEqual(c.travellers.map((x) => [x.berth, x.passenger.name]), [['B1-1', 'Traveller 1'], ['B1-2', 'Traveller 2']]);
-  const again = await api('POST', `/api/train/bookings/${b.id}/confirm`, { as: ann, body: { passengers: people(2) } });
+  const again = await api('POST', `/api/train/bookings/${b.id}/confirm`, { as: ann, body: { contactEmail: 'friend@example.com', contactPhone: '9876543210', passengers: people(2) } });
   assert.equal(again.body.booking.pnr, c.pnr, 'confirming twice: the same PNR');
 
   assert.equal((await api('GET', `/api/train/trips/${t.id}`)).body.trip.classes.find((x) => x.code === '3A').available, 2);
@@ -205,7 +205,7 @@ test('a hold that runs out gives its berths back and can no longer be confirmed'
   const [ann, bob] = await users(2);
   const b = (await hold(ann, t.id, '3A', 4)).body.booking;
   await pool.query("UPDATE train_bookings SET held_until = now() - interval '1 second' WHERE id = $1", [b.id]);
-  assert.equal((await api('POST', `/api/train/bookings/${b.id}/confirm`, { as: ann, body: { passengers: people(4) } })).body.error.code, 'TRAIN_HOLD_EXPIRED');
+  assert.equal((await api('POST', `/api/train/bookings/${b.id}/confirm`, { as: ann, body: { contactEmail: 'friend@example.com', contactPhone: '9876543210', passengers: people(4) } })).body.error.code, 'TRAIN_HOLD_EXPIRED');
   const again = await hold(bob, t.id, '3A', 4);
   assert.equal(again.status, 201, 'all 4 berths are free again');
   assert.equal((await api('GET', `/api/train/bookings/${b.id}`, { as: ann })).body.booking.status, 'expired');
@@ -215,7 +215,7 @@ test('cancel: the berths go back; twice → 409; after departure → 409', async
   const t = await trip();
   const [ann, bob] = await users(2);
   const b = (await hold(ann, t.id, '3A', 4)).body.booking;
-  await api('POST', `/api/train/bookings/${b.id}/confirm`, { as: ann, body: { passengers: people(4) } });
+  await api('POST', `/api/train/bookings/${b.id}/confirm`, { as: ann, body: { contactEmail: 'friend@example.com', contactPhone: '9876543210', passengers: people(4) } });
   assert.equal((await api('POST', `/api/train/bookings/${b.id}/cancel`, { as: ann })).body.booking.status, 'cancelled');
   assert.equal((await api('POST', `/api/train/bookings/${b.id}/cancel`, { as: ann })).body.error.code, 'TRAIN_BOOKING_NOT_ACTIVE');
   assert.equal((await hold(bob, t.id, '3A', 4)).status, 201, 'the berths are free again');
